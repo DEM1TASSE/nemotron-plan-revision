@@ -142,10 +142,14 @@ def export(tasks, out=OUT):
         task for task in tasks
         if all(index.get((task, arm), {}).get("included") for arm in ("Local", "Revision"))
     ]
-    with (out / "paired_scores.csv").open("w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=list(results[0]))
-        writer.writeheader()
-        writer.writerows(row for row in results if row["task"] in paired)
+    for name, rows in (
+        ("scores.csv", [row for row in results if row["included"]]),
+        ("paired_scores.csv", [row for row in results if row["task"] in paired]),
+    ):
+        with (out / name).open("w", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=list(results[0]))
+            writer.writeheader()
+            writer.writerows(rows)
     summary = {
         "prefix_source": "clean_oracle",
         "complete_pairs": len(paired),

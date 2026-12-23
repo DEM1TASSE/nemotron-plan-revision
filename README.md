@@ -41,7 +41,7 @@ python3 rerun_benchmark.py --setting local --tasks C1 --out trial
 python3 rerun_benchmark.py --setting revision --tasks T4 --out trial
 ```
 
-Local and Revision reuse the task's valid Static prefix or generate a clean Oracle prefix when Static failed. To start either arm directly with a clean Oracle prefix, pass `--prefix oracle`.
+Local and Revision reuse the task's valid Static prefix or generate a clean Oracle prefix when Static failed. To start either arm directly with a clean Oracle prefix, pass `--prefix oracle`. Read the individual run scores in `scores.csv` under the relevant output cohort. `paired_scores.csv` is populated after both arms finish.
 
 ### Score saved files or directories
 
