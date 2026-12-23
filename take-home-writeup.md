@@ -32,19 +32,19 @@ Across all 20 paired tasks, the failure rate increased from 0% in Local to 45% i
 
 ## 3. Diagnose
 
-Nemotron replaced the unavailable item correctly in all 40 dynamic runs. The [nine Revision failures](results/analysis.md#revision-failure-audit) fell into three groups.
+Nemotron correctly replaced the unavailable item in all 40 dynamic runs. The [nine Revision failures](results/analysis.md#revision-failure-audit) fell into three groups.
 
 | Failure mode | Tasks | Example |
 |---|---:|---|
-| Changed only the unavailable item | 4 | C1 kept the old hotel, shuttle and pass after the flight changed. |
-| Missed some updates | 3 | T4 changed the carrier and label but kept a morning pickup despite noon gate hours. |
-| Missed updates and made new errors | 2 | M2 kept an incompatible GPU and selected the wrong cooler. |
+| Changed only the unavailable item | 4 | C1 kept the original hotel, shuttle and pass after the flight changed. |
+| Missed some updates | 3 | T4 changed the carrier and label but retained a morning pickup despite the warehouse opening at noon. |
+| Missed updates and made new errors | 2 | M2 retained an incompatible GPU and selected the wrong cooler. |
 
-**Most errors involved reusing outdated choices.** Across the 20 Revision tasks, 50 downstream choices needed to change. Nemotron changed 30 correctly, made two incorrect replacements and kept 18 outdated choices. In 17 of these 18 cases, Nemotron explicitly included the outdated ID in its update call. Only one outdated selection persisted because the corresponding field was omitted. The model also preserved all 23 choices that still worked.
+**Most errors involved reusing outdated choices.** Across the 20 Revision tasks, 50 downstream choices needed to change. Nemotron updated 30 correctly, made two incorrect replacements and retained 18 outdated choices. In 17 of these 18 cases, Nemotron explicitly included the outdated ID in its update call. Only one outdated selection persisted because the corresponding field was omitted. The model also preserved all 23 choices that remained valid.
 
 I reviewed the recorded reasoning across all 64 post-disruption turns in the 20 Revision runs. In four of the nine failures, Nemotron never explicitly identified a compatibility conflict and changed only the unavailable item. In the other five, it identified at least one conflict but still missed a required change.
 
-**Tool wording may matter.** The system required compatible selections. The tool said “Compatibility is not checked.” Seven of ten Static failures mentioned this, compared with one of ten successes. In T3's Static run, Nemotron noticed a version mismatch and proceeded because the tool would accept it.
+**Tool wording may matter.** The system prompt explicitly required compatible selections, while the submission tool’s description stated that “Compatibility is not checked.” Seven of ten failed Static runs referred to this statement, compared with one of ten successful runs. For example, in T3’s Static run, Nemotron identified a version mismatch but proceeded because the tool would accept it. This suggests that Nemotron may have misinterpreted the absence of automatic validation as permission to ignore a task requirement.
 
 ## 4. Propose improvements
 
