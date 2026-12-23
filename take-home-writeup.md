@@ -4,9 +4,9 @@
 
 I started with several small-scale experiments exploring Nemotron’s tool use, state tracking and multi-step planning.
 
-In one pilot, I asked Nemotron to book a train, a hotel near the arrival station and luggage delivery to the hotel. When the original train became unavailable, Nemotron switched to a train arriving at Garden and selected a nearby hotel. However, the hotel’s reception was located in Brook. Nemotron chose a courier serving Garden instead of Brook, making the delivery impossible.
+In one travel pilot, Nemotron switched to a replacement train arriving at Garden and selected a nearby hotel. However, it chose a luggage courier serving Garden, even though the hotel received deliveries in Brook.
 
-I therefore focused on a narrower question: given a correct initial plan, how reliably can Nemotron update other decisions affected by a change?
+This observation motivated a broader question: when an agent replaces an unavailable option, how reliably does it update the other decisions affected by that replacement?
 
 **I believe Nemotron is more likely to fail when a replacement requires updating dependent decisions than when it requires only a local change.**
 
