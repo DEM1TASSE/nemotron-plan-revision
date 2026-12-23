@@ -1,86 +1,48 @@
-# Dependency-aware plan revision in Nemotron
+# Can Nemotron repair a plan when one choice changes?
 
-## 1. Exploration and hypothesis
+## 1. What I wanted to test
 
-In a four-task pilot, Nemotron chose a courier serving Garden, the hotel’s nearest station, instead of Brook, its reception zone. It made the same mistake after a train change and when planning from scratch. That error alone could not tell me whether updating a plan poses an additional challenge. I therefore compared two repairs starting from the same correct draft.
+In an early travel task, Nemotron booked luggage delivery for Garden, the station nearest the hotel. The courier needed to serve Brook, the hotel's reception area. The model made the same mistake after a train change and when planning from scratch. That left me with a narrower question: when the model already has a working plan, does changing one part make it harder to get the rest right?
 
-**Hypothesis.** Given the same correct draft, Nemotron is less likely to submit a compatible plan when replacing an unavailable item requires downstream changes than when a local swap suffices.
+**Hypothesis.** Starting from the same correct draft, Nemotron will submit a compatible plan less often when a replacement also requires downstream edits than when it only needs to swap the unavailable item.
 
-## 2. Task design and coverage
+## 2. How I built the tasks
 
-I crossed four domains (shopping, travel, deployment and logistics) with five dependency structures to build 20 tasks. Chains test successive changes, forks and trees test selective updates, and diamonds require a choice to satisfy two parents. Mixed directed acyclic graphs combine these demands.
+I crossed five dependency structures (chain, fork, tree, diamond and mixed graph) with four domains (shopping, travel, deployment and logistics) for 20 tasks. A chain might link a flight to a hotel, a shuttle stop and a pass. A diamond might require a connector that works with both a runtime and a database. I used exact matches, supported lists and inclusive ranges.
 
-Each node represents a decision category. Edges require matching values, membership in a supported list or a value within an inclusive range. The model sees the request, tools and catalog attributes. Only the evaluator sees the graph and solution.
+I wrote the catalog templates and replacement attributes. The harness assigns IDs, shuffles categories and offers with a fixed seed, and enumerates the catalog to verify that each condition has one valid plan. I varied where the outage happened and how much of the draft it affected. Revision requires one to four downstream changes. Five tasks have a candidate that fits its immediate constraints but leaves no valid way to finish. The model sees the user request, tool definitions and catalog attributes. The scorer uses the dependency graph and solution.
 
-I curated graph templates, catalog entries and replacement attributes. A seeded generator assigns IDs and shuffles categories and offers. I verified by enumeration that each condition has exactly one solution. I varied the location of the outage and how far changes propagate. Five tasks include a locally valid option that leads to a dead end.
+## 3. What I ran
 
-## 3. Setups and results
+- **Static.** The model builds a draft from scratch with no outage. All 20 drafts were eventually complete, and 10 were compatible. I used the model's own history for those ten. For the rest, a solver built a correct draft from a fresh conversation using the same prompt and tools.
+- **Local.** At the first complete submission, one offer goes out of stock. The replacement has the same relevant attributes, so the existing downstream choices still fit.
+- **Revision.** The same offer goes out of stock and the replacement has the same ID as in Local, but its attributes require downstream edits. The two branches share the same history until the tool response. Both can finish with one batch edit and one submission.
 
-**Static.** Starting from scratch without an outage, Nemotron submitted 20 complete plans. Ten satisfied every constraint. I used those ten histories for the primary analysis. For the other ten tasks, a solver started a fresh conversation with the same prompt and used the same tools to build a correct draft. Nemotron performed all subsequent repairs.
+I ran `nvidia/nemotron-3.5-lightning:free` once per branch at temperature 0, with up to eight turns after the outage. The submission tool checks completeness and availability. I replayed each saved trajectory offline to check the final plan against the compatibility constraints.
 
-I branched each history just before the tool answered the first complete submission. Both branches report the same unavailable item and replacement ID. Only the replacement’s attributes differ. All other offers and their order stay fixed.
+| Starting draft | Local failures | Revision failures | Increase in failures | Exact McNemar p |
+|---|---:|---:|---:|---:|
+| Model, primary | 0/10 | 3/10 | +30 pp | 0.250 |
+| Solver, supplemental | 0/10 | 6/10 | +60 pp | 0.031 |
 
-- **Local.** The replacement preserves the original specifications. Changing its ID suffices.
-- **Revision.** The replacement invalidates one to four downstream choices. Both branches can finish with one batch update and one submission.
+Every pair with a different outcome favored Local. The primary result is based on three such pairs, so I treat it as directional evidence. The two rows cover different tasks.
 
-I sampled `nvidia/nemotron-3.5-lightning:free` once per branch at temperature 0, allowing eight more turns. The tool checks only completeness and availability. I replayed the calls offline and counted a submission as successful only if it matched the unique compatible plan. The model received no compatibility feedback.
+## 4. Where the model went wrong
 
-| Initial draft source | Pairs | Local failures | Revision failures | Success gap | Exact p |
-|---|---:|---:|---:|---:|---:|
-| Model (primary) | 10 | 0/10 | 3/10 | −30 pp | 0.250 |
-| Solver (supplemental) | 10 | 0/10 | 6/10 | −60 pp | 0.031 |
+The model selected the correct replacement in **40/40** runs. In Revision, it got **30/50** required downstream edits right and kept **23/23** choices that still fit. Of the 20 downstream errors, **18 were old choices left in place**. The remaining two were new incompatible choices.
 
-The gap is Revision minus Local success in percentage points. All three discordant primary pairs favored Local. The direction matches the hypothesis, but the primary result is inconclusive (two-sided exact McNemar test). The two groups cover different tasks, so comparing rows cannot isolate the effect of draft source.
+- **Nothing downstream changed (4 failures).** In C1, `Q157` arrived in Glen. The model made the same update in both arms: it swapped the flight and kept the Port hotel, shuttle and pass. That was correct in Local, where `Q157` still arrived in Port. In Revision all three needed to change.
+- **One branch was missed (3).** In T4, the new warehouse opened at noon. The model changed the carrier and label but kept a morning pickup.
+- **The repair introduced a new mismatch (2).** In D3, the model kept the old connector and chose a new runtime. The connector that fit that runtime and database required TOML settings that were unavailable. The runtime choice had to change too.
 
-## 4. Failure diagnosis
+All nine drafts got a confirmation because the offers were available. The errors suggest the model may be too conservative about changing an existing draft. In the three primary failures, each downstream choice was uniquely determined once its parents were correct. Even there, the trace cannot tell me whether the model skipped a check or misunderstood a field. [Full failure audit](../results/analysis.md)
 
-Nemotron chose the correct replacement in all 40 repairs. That alone solves Local. In Revision, it corrected 30 of 50 affected choices and preserved all 23 that remained valid. **Of 20 downstream errors, 18 retained an obsolete choice and two introduced a new mismatch.** These counts are descriptive because choices within a task are correlated.
+## 5. What I would try first
 
-All nine failed plans were complete and received confirmation. The tool checked availability, leaving compatibility to the agent. Each excerpt from the [failure audit](../results/analysis.md) condenses a tool observation and the next update.
+1. **Test a pre-submit check.** Add one instruction to recheck choices affected by the replacement. Compare it with the original prompt on the same histories, tools and budget. If errors persist, try a validator that returns the conflicting choices and measure whether the model can repair them.
+2. **Fine-tune on the repairs it misses.** Generate full cascades, branch-specific repairs and pairs with the same draft but different replacement attributes. Add candidates that pass a local check and fail farther downstream. Each record contains `messages`, `tools`, `expected_tool_calls` and `expected_final_state`. In the two [example records](../code/training_examples.jsonl), an East-bound train requires a new hotel only. A West-bound train requires both a new hotel and a new shuttle.
+3. **Use RL if those errors persist.** Reward the first accepted submission only if the simulator verifies a complete, available and compatible plan. Give zero for timeouts, refusals and incompatible submissions. Measure Revision success and unnecessary edits, with Static and Local as regression checks. Hold out graph templates and domains, keep paired examples together, and exclude benchmark traces and near duplicates.
 
-**No propagation · 4 failures · C1, travel**
+One rollout per condition limits what I can say about the failure rate. Next I would run the revised catalogs from scratch, then test whether showing the original selection calls changes what the model keeps.
 
-```text
-Q157 arrives in Glen  ->  update_itinerary(flight=Q157, hotel=Q533, shuttle=Q941, pass=Q918)
-```
-
-The agent kept the Port hotel, shuttle and pass. Moving to Glen required changing all three.
-
-**Partial propagation · 3 failures · T4, logistics**
-
-```text
-Q412 opens at noon  ->  update_shipment_order(warehouse=Q412, pickup=Q912, carrier=Q659, label=Q273)
-```
-
-It updated the carrier and label but kept morning pickup Q912, before the new warehouse opened.
-
-**Old and new errors · 2 failures · D3, deployment**
-
-```text
-Q719 needs Beryl and Sky  ->  update_deployment_config(runtime=Q179, database=Q184, connector=Q279)
-```
-
-The agent kept the old connector. Its new runtime supports Beryl, but pairing it with Sky requires a connector whose TOML settings are unavailable. The runtime must change too.
-
-**Why might old choices persist?** The pattern suggests a possible **conservative revision bias**. The model may default to preserving earlier choices unless it notices a conflict. None of the three primary failures required lookahead. The traces cannot distinguish a skipped check from a misread constraint, as the pilot illustrates.
-
-## 5. Prioritized improvements
-
-**1. Test self-checking.** Add one instruction to recheck affected choices before submitting. Compare with the original prompt on identical histories, tools and budgets. The model must identify conflicts itself.
-
-**2. Fine-tune on Revision tasks only.** Use full cascades for missed updates and branching tasks for partial repairs. Pair two disruptions of the same draft. Both must change downstream choices, but a specific choice stays valid in only one. Include locally valid options that lead to dead ends.
-
-A solver labels the smallest valid edit. Use `messages` and `tools` as inputs, `expected_tool_calls` as targets and `expected_final_state` for grading. Both [training examples](../code/training_examples.jsonl) start from t1 / h1 / s1 at North. Both require a new hotel, but only the West hotel changes the shuttle stop. Confirm after each edit.
-
-| Replacement | Required edit | Final train / hotel / shuttle |
-|---|---|---|
-| t2 to East · same stop | train=t2, hotel=h2 | t2 / h2 / s1 |
-| t2 to West · new stop | train=t2, hotel=h3, shuttle=s2 | t2 / h3 / s2 |
-
-**3. Use RL for persistent Revision errors.** Sample multiple repairs per Revision draft within a fixed turn budget. Score the first accepted submission once. Award 1 only for a complete, available, compatible plan. All other outcomes, including refusal and timeout, earn 0. Rewarding edits invites needless changes. Rewarding confirmation would credit all nine failed plans.
-
-**Evaluation.** Reserve Static and Local for regression tests. Hold out domains and graph templates, keep pairs together and exclude benchmark traces and near-duplicates. With the original prompt, require higher Revision success and downstream update recall. Check for regressions in preservation accuracy and in Static and Local success.
-
-**Limits and next test.** One rollout per condition on 20 curated tasks limits generalization. Test each revised catalog from scratch. Then fix the draft, catalog and budget and vary only the visibility of earlier selection calls. More obsolete choices with those calls visible would support a history effect.
-
-**Reproduction and AI use.** Run `python3 verify_findings.py` from the repository root to replay saved runs offline. I used AI to review the design, implement solver histories and sampling, inspect traces, verify metrics and prepare this report.
+**Reproduction and AI use.** Run `python3 verify_findings.py` to replay the saved results. I used AI to review the design, implement solver histories and sampling, inspect traces, verify metrics and edit this report.
