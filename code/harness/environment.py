@@ -5,7 +5,7 @@ from copy import deepcopy
 import json, random
 
 MODULE = Path(__file__).resolve().parent
-ROOT = MODULE.parent
+ROOT = MODULE.parents[1]
 CATALOG = json.loads((MODULE / "catalog.json").read_text(encoding="utf-8"))
 SPECS = CATALOG["graphs"]
 DATA = CATALOG["inventory_templates"]

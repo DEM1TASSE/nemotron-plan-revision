@@ -66,7 +66,7 @@ In C2 Static, the model created a cart for a lens, filter and cap, attempted che
 
 ## Reproduction
 
-Run `python3 verify_findings.py` from the repository root to replay both groups offline. Saved runs are under `results/` and case data are under `code/tasks/`. The clean Oracle directory includes synthetic Static confirmations used as replay checks. The autonomous Static counts come from model responses in `results/model_prefix/`.
+Run `python3 verify_findings.py` from the repository root to replay both groups offline. Saved runs are under `results/` and case data are under `tasks/`. The clean Oracle directory includes synthetic Static confirmations used as replay checks. The autonomous Static counts come from model responses in `results/model_prefix/`.
 
 ## Error budget and proposed checks
 

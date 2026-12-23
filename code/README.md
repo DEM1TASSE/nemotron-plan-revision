@@ -1,6 +1,6 @@
 # Code and probe dataset
 
-- [Tasks](tasks/) contains the 20 probes, tool schemas, catalogs and reference traces.
+- [Tasks](../tasks/) contains the 20 probes, tool schemas, catalogs and reference traces.
 - [Harness](harness/) has four modules: the environment, rollout sampler, scorer and Oracle generator. [catalog.json](harness/catalog.json) contains the task templates, prompt text, attribute display names and inventory inputs.
 - [Training examples](training_examples.jsonl) contains two illustrative supervised training records.
 

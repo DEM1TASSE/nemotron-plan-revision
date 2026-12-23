@@ -160,7 +160,7 @@ def checkpoint_score(env, status):
 
 
 CAP = 450
-DEFAULT = ROOT.parent / "results" / "model_prefix"
+DEFAULT = ROOT / "results" / "model_prefix"
 
 
 class BudgetStop(Exception):
@@ -182,7 +182,7 @@ def debit(directory=DEFAULT, limit=CAP):
 
 
 def check_freeze():
-    for line in (ROOT / "harness" / "FREEZE.sha256").read_text().splitlines():
+    for line in (ROOT / "code" / "harness" / "FREEZE.sha256").read_text().splitlines():
         sha, filename = line.split("  ", 1)
         if hashlib.sha256((ROOT / filename).read_bytes()).hexdigest() != sha:
             raise ValueError("Frozen file changed: " + filename)
