@@ -3,14 +3,12 @@
 import json
 from collections import Counter
 from math import comb
-from pathlib import Path
 
 from bench import S
 from sample import DEFAULT, check_freeze, read
 from score import evaluate
 
-ROOT = Path(__file__).resolve().parent
-ORACLE = ROOT.parent / "results" / "clean_oracle"
+ORACLE = DEFAULT.parent / "clean_oracle"
 
 
 def paired_results(tasks, directory, revision_counts):

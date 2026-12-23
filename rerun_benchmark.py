@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 CODE = ROOT / "code"
-sys.path[:0] = [str(CODE), str(CODE / "oracle_prefixes")]
+HARNESS = CODE / "harness"
+sys.path[:0] = [str(HARNESS), str(HARNESS / "oracle_prefixes")]
 
 from client import call, model
 from generate import oracle_prefix

@@ -1,5 +1,10 @@
 """Robustness to within-category permutations. Never select production order from the results."""
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from bench import *
 from baselines import greedy, match
 from audit import read

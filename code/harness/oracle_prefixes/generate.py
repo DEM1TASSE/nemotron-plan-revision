@@ -5,9 +5,9 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 
-CODE = Path(__file__).resolve().parents[1]
-OUT = CODE.parent / "results" / "clean_oracle"
-sys.path.insert(0, str(CODE))
+HARNESS = Path(__file__).resolve().parents[1]
+OUT = HARNESS.parents[1] / "results" / "clean_oracle"
+sys.path.insert(0, str(HARNESS))
 
 from history import request_messages
 from sample import DEFAULT, ROOT, S, Session, check_freeze, dump, model, read, save, start

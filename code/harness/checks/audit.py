@@ -1,5 +1,10 @@
 """Standalone deterministic audit. Never imports model code."""
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from bench import *
 from design import DESIGN, AHEAD, FAMILIES
 from baselines import greedy, match, values
@@ -8,15 +13,7 @@ from math import prod
 import csv, hashlib
 
 
-def save(p, d):
-    p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(".tmp")
-    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
-    tmp.replace(p)
-
-
-def read(p):
-    return json.loads(p.read_text())
+from records import read, save
 
 
 def view(s, m):

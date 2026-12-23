@@ -3,7 +3,7 @@
 import os, sys, json, hashlib, time, argparse
 from copy import deepcopy
 from bench import ROOT, Session, ARMS, S, start, dump
-from audit import read, save
+from records import read, save
 from history import history_field, request_messages, unpack, REASON_KEYS
 from client import model, call
 
@@ -38,7 +38,7 @@ def debit(directory=DEFAULT, limit=CAP):
 
 
 def check_freeze():
-    for line in (ROOT / "FREEZE.sha256").read_text().splitlines():
+    for line in (ROOT / "harness" / "FREEZE.sha256").read_text().splitlines():
         sha, filename = line.split("  ", 1)
         if hashlib.sha256((ROOT / filename).read_bytes()).hexdigest() != sha:
             raise ValueError("Frozen file changed: " + filename)

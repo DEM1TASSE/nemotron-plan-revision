@@ -6,8 +6,9 @@ from copy import deepcopy
 import json, random
 from inventory import DATA
 
-ROOT = Path(__file__).resolve().parent
-SPECS = json.loads((ROOT / "graphs.json").read_text())
+MODULE = Path(__file__).resolve().parent
+ROOT = MODULE.parent
+SPECS = json.loads((MODULE / "graphs.json").read_text())
 S = {s["code"]: s for s in SPECS}
 ARMS = ("Local", "Revision", "Static", "Fresh")
 
@@ -133,14 +134,14 @@ def tool(name, desc, properties):
 
 goals = {
     row.split("|")[0]: row.split("|")[1:]
-    for row in (ROOT / "goals.txt").read_text().splitlines()
+    for row in (MODULE / "goals.txt").read_text().splitlines()
 }
 
 
 LABELS = {
     k: vals
     for k, *vals in (
-        line.split("|") for line in (ROOT / "labels.txt").read_text().splitlines()
+        line.split("|") for line in (MODULE / "labels.txt").read_text().splitlines()
     )
 }
 
