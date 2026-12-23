@@ -31,11 +31,11 @@ Every pair with a different outcome favored Local. The primary result is based o
 
 ## 3. Diagnose
 
-The model selected the correct replacement in **40/40** runs. In Revision, it got **30/50** required downstream edits right and kept **23/23** choices that still fit. Of the 20 downstream errors, **18 were old choices left in place**. The remaining two were new incompatible choices.
+Nemotron found the right replacement in all 40 runs. The mistakes came afterward. In C1, the new flight landed in Glen, but the model kept the hotel in Port. It listed both locations in its final confirmation. The submit tool accepted the booking because both offers were available. This was the most common error: in 18 of 20 wrong downstream selections, the model had simply kept the old choice.
 
-In a manual review of the first post-outage reasoning step, 11 of 16 Revision runs that identified a mismatch succeeded. All four runs that identified none failed. In C1 the model made the same update in both arms and then reported a Glen flight with a Port hotel. Other failures started checking but stopped early. In T4 it changed the carrier and label, yet kept a morning pickup for a warehouse that opened at noon. In M2 it hit a dead end and suggested dropping the cooler requirement: “maybe it's optional.” Overall, eight of nine failures showed at least one omitted check. The logs show what the model said and did. They cannot establish its internal process. [Trace analysis and excerpts](../results/trace-analysis.md)
+In the recorded reasoning, four Revision runs flagged no mismatch on the first turn after the outage. All four failed. The model flagged a mismatch in the other 16 runs and succeeded in 11. Some checks were incomplete. In T4, the model changed the carrier and label but left a morning pickup at a warehouse that opened at noon. In M2, it ran into a dead end and suggested that the cooler requirement might be optional. These are patterns in what the model wrote and did. [Trace analysis and excerpts](../results/trace-analysis.md)
 
-**Static revealed a wording problem.** Ten failed Static runs used language about picking arbitrary offers or about compatibility going unchecked. Seven referred to compatibility going unchecked. One said, “But need compatibility? Not checked. We'll just pick first of each.” The submit description was meant to explain the tool's limits. Some runs read it as permission to skip matching, which may affect which tasks qualify for the primary comparison.
+Static exposed a separate problem with my tool description. Seven of the ten failed runs referred to compatibility going unchecked. One model trace said, “But need compatibility? Not checked. We'll just pick first of each.” The agent was still responsible for checking compatibility, but the wording made that easy to miss. Since Static determined which drafts entered the primary group, I'd test the wording separately.
 
 ## 4. Propose improvements
 
