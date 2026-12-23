@@ -15,6 +15,8 @@ The autonomous group should yield Static 10/20 and paired Local 10/10 versus Rev
 
 ## New inference
 
+From the repository root, `python3 rerun_benchmark.py --out new-rollouts` runs both cohorts and scores them. The commands below are lower-level entry points for running individual phases.
+
 Use a separate copy of this directory so the bundled responses remain available. Set `OPENROUTER_API_KEY` in the environment. For a new autonomous sample:
 
 ```sh

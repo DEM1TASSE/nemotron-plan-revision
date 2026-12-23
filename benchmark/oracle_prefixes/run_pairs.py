@@ -11,9 +11,9 @@ from history import unpack
 from score import evaluate
 
 
-def prepare(task):
-    path = OUT / task / "Static.json"
-    prefix = read(OUT / task / "Prefix.json")
+def prepare(task, out=OUT):
+    path = out / task / "Static.json"
+    prefix = read(out / task / "Prefix.json")
     assert prefix["source"] == "oracle"
     env = Session(S[task])
     env.arm = "Static"
@@ -48,15 +48,15 @@ def prepare(task):
         assert read(path) == control
     else:
         save(path, control)
-    assert evaluate(task, "Static", OUT)["success"]
+    assert evaluate(task, "Static", out)["success"]
 
 
-def export(tasks):
+def export(tasks, out=OUT):
     results = []
     for task in tasks:
         for arm in ("Local", "Revision"):
-            if (OUT / task / f"{arm}.json").exists():
-                row = evaluate(task, arm, OUT)
+            if (out / task / f"{arm}.json").exists():
+                row = evaluate(task, arm, out)
                 results.append({"prefix_source": "clean_oracle", **row})
     if not results:
         return
@@ -65,7 +65,7 @@ def export(tasks):
         task for task in tasks
         if all(index.get((task, arm), {}).get("included") for arm in ("Local", "Revision"))
     ]
-    with (OUT / "paired_scores.csv").open("w", newline="", encoding="utf-8") as file:
+    with (out / "paired_scores.csv").open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=list(results[0]))
         writer.writeheader()
         writer.writerows(row for row in results if row["task"] in paired)
@@ -80,7 +80,7 @@ def export(tasks):
             index[task, arm]["attempts"] for task in paired for arm in ("Local", "Revision")
         ),
     }
-    save(OUT / "paired_summary.json", summary)
+    save(out / "paired_summary.json", summary)
     print(summary, flush=True)
 
 
