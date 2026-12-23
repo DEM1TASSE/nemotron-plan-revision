@@ -1,18 +1,18 @@
 # Can Nemotron repair a plan when one choice changes?
 
-## 1. What I wanted to test
+## 1. Explore and form a hypothesis
 
 In an early travel task, Nemotron booked luggage delivery for Garden, the station nearest the hotel. The courier needed to serve Brook, the hotel's reception area. The model made the same mistake after a train change and when planning from scratch. That left me with a narrower question: when the model already has a working plan, does changing one part make it harder to get the rest right?
 
 **Hypothesis.** Starting from the same correct draft, Nemotron will submit a compatible plan less often when a replacement also requires downstream edits than when it only needs to swap the unavailable item.
 
-## 2. How I built the tasks
+## 2. Measure it
 
-I crossed five dependency structures (chain, fork, tree, diamond and mixed graph) with four domains (shopping, travel, deployment and logistics) for 20 tasks. A chain might link a flight to a hotel, a shuttle stop and a pass. A diamond might require a connector that works with both a runtime and a database. I used exact matches, supported lists and inclusive ranges.
+**Task design.** I crossed five dependency structures (chain, fork, tree, diamond and mixed graph) with four domains (shopping, travel, deployment and logistics) for 20 tasks. A chain might link a flight to a hotel, a shuttle stop and a pass. A diamond might require a connector that works with both a runtime and a database. I used exact matches, supported lists and inclusive ranges.
 
 I wrote the catalog templates and replacement attributes. The harness assigns IDs, shuffles categories and offers with a fixed seed, and enumerates the catalog to verify that each condition has one valid plan. I varied where the outage happened and how much of the draft it affected. Revision requires one to four downstream changes. Five tasks have a candidate that fits its immediate constraints but leaves no valid way to finish. The model sees the user request, tool definitions and catalog attributes. The scorer uses the dependency graph and solution.
 
-## 3. What I ran
+**Experimental settings.**
 
 - **Static.** The model builds a draft from scratch with no outage. All 20 drafts were eventually complete, and 10 were compatible. I used the model's own history for those ten. For the rest, a solver built a correct draft from a fresh conversation using the same prompt and tools.
 - **Local.** At the first complete submission, one offer goes out of stock. The replacement has the same relevant attributes, so the existing downstream choices still fit.
@@ -27,7 +27,7 @@ I ran `nvidia/nemotron-3.5-lightning:free` once per branch at temperature 0, wit
 
 Every pair with a different outcome favored Local. The primary result is based on three such pairs, so I treat it as directional evidence. The two rows cover different tasks.
 
-## 4. Where the model went wrong
+## 3. Diagnose
 
 The model selected the correct replacement in **40/40** runs. In Revision, it got **30/50** required downstream edits right and kept **23/23** choices that still fit. Of the 20 downstream errors, **18 were old choices left in place**. The remaining two were new incompatible choices.
 
@@ -37,7 +37,7 @@ The model selected the correct replacement in **40/40** runs. In Revision, it go
 
 All nine drafts got a confirmation because the offers were available. The errors suggest the model may be too conservative about changing an existing draft. In the three primary failures, each downstream choice was uniquely determined once its parents were correct. Even there, the trace cannot tell me whether the model skipped a check or misunderstood a field. [Full failure audit](../results/analysis.md)
 
-## 5. What I would try first
+## 4. Propose improvements
 
 1. **Test a pre-submit check.** Add one instruction to recheck choices affected by the replacement. Compare it with the original prompt on the same histories, tools and budget. If errors persist, try a validator that returns the conflicting choices and measure whether the model can repair them.
 2. **Fine-tune on the repairs it misses.** Generate full cascades, branch-specific repairs and pairs with the same draft but different replacement attributes. Add candidates that pass a local check and fail farther downstream. Each record contains `messages`, `tools`, `expected_tool_calls` and `expected_final_state`. In the two [example records](../code/training_examples.jsonl), an East-bound train requires a new hotel only. A West-bound train requires both a new hotel and a new shuttle.
