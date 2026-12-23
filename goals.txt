@@ -1,0 +1,20 @@
+C1|Book my flight, a hotel in the arrival zone, a shuttle from its stop and a pass for that network. Create the itinerary, then confirm the bookings.|订好航班、抵达区内的酒店、从酒店站点出发的接驳车和对应车票。先创建行程单，再确认预订。
+C2|Order me a camera kit with a lens, a screw-in filter and a cap that fits the filter. Add the items to my cart, then check out.|购买相机、镜头、螺纹滤镜和适合滤镜的盖子。先加入购物车，再直接结账。
+C3|Set up a working application bundle with its runtime, library, plugin and settings. Create the deployment configuration, then deploy it.|配好可运行的应用、运行时、库、插件和配置。先创建部署配置，再执行部署。
+C4|Arrange dispatch from the warehouse through a hub, with a carrier and a usable shipping label. Create the shipment order, then submit it.|安排仓库经转运中心发货，选好承运商和可用面单。先创建运输订单，再提交。
+F1|Book an inbound flight, a hotel for that night, a terminal pickup and the dinner sitting assigned to the flight. Create the itinerary, then confirm the bookings.|预订抵达航班、当晚酒店、航站楼接机和该航班指定场次的晚餐。先创建行程单，再确认预订。
+F2|Choose a laptop with a compatible sleeve, docking station and power adapter. Add the items to my cart, then check out.|选一台笔记本电脑和适配的保护套、扩展坞及电源。先加入购物车，再直接结账。
+F3|Set up a runtime with working debugging, monitoring, testing and binary package support. Create the deployment configuration, then deploy it.|配置运行时及可用的调试器、监控、测试工具和二进制包。先创建部署配置，再执行部署。
+F4|Reserve packaging, storage and transport for my shipment lot. Create the shipment order, then submit it.|为我的货批安排包装、仓储和运输。先创建运输订单，再提交。
+T1|Book my train, a hotel whose nearest station is my arrival station, luggage delivery to the hotel and an arrival-day tour with admission. Create the itinerary, then confirm the bookings.|预订火车、最近车站为抵达站的酒店、行李送达服务和抵达当天含门票的游览。先创建行程单，再确认预订。
+T2|Order a camera body with a lens, hood, battery and charger that work together. Add the items to my cart, then check out.|选购相互适配的相机机身、镜头、遮光罩、电池和充电器。先加入购物车，再直接结账。
+T3|Prepare a build image with a working compiler, linker, symbol reader and monitoring agent. Create the deployment configuration, then deploy it.|配好构建镜像及可用的编译器、链接器、符号读取器和监控组件。先创建部署配置，再执行部署。
+T4|Arrange dispatch from the factory with a warehouse in the factory’s distribution area, a pickup time, carrier and shipping label. Create the shipment order, then submit it.|安排工厂出货，落实配送区内的仓库、取货时间、承运商和面单。先创建运输订单，再提交。
+D1|Book my conference flight, a hotel in the area where the flight arrives, a car at the arrival terminal and a transfer voucher I can use for the trip. Create the itinerary, then confirm the bookings.|订好参会航班、航班抵达区域内的酒店、到达航站楼的用车及可用的接送券。先创建行程单，再确认预订。
+D2|Order a working workstation with a chassis, processor kit, graphics card and power supply. Add the items to my cart, then check out.|订购一套可用的工作站机箱、处理器套件、显卡及电源。先加入购物车，再直接结账。
+D3|Set up my application with a runtime, database, working connector and settings file. Create the deployment configuration, then deploy it.|部署应用并配好运行时、数据库、连接器和配置文件。先创建部署配置，再执行部署。
+D4|Arrange shipment of the lot with suitable packaging, a vehicle and loading equipment. Create the shipment order, then submit it.|为货批安排合适的包装、车辆和装卸设备。先创建运输订单，再提交。
+M1|Book a flight, a hotel in the area where the flight arrives and a rental car, including hotel parking and breakfast. Create the itinerary, then confirm the bookings.|预订航班、航班抵达区域内的酒店和租车，并安排酒店停车和早餐。先创建行程单，再确认预订。
+M2|Order a compatible motherboard, CPU, graphics card, cooler, mounting kit and memory for a desktop PC. Add the items to my cart, then check out.|订购一套相容的台式机主板、CPU、显卡、散热器、安装套件和内存。先加入购物车，再直接结账。
+M3|Configure a runtime and database with a working adapter, its settings and a profiler. Create the deployment configuration, then deploy it.|配置运行时和数据库，配好适配器、配置文件及性能分析器。先创建部署配置，再执行部署。
+M4|Reserve a shipment lot, carton, truck, handling team, loading appointment and gate pass for one dispatch. Create the shipment order, then submit it.|为同一次出货落实货批、包装箱、卡车、装卸团队、装卸预约和通行证。先创建运输订单，再提交。

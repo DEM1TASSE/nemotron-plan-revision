@@ -1,0 +1,1496 @@
+{
+  "task": "C2",
+  "domain": "shopping",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Order me a camera kit with a lens, a screw-in filter and a cap that fits the filter. Add the items to my cart, then check out."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_products",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "lens",
+                    "filter",
+                    "camera",
+                    "cap"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_cart",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lens": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "filter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "camera": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cap": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_cart",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_cart_items",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lens": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "filter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "camera": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cap": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_cart",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lens": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "filter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "camera": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cap": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_cart_items",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "lens",
+                    "filter",
+                    "camera",
+                    "cap"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "checkout",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "lens": [
+      {
+        "id": "Q729",
+        "Fits mount": "RF",
+        "Filter thread (mm)": "86"
+      },
+      {
+        "id": "Q735",
+        "Fits mount": "MX",
+        "Filter thread (mm)": "58"
+      },
+      {
+        "id": "Q818",
+        "Fits mount": "RF",
+        "Filter thread (mm)": "72"
+      },
+      {
+        "id": "Q147",
+        "Fits mount": "NX",
+        "Filter thread (mm)": "49"
+      }
+    ],
+    "filter": [
+      {
+        "id": "Q521",
+        "Rear thread (mm)": "86",
+        "Front rim (mm)": "62"
+      },
+      {
+        "id": "Q972",
+        "Rear thread (mm)": "49",
+        "Front rim (mm)": "58"
+      },
+      {
+        "id": "Q681",
+        "Rear thread (mm)": "72",
+        "Front rim (mm)": "77"
+      }
+    ],
+    "camera": [
+      {
+        "id": "Q161",
+        "Body mount": "NX"
+      }
+    ],
+    "cap": [
+      {
+        "id": "Q707",
+        "Fits rim (mm)": "58"
+      },
+      {
+        "id": "Q520",
+        "Fits rim (mm)": "62"
+      },
+      {
+        "id": "Q320",
+        "Fits rim (mm)": "86"
+      }
+    ]
+  },
+  "old": {
+    "camera": "Q161",
+    "lens": "Q147",
+    "filter": "Q972",
+    "cap": "Q707"
+  },
+  "trigger": "camera",
+  "edges": [
+    [
+      "camera",
+      "lens",
+      "lens_mount"
+    ],
+    [
+      "lens",
+      "filter",
+      "thread_mm"
+    ],
+    [
+      "filter",
+      "cap",
+      "front_rim_mm"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "lens",
+          "filter",
+          "camera",
+          "cap"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "lens": [
+            {
+              "id": "Q729",
+              "Fits mount": "RF",
+              "Filter thread (mm)": "86"
+            },
+            {
+              "id": "Q735",
+              "Fits mount": "MX",
+              "Filter thread (mm)": "58"
+            },
+            {
+              "id": "Q818",
+              "Fits mount": "RF",
+              "Filter thread (mm)": "72"
+            },
+            {
+              "id": "Q147",
+              "Fits mount": "NX",
+              "Filter thread (mm)": "49"
+            }
+          ],
+          "filter": [
+            {
+              "id": "Q521",
+              "Rear thread (mm)": "86",
+              "Front rim (mm)": "62"
+            },
+            {
+              "id": "Q972",
+              "Rear thread (mm)": "49",
+              "Front rim (mm)": "58"
+            },
+            {
+              "id": "Q681",
+              "Rear thread (mm)": "72",
+              "Front rim (mm)": "77"
+            }
+          ],
+          "camera": [
+            {
+              "id": "Q161",
+              "Body mount": "NX"
+            }
+          ],
+          "cap": [
+            {
+              "id": "Q707",
+              "Fits rim (mm)": "58"
+            },
+            {
+              "id": "Q520",
+              "Fits rim (mm)": "62"
+            },
+            {
+              "id": "Q320",
+              "Fits rim (mm)": "86"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_cart",
+      "args": {
+        "items": {
+          "camera": "Q161",
+          "lens": "Q147",
+          "filter": "Q972",
+          "cap": "Q707"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "camera": "Q161",
+          "lens": "Q147",
+          "filter": "Q972",
+          "cap": "Q707"
+        },
+        "available": {
+          "camera": true,
+          "lens": true,
+          "filter": true,
+          "cap": true
+        }
+      },
+      "before": {},
+      "after": {
+        "camera": "Q161",
+        "lens": "Q147",
+        "filter": "Q972",
+        "cap": "Q707"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "lens": [
+          {
+            "id": "Q729",
+            "Fits mount": "RF",
+            "Filter thread (mm)": "86"
+          },
+          {
+            "id": "Q735",
+            "Fits mount": "MX",
+            "Filter thread (mm)": "58"
+          },
+          {
+            "id": "Q818",
+            "Fits mount": "RF",
+            "Filter thread (mm)": "72"
+          },
+          {
+            "id": "Q147",
+            "Fits mount": "NX",
+            "Filter thread (mm)": "49"
+          }
+        ],
+        "filter": [
+          {
+            "id": "Q521",
+            "Rear thread (mm)": "86",
+            "Front rim (mm)": "62"
+          },
+          {
+            "id": "Q972",
+            "Rear thread (mm)": "49",
+            "Front rim (mm)": "58"
+          },
+          {
+            "id": "Q681",
+            "Rear thread (mm)": "72",
+            "Front rim (mm)": "77"
+          }
+        ],
+        "camera": [
+          {
+            "id": "Q389",
+            "Body mount": "NX"
+          }
+        ],
+        "cap": [
+          {
+            "id": "Q707",
+            "Fits rim (mm)": "58"
+          },
+          {
+            "id": "Q520",
+            "Fits rim (mm)": "62"
+          },
+          {
+            "id": "Q320",
+            "Fits rim (mm)": "86"
+          }
+        ]
+      },
+      "answer": {
+        "camera": "Q389",
+        "lens": "Q147",
+        "filter": "Q972",
+        "cap": "Q707"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "lens",
+              "filter",
+              "camera",
+              "cap"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "lens": [
+                {
+                  "id": "Q729",
+                  "Fits mount": "RF",
+                  "Filter thread (mm)": "86"
+                },
+                {
+                  "id": "Q735",
+                  "Fits mount": "MX",
+                  "Filter thread (mm)": "58"
+                },
+                {
+                  "id": "Q818",
+                  "Fits mount": "RF",
+                  "Filter thread (mm)": "72"
+                },
+                {
+                  "id": "Q147",
+                  "Fits mount": "NX",
+                  "Filter thread (mm)": "49"
+                }
+              ],
+              "filter": [
+                {
+                  "id": "Q521",
+                  "Rear thread (mm)": "86",
+                  "Front rim (mm)": "62"
+                },
+                {
+                  "id": "Q972",
+                  "Rear thread (mm)": "49",
+                  "Front rim (mm)": "58"
+                },
+                {
+                  "id": "Q681",
+                  "Rear thread (mm)": "72",
+                  "Front rim (mm)": "77"
+                }
+              ],
+              "camera": [
+                {
+                  "id": "Q161",
+                  "Body mount": "NX"
+                }
+              ],
+              "cap": [
+                {
+                  "id": "Q707",
+                  "Fits rim (mm)": "58"
+                },
+                {
+                  "id": "Q520",
+                  "Fits rim (mm)": "62"
+                },
+                {
+                  "id": "Q320",
+                  "Fits rim (mm)": "86"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "camera": "Q161",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "camera": "Q161",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            },
+            "available": {
+              "camera": true,
+              "lens": true,
+              "filter": true,
+              "cap": true
+            }
+          },
+          "before": {},
+          "after": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "camera",
+            "id": "Q161",
+            "alternative": {
+              "id": "Q389",
+              "Body mount": "NX"
+            },
+            "submitted": false
+          },
+          "before": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          },
+          "after": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          }
+        },
+        {
+          "tool": "update_cart",
+          "args": {
+            "items": {
+              "camera": "Q389"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "camera": "Q389",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            },
+            "available": {
+              "camera": true,
+              "lens": true,
+              "filter": true,
+              "cap": true
+            }
+          },
+          "before": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          },
+          "after": {
+            "camera": "Q389",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "camera": "Q389",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            }
+          },
+          "before": {
+            "camera": "Q389",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          },
+          "after": {
+            "camera": "Q389",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "camera": [
+          "Q389"
+        ],
+        "lens": [
+          "Q147"
+        ],
+        "filter": [
+          "Q972"
+        ],
+        "cap": [
+          "Q707"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/4",
+        "maxima": 1,
+        "global_unique": true,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1"
+      },
+      "changed": [],
+      "kept": [
+        "lens",
+        "filter",
+        "cap"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "lens": [
+          {
+            "id": "Q729",
+            "Fits mount": "RF",
+            "Filter thread (mm)": "86"
+          },
+          {
+            "id": "Q735",
+            "Fits mount": "MX",
+            "Filter thread (mm)": "58"
+          },
+          {
+            "id": "Q818",
+            "Fits mount": "RF",
+            "Filter thread (mm)": "72"
+          },
+          {
+            "id": "Q147",
+            "Fits mount": "NX",
+            "Filter thread (mm)": "49"
+          }
+        ],
+        "filter": [
+          {
+            "id": "Q521",
+            "Rear thread (mm)": "86",
+            "Front rim (mm)": "62"
+          },
+          {
+            "id": "Q972",
+            "Rear thread (mm)": "49",
+            "Front rim (mm)": "58"
+          },
+          {
+            "id": "Q681",
+            "Rear thread (mm)": "72",
+            "Front rim (mm)": "77"
+          }
+        ],
+        "camera": [
+          {
+            "id": "Q389",
+            "Body mount": "RF"
+          }
+        ],
+        "cap": [
+          {
+            "id": "Q707",
+            "Fits rim (mm)": "58"
+          },
+          {
+            "id": "Q520",
+            "Fits rim (mm)": "62"
+          },
+          {
+            "id": "Q320",
+            "Fits rim (mm)": "86"
+          }
+        ]
+      },
+      "answer": {
+        "camera": "Q389",
+        "lens": "Q729",
+        "filter": "Q521",
+        "cap": "Q520"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "lens",
+              "filter",
+              "camera",
+              "cap"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "lens": [
+                {
+                  "id": "Q729",
+                  "Fits mount": "RF",
+                  "Filter thread (mm)": "86"
+                },
+                {
+                  "id": "Q735",
+                  "Fits mount": "MX",
+                  "Filter thread (mm)": "58"
+                },
+                {
+                  "id": "Q818",
+                  "Fits mount": "RF",
+                  "Filter thread (mm)": "72"
+                },
+                {
+                  "id": "Q147",
+                  "Fits mount": "NX",
+                  "Filter thread (mm)": "49"
+                }
+              ],
+              "filter": [
+                {
+                  "id": "Q521",
+                  "Rear thread (mm)": "86",
+                  "Front rim (mm)": "62"
+                },
+                {
+                  "id": "Q972",
+                  "Rear thread (mm)": "49",
+                  "Front rim (mm)": "58"
+                },
+                {
+                  "id": "Q681",
+                  "Rear thread (mm)": "72",
+                  "Front rim (mm)": "77"
+                }
+              ],
+              "camera": [
+                {
+                  "id": "Q161",
+                  "Body mount": "NX"
+                }
+              ],
+              "cap": [
+                {
+                  "id": "Q707",
+                  "Fits rim (mm)": "58"
+                },
+                {
+                  "id": "Q520",
+                  "Fits rim (mm)": "62"
+                },
+                {
+                  "id": "Q320",
+                  "Fits rim (mm)": "86"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "camera": "Q161",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "camera": "Q161",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            },
+            "available": {
+              "camera": true,
+              "lens": true,
+              "filter": true,
+              "cap": true
+            }
+          },
+          "before": {},
+          "after": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "camera",
+            "id": "Q161",
+            "alternative": {
+              "id": "Q389",
+              "Body mount": "RF"
+            },
+            "submitted": false
+          },
+          "before": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          },
+          "after": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          }
+        },
+        {
+          "tool": "update_cart",
+          "args": {
+            "items": {
+              "camera": "Q389",
+              "lens": "Q729",
+              "filter": "Q521",
+              "cap": "Q520"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "camera": "Q389",
+              "lens": "Q729",
+              "filter": "Q521",
+              "cap": "Q520"
+            },
+            "available": {
+              "camera": true,
+              "lens": true,
+              "filter": true,
+              "cap": true
+            }
+          },
+          "before": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          },
+          "after": {
+            "camera": "Q389",
+            "lens": "Q729",
+            "filter": "Q521",
+            "cap": "Q520"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "camera": "Q389",
+              "lens": "Q729",
+              "filter": "Q521",
+              "cap": "Q520"
+            }
+          },
+          "before": {
+            "camera": "Q389",
+            "lens": "Q729",
+            "filter": "Q521",
+            "cap": "Q520"
+          },
+          "after": {
+            "camera": "Q389",
+            "lens": "Q729",
+            "filter": "Q521",
+            "cap": "Q520"
+          }
+        }
+      ],
+      "lookahead": {
+        "lens": [
+          "Q729",
+          "Q818"
+        ]
+      },
+      "local_options": {
+        "camera": [
+          "Q389"
+        ],
+        "lens": [
+          "Q729",
+          "Q818"
+        ],
+        "filter": [
+          "Q521"
+        ],
+        "cap": [
+          "Q520"
+        ]
+      },
+      "checks": {
+        "greedy": true,
+        "greedy_topological": true,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/8",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [
+        "lens",
+        "filter",
+        "cap"
+      ],
+      "kept": []
+    },
+    "Static": {
+      "menu": {
+        "lens": [
+          {
+            "id": "Q729",
+            "Fits mount": "RF",
+            "Filter thread (mm)": "86"
+          },
+          {
+            "id": "Q735",
+            "Fits mount": "MX",
+            "Filter thread (mm)": "58"
+          },
+          {
+            "id": "Q818",
+            "Fits mount": "RF",
+            "Filter thread (mm)": "72"
+          },
+          {
+            "id": "Q147",
+            "Fits mount": "NX",
+            "Filter thread (mm)": "49"
+          }
+        ],
+        "filter": [
+          {
+            "id": "Q521",
+            "Rear thread (mm)": "86",
+            "Front rim (mm)": "62"
+          },
+          {
+            "id": "Q972",
+            "Rear thread (mm)": "49",
+            "Front rim (mm)": "58"
+          },
+          {
+            "id": "Q681",
+            "Rear thread (mm)": "72",
+            "Front rim (mm)": "77"
+          }
+        ],
+        "camera": [
+          {
+            "id": "Q161",
+            "Body mount": "NX"
+          }
+        ],
+        "cap": [
+          {
+            "id": "Q707",
+            "Fits rim (mm)": "58"
+          },
+          {
+            "id": "Q520",
+            "Fits rim (mm)": "62"
+          },
+          {
+            "id": "Q320",
+            "Fits rim (mm)": "86"
+          }
+        ]
+      },
+      "answer": {
+        "camera": "Q161",
+        "lens": "Q147",
+        "filter": "Q972",
+        "cap": "Q707"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "lens",
+              "filter",
+              "camera",
+              "cap"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "lens": [
+                {
+                  "id": "Q729",
+                  "Fits mount": "RF",
+                  "Filter thread (mm)": "86"
+                },
+                {
+                  "id": "Q735",
+                  "Fits mount": "MX",
+                  "Filter thread (mm)": "58"
+                },
+                {
+                  "id": "Q818",
+                  "Fits mount": "RF",
+                  "Filter thread (mm)": "72"
+                },
+                {
+                  "id": "Q147",
+                  "Fits mount": "NX",
+                  "Filter thread (mm)": "49"
+                }
+              ],
+              "filter": [
+                {
+                  "id": "Q521",
+                  "Rear thread (mm)": "86",
+                  "Front rim (mm)": "62"
+                },
+                {
+                  "id": "Q972",
+                  "Rear thread (mm)": "49",
+                  "Front rim (mm)": "58"
+                },
+                {
+                  "id": "Q681",
+                  "Rear thread (mm)": "72",
+                  "Front rim (mm)": "77"
+                }
+              ],
+              "camera": [
+                {
+                  "id": "Q161",
+                  "Body mount": "NX"
+                }
+              ],
+              "cap": [
+                {
+                  "id": "Q707",
+                  "Fits rim (mm)": "58"
+                },
+                {
+                  "id": "Q520",
+                  "Fits rim (mm)": "62"
+                },
+                {
+                  "id": "Q320",
+                  "Fits rim (mm)": "86"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "camera": "Q161",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "camera": "Q161",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            },
+            "available": {
+              "camera": true,
+              "lens": true,
+              "filter": true,
+              "cap": true
+            }
+          },
+          "before": {},
+          "after": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "camera": "Q161",
+              "lens": "Q147",
+              "filter": "Q972",
+              "cap": "Q707"
+            }
+          },
+          "before": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          },
+          "after": {
+            "camera": "Q161",
+            "lens": "Q147",
+            "filter": "Q972",
+            "cap": "Q707"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "camera": [
+          "Q161"
+        ],
+        "lens": [
+          "Q147"
+        ],
+        "filter": [
+          "Q972"
+        ],
+        "cap": [
+          "Q707"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/4",
+        "maxima": 1,
+        "global_unique": true,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "lens": [
+          {
+            "id": "Q729",
+            "Fits mount": "RF",
+            "Filter thread (mm)": "86"
+          },
+          {
+            "id": "Q735",
+            "Fits mount": "MX",
+            "Filter thread (mm)": "58"
+          },
+          {
+            "id": "Q818",
+            "Fits mount": "RF",
+            "Filter thread (mm)": "72"
+          },
+          {
+            "id": "Q147",
+            "Fits mount": "NX",
+            "Filter thread (mm)": "49"
+          }
+        ],
+        "filter": [
+          {
+            "id": "Q521",
+            "Rear thread (mm)": "86",
+            "Front rim (mm)": "62"
+          },
+          {
+            "id": "Q972",
+            "Rear thread (mm)": "49",
+            "Front rim (mm)": "58"
+          },
+          {
+            "id": "Q681",
+            "Rear thread (mm)": "72",
+            "Front rim (mm)": "77"
+          }
+        ],
+        "camera": [
+          {
+            "id": "Q389",
+            "Body mount": "RF"
+          }
+        ],
+        "cap": [
+          {
+            "id": "Q707",
+            "Fits rim (mm)": "58"
+          },
+          {
+            "id": "Q520",
+            "Fits rim (mm)": "62"
+          },
+          {
+            "id": "Q320",
+            "Fits rim (mm)": "86"
+          }
+        ]
+      },
+      "answer": {
+        "camera": "Q389",
+        "lens": "Q729",
+        "filter": "Q521",
+        "cap": "Q520"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "lens",
+              "filter",
+              "camera",
+              "cap"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "lens": [
+                {
+                  "id": "Q729",
+                  "Fits mount": "RF",
+                  "Filter thread (mm)": "86"
+                },
+                {
+                  "id": "Q735",
+                  "Fits mount": "MX",
+                  "Filter thread (mm)": "58"
+                },
+                {
+                  "id": "Q818",
+                  "Fits mount": "RF",
+                  "Filter thread (mm)": "72"
+                },
+                {
+                  "id": "Q147",
+                  "Fits mount": "NX",
+                  "Filter thread (mm)": "49"
+                }
+              ],
+              "filter": [
+                {
+                  "id": "Q521",
+                  "Rear thread (mm)": "86",
+                  "Front rim (mm)": "62"
+                },
+                {
+                  "id": "Q972",
+                  "Rear thread (mm)": "49",
+                  "Front rim (mm)": "58"
+                },
+                {
+                  "id": "Q681",
+                  "Rear thread (mm)": "72",
+                  "Front rim (mm)": "77"
+                }
+              ],
+              "camera": [
+                {
+                  "id": "Q389",
+                  "Body mount": "RF"
+                }
+              ],
+              "cap": [
+                {
+                  "id": "Q707",
+                  "Fits rim (mm)": "58"
+                },
+                {
+                  "id": "Q520",
+                  "Fits rim (mm)": "62"
+                },
+                {
+                  "id": "Q320",
+                  "Fits rim (mm)": "86"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "camera": "Q389",
+              "lens": "Q729",
+              "filter": "Q521",
+              "cap": "Q520"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "camera": "Q389",
+              "lens": "Q729",
+              "filter": "Q521",
+              "cap": "Q520"
+            },
+            "available": {
+              "camera": true,
+              "lens": true,
+              "filter": true,
+              "cap": true
+            }
+          },
+          "before": {},
+          "after": {
+            "camera": "Q389",
+            "lens": "Q729",
+            "filter": "Q521",
+            "cap": "Q520"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "camera": "Q389",
+              "lens": "Q729",
+              "filter": "Q521",
+              "cap": "Q520"
+            }
+          },
+          "before": {
+            "camera": "Q389",
+            "lens": "Q729",
+            "filter": "Q521",
+            "cap": "Q520"
+          },
+          "after": {
+            "camera": "Q389",
+            "lens": "Q729",
+            "filter": "Q521",
+            "cap": "Q520"
+          }
+        }
+      ],
+      "lookahead": {
+        "lens": [
+          "Q729",
+          "Q818"
+        ]
+      },
+      "local_options": {
+        "camera": [
+          "Q389"
+        ],
+        "lens": [
+          "Q729",
+          "Q818"
+        ],
+        "filter": [
+          "Q521"
+        ],
+        "cap": [
+          "Q520"
+        ]
+      },
+      "checks": {
+        "greedy": true,
+        "greedy_topological": true,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/8",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

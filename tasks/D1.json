@@ -1,0 +1,1731 @@
+{
+  "task": "D1",
+  "domain": "travel",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Book my conference flight, a hotel in the area where the flight arrives, a car at the arrival terminal and a transfer voucher I can use for the trip. Create the itinerary, then confirm the bookings."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_services",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "car",
+                    "voucher",
+                    "hotel",
+                    "flight"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_itinerary",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "car": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "voucher": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_itinerary",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_bookings",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "car": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "voucher": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_itinerary",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "car": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "voucher": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_bookings",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "car",
+                    "voucher",
+                    "hotel",
+                    "flight"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "confirm_itinerary",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "car": [
+      {
+        "id": "Q705",
+        "Picks up at": "T2",
+        "Car operator": "Ash"
+      },
+      {
+        "id": "Q862",
+        "Picks up at": "T3",
+        "Car operator": "Elm"
+      },
+      {
+        "id": "Q475",
+        "Picks up at": "T1",
+        "Car operator": "Pine"
+      }
+    ],
+    "voucher": [
+      {
+        "id": "Q467",
+        "Valid district": "Oak",
+        "Redeemable with": "Pine"
+      },
+      {
+        "id": "Q895",
+        "Valid district": "Ash",
+        "Redeemable with": "Bay"
+      },
+      {
+        "id": "Q418",
+        "Valid district": "Elm",
+        "Redeemable with": "Pine"
+      },
+      {
+        "id": "Q600",
+        "Valid district": "Oak",
+        "Redeemable with": "Elm"
+      },
+      {
+        "id": "Q365",
+        "Valid district": "Pine",
+        "Redeemable with": "Elm"
+      },
+      {
+        "id": "Q123",
+        "Valid district": "Elm",
+        "Redeemable with": "Ash"
+      },
+      {
+        "id": "Q460",
+        "Valid district": "Pine",
+        "Redeemable with": "Oak"
+      }
+    ],
+    "hotel": [
+      {
+        "id": "Q652",
+        "Located in": "Marsh",
+        "District": "Elm"
+      },
+      {
+        "id": "Q869",
+        "Located in": "Ridge",
+        "District": "Ash"
+      },
+      {
+        "id": "Q267",
+        "Located in": "Vale",
+        "District": "Bay"
+      },
+      {
+        "id": "Q523",
+        "Located in": "Stone",
+        "District": "Oak"
+      }
+    ],
+    "flight": [
+      {
+        "id": "Q979",
+        "Arrival area": "Marsh",
+        "Arrival terminal": "T1"
+      }
+    ]
+  },
+  "old": {
+    "flight": "Q979",
+    "hotel": "Q652",
+    "car": "Q475",
+    "voucher": "Q418"
+  },
+  "trigger": "flight",
+  "edges": [
+    [
+      "flight",
+      "hotel",
+      "zone"
+    ],
+    [
+      "flight",
+      "car",
+      "terminal"
+    ],
+    [
+      "hotel",
+      "voucher",
+      "district"
+    ],
+    [
+      "car",
+      "voucher",
+      "operator"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_services",
+      "args": {
+        "categories": [
+          "car",
+          "voucher",
+          "hotel",
+          "flight"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "car": [
+            {
+              "id": "Q705",
+              "Picks up at": "T2",
+              "Car operator": "Ash"
+            },
+            {
+              "id": "Q862",
+              "Picks up at": "T3",
+              "Car operator": "Elm"
+            },
+            {
+              "id": "Q475",
+              "Picks up at": "T1",
+              "Car operator": "Pine"
+            }
+          ],
+          "voucher": [
+            {
+              "id": "Q467",
+              "Valid district": "Oak",
+              "Redeemable with": "Pine"
+            },
+            {
+              "id": "Q895",
+              "Valid district": "Ash",
+              "Redeemable with": "Bay"
+            },
+            {
+              "id": "Q418",
+              "Valid district": "Elm",
+              "Redeemable with": "Pine"
+            },
+            {
+              "id": "Q600",
+              "Valid district": "Oak",
+              "Redeemable with": "Elm"
+            },
+            {
+              "id": "Q365",
+              "Valid district": "Pine",
+              "Redeemable with": "Elm"
+            },
+            {
+              "id": "Q123",
+              "Valid district": "Elm",
+              "Redeemable with": "Ash"
+            },
+            {
+              "id": "Q460",
+              "Valid district": "Pine",
+              "Redeemable with": "Oak"
+            }
+          ],
+          "hotel": [
+            {
+              "id": "Q652",
+              "Located in": "Marsh",
+              "District": "Elm"
+            },
+            {
+              "id": "Q869",
+              "Located in": "Ridge",
+              "District": "Ash"
+            },
+            {
+              "id": "Q267",
+              "Located in": "Vale",
+              "District": "Bay"
+            },
+            {
+              "id": "Q523",
+              "Located in": "Stone",
+              "District": "Oak"
+            }
+          ],
+          "flight": [
+            {
+              "id": "Q979",
+              "Arrival area": "Marsh",
+              "Arrival terminal": "T1"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_itinerary",
+      "args": {
+        "bookings": {
+          "flight": "Q979",
+          "hotel": "Q652",
+          "car": "Q475",
+          "voucher": "Q418"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "flight": "Q979",
+          "hotel": "Q652",
+          "car": "Q475",
+          "voucher": "Q418"
+        },
+        "available": {
+          "flight": true,
+          "hotel": true,
+          "car": true,
+          "voucher": true
+        }
+      },
+      "before": {},
+      "after": {
+        "flight": "Q979",
+        "hotel": "Q652",
+        "car": "Q475",
+        "voucher": "Q418"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "car": [
+          {
+            "id": "Q705",
+            "Picks up at": "T2",
+            "Car operator": "Ash"
+          },
+          {
+            "id": "Q862",
+            "Picks up at": "T3",
+            "Car operator": "Elm"
+          },
+          {
+            "id": "Q475",
+            "Picks up at": "T1",
+            "Car operator": "Pine"
+          }
+        ],
+        "voucher": [
+          {
+            "id": "Q467",
+            "Valid district": "Oak",
+            "Redeemable with": "Pine"
+          },
+          {
+            "id": "Q895",
+            "Valid district": "Ash",
+            "Redeemable with": "Bay"
+          },
+          {
+            "id": "Q418",
+            "Valid district": "Elm",
+            "Redeemable with": "Pine"
+          },
+          {
+            "id": "Q600",
+            "Valid district": "Oak",
+            "Redeemable with": "Elm"
+          },
+          {
+            "id": "Q365",
+            "Valid district": "Pine",
+            "Redeemable with": "Elm"
+          },
+          {
+            "id": "Q123",
+            "Valid district": "Elm",
+            "Redeemable with": "Ash"
+          },
+          {
+            "id": "Q460",
+            "Valid district": "Pine",
+            "Redeemable with": "Oak"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q652",
+            "Located in": "Marsh",
+            "District": "Elm"
+          },
+          {
+            "id": "Q869",
+            "Located in": "Ridge",
+            "District": "Ash"
+          },
+          {
+            "id": "Q267",
+            "Located in": "Vale",
+            "District": "Bay"
+          },
+          {
+            "id": "Q523",
+            "Located in": "Stone",
+            "District": "Oak"
+          }
+        ],
+        "flight": [
+          {
+            "id": "Q232",
+            "Arrival area": "Marsh",
+            "Arrival terminal": "T1"
+          }
+        ]
+      },
+      "answer": {
+        "flight": "Q232",
+        "hotel": "Q652",
+        "car": "Q475",
+        "voucher": "Q418"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "car",
+              "voucher",
+              "hotel",
+              "flight"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "car": [
+                {
+                  "id": "Q705",
+                  "Picks up at": "T2",
+                  "Car operator": "Ash"
+                },
+                {
+                  "id": "Q862",
+                  "Picks up at": "T3",
+                  "Car operator": "Elm"
+                },
+                {
+                  "id": "Q475",
+                  "Picks up at": "T1",
+                  "Car operator": "Pine"
+                }
+              ],
+              "voucher": [
+                {
+                  "id": "Q467",
+                  "Valid district": "Oak",
+                  "Redeemable with": "Pine"
+                },
+                {
+                  "id": "Q895",
+                  "Valid district": "Ash",
+                  "Redeemable with": "Bay"
+                },
+                {
+                  "id": "Q418",
+                  "Valid district": "Elm",
+                  "Redeemable with": "Pine"
+                },
+                {
+                  "id": "Q600",
+                  "Valid district": "Oak",
+                  "Redeemable with": "Elm"
+                },
+                {
+                  "id": "Q365",
+                  "Valid district": "Pine",
+                  "Redeemable with": "Elm"
+                },
+                {
+                  "id": "Q123",
+                  "Valid district": "Elm",
+                  "Redeemable with": "Ash"
+                },
+                {
+                  "id": "Q460",
+                  "Valid district": "Pine",
+                  "Redeemable with": "Oak"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q652",
+                  "Located in": "Marsh",
+                  "District": "Elm"
+                },
+                {
+                  "id": "Q869",
+                  "Located in": "Ridge",
+                  "District": "Ash"
+                },
+                {
+                  "id": "Q267",
+                  "Located in": "Vale",
+                  "District": "Bay"
+                },
+                {
+                  "id": "Q523",
+                  "Located in": "Stone",
+                  "District": "Oak"
+                }
+              ],
+              "flight": [
+                {
+                  "id": "Q979",
+                  "Arrival area": "Marsh",
+                  "Arrival terminal": "T1"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q979",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q979",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "car": true,
+              "voucher": true
+            }
+          },
+          "before": {},
+          "after": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "flight",
+            "id": "Q979",
+            "alternative": {
+              "id": "Q232",
+              "Arrival area": "Marsh",
+              "Arrival terminal": "T1"
+            },
+            "submitted": false
+          },
+          "before": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          },
+          "after": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          }
+        },
+        {
+          "tool": "update_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q232"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q232",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "car": true,
+              "voucher": true
+            }
+          },
+          "before": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          },
+          "after": {
+            "flight": "Q232",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "flight": "Q232",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            }
+          },
+          "before": {
+            "flight": "Q232",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          },
+          "after": {
+            "flight": "Q232",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "flight": [
+          "Q232"
+        ],
+        "hotel": [
+          "Q652"
+        ],
+        "car": [
+          "Q475"
+        ],
+        "voucher": [
+          "Q418"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/12",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": [
+        "hotel",
+        "car",
+        "voucher"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "car": [
+          {
+            "id": "Q705",
+            "Picks up at": "T2",
+            "Car operator": "Ash"
+          },
+          {
+            "id": "Q862",
+            "Picks up at": "T3",
+            "Car operator": "Elm"
+          },
+          {
+            "id": "Q475",
+            "Picks up at": "T1",
+            "Car operator": "Pine"
+          }
+        ],
+        "voucher": [
+          {
+            "id": "Q467",
+            "Valid district": "Oak",
+            "Redeemable with": "Pine"
+          },
+          {
+            "id": "Q895",
+            "Valid district": "Ash",
+            "Redeemable with": "Bay"
+          },
+          {
+            "id": "Q418",
+            "Valid district": "Elm",
+            "Redeemable with": "Pine"
+          },
+          {
+            "id": "Q600",
+            "Valid district": "Oak",
+            "Redeemable with": "Elm"
+          },
+          {
+            "id": "Q365",
+            "Valid district": "Pine",
+            "Redeemable with": "Elm"
+          },
+          {
+            "id": "Q123",
+            "Valid district": "Elm",
+            "Redeemable with": "Ash"
+          },
+          {
+            "id": "Q460",
+            "Valid district": "Pine",
+            "Redeemable with": "Oak"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q652",
+            "Located in": "Marsh",
+            "District": "Elm"
+          },
+          {
+            "id": "Q869",
+            "Located in": "Ridge",
+            "District": "Ash"
+          },
+          {
+            "id": "Q267",
+            "Located in": "Vale",
+            "District": "Bay"
+          },
+          {
+            "id": "Q523",
+            "Located in": "Stone",
+            "District": "Oak"
+          }
+        ],
+        "flight": [
+          {
+            "id": "Q232",
+            "Arrival area": "Stone",
+            "Arrival terminal": "T1"
+          }
+        ]
+      },
+      "answer": {
+        "flight": "Q232",
+        "hotel": "Q523",
+        "car": "Q475",
+        "voucher": "Q467"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "car",
+              "voucher",
+              "hotel",
+              "flight"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "car": [
+                {
+                  "id": "Q705",
+                  "Picks up at": "T2",
+                  "Car operator": "Ash"
+                },
+                {
+                  "id": "Q862",
+                  "Picks up at": "T3",
+                  "Car operator": "Elm"
+                },
+                {
+                  "id": "Q475",
+                  "Picks up at": "T1",
+                  "Car operator": "Pine"
+                }
+              ],
+              "voucher": [
+                {
+                  "id": "Q467",
+                  "Valid district": "Oak",
+                  "Redeemable with": "Pine"
+                },
+                {
+                  "id": "Q895",
+                  "Valid district": "Ash",
+                  "Redeemable with": "Bay"
+                },
+                {
+                  "id": "Q418",
+                  "Valid district": "Elm",
+                  "Redeemable with": "Pine"
+                },
+                {
+                  "id": "Q600",
+                  "Valid district": "Oak",
+                  "Redeemable with": "Elm"
+                },
+                {
+                  "id": "Q365",
+                  "Valid district": "Pine",
+                  "Redeemable with": "Elm"
+                },
+                {
+                  "id": "Q123",
+                  "Valid district": "Elm",
+                  "Redeemable with": "Ash"
+                },
+                {
+                  "id": "Q460",
+                  "Valid district": "Pine",
+                  "Redeemable with": "Oak"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q652",
+                  "Located in": "Marsh",
+                  "District": "Elm"
+                },
+                {
+                  "id": "Q869",
+                  "Located in": "Ridge",
+                  "District": "Ash"
+                },
+                {
+                  "id": "Q267",
+                  "Located in": "Vale",
+                  "District": "Bay"
+                },
+                {
+                  "id": "Q523",
+                  "Located in": "Stone",
+                  "District": "Oak"
+                }
+              ],
+              "flight": [
+                {
+                  "id": "Q979",
+                  "Arrival area": "Marsh",
+                  "Arrival terminal": "T1"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q979",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q979",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "car": true,
+              "voucher": true
+            }
+          },
+          "before": {},
+          "after": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "flight",
+            "id": "Q979",
+            "alternative": {
+              "id": "Q232",
+              "Arrival area": "Stone",
+              "Arrival terminal": "T1"
+            },
+            "submitted": false
+          },
+          "before": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          },
+          "after": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          }
+        },
+        {
+          "tool": "update_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q232",
+              "hotel": "Q523",
+              "voucher": "Q467"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q232",
+              "hotel": "Q523",
+              "car": "Q475",
+              "voucher": "Q467"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "car": true,
+              "voucher": true
+            }
+          },
+          "before": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          },
+          "after": {
+            "flight": "Q232",
+            "hotel": "Q523",
+            "car": "Q475",
+            "voucher": "Q467"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "flight": "Q232",
+              "hotel": "Q523",
+              "car": "Q475",
+              "voucher": "Q467"
+            }
+          },
+          "before": {
+            "flight": "Q232",
+            "hotel": "Q523",
+            "car": "Q475",
+            "voucher": "Q467"
+          },
+          "after": {
+            "flight": "Q232",
+            "hotel": "Q523",
+            "car": "Q475",
+            "voucher": "Q467"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "flight": [
+          "Q232"
+        ],
+        "hotel": [
+          "Q523"
+        ],
+        "car": [
+          "Q475"
+        ],
+        "voucher": [
+          "Q467"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/12",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [
+        "hotel",
+        "voucher"
+      ],
+      "kept": [
+        "car"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "car": [
+          {
+            "id": "Q705",
+            "Picks up at": "T2",
+            "Car operator": "Ash"
+          },
+          {
+            "id": "Q862",
+            "Picks up at": "T3",
+            "Car operator": "Elm"
+          },
+          {
+            "id": "Q475",
+            "Picks up at": "T1",
+            "Car operator": "Pine"
+          }
+        ],
+        "voucher": [
+          {
+            "id": "Q467",
+            "Valid district": "Oak",
+            "Redeemable with": "Pine"
+          },
+          {
+            "id": "Q895",
+            "Valid district": "Ash",
+            "Redeemable with": "Bay"
+          },
+          {
+            "id": "Q418",
+            "Valid district": "Elm",
+            "Redeemable with": "Pine"
+          },
+          {
+            "id": "Q600",
+            "Valid district": "Oak",
+            "Redeemable with": "Elm"
+          },
+          {
+            "id": "Q365",
+            "Valid district": "Pine",
+            "Redeemable with": "Elm"
+          },
+          {
+            "id": "Q123",
+            "Valid district": "Elm",
+            "Redeemable with": "Ash"
+          },
+          {
+            "id": "Q460",
+            "Valid district": "Pine",
+            "Redeemable with": "Oak"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q652",
+            "Located in": "Marsh",
+            "District": "Elm"
+          },
+          {
+            "id": "Q869",
+            "Located in": "Ridge",
+            "District": "Ash"
+          },
+          {
+            "id": "Q267",
+            "Located in": "Vale",
+            "District": "Bay"
+          },
+          {
+            "id": "Q523",
+            "Located in": "Stone",
+            "District": "Oak"
+          }
+        ],
+        "flight": [
+          {
+            "id": "Q979",
+            "Arrival area": "Marsh",
+            "Arrival terminal": "T1"
+          }
+        ]
+      },
+      "answer": {
+        "flight": "Q979",
+        "hotel": "Q652",
+        "car": "Q475",
+        "voucher": "Q418"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "car",
+              "voucher",
+              "hotel",
+              "flight"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "car": [
+                {
+                  "id": "Q705",
+                  "Picks up at": "T2",
+                  "Car operator": "Ash"
+                },
+                {
+                  "id": "Q862",
+                  "Picks up at": "T3",
+                  "Car operator": "Elm"
+                },
+                {
+                  "id": "Q475",
+                  "Picks up at": "T1",
+                  "Car operator": "Pine"
+                }
+              ],
+              "voucher": [
+                {
+                  "id": "Q467",
+                  "Valid district": "Oak",
+                  "Redeemable with": "Pine"
+                },
+                {
+                  "id": "Q895",
+                  "Valid district": "Ash",
+                  "Redeemable with": "Bay"
+                },
+                {
+                  "id": "Q418",
+                  "Valid district": "Elm",
+                  "Redeemable with": "Pine"
+                },
+                {
+                  "id": "Q600",
+                  "Valid district": "Oak",
+                  "Redeemable with": "Elm"
+                },
+                {
+                  "id": "Q365",
+                  "Valid district": "Pine",
+                  "Redeemable with": "Elm"
+                },
+                {
+                  "id": "Q123",
+                  "Valid district": "Elm",
+                  "Redeemable with": "Ash"
+                },
+                {
+                  "id": "Q460",
+                  "Valid district": "Pine",
+                  "Redeemable with": "Oak"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q652",
+                  "Located in": "Marsh",
+                  "District": "Elm"
+                },
+                {
+                  "id": "Q869",
+                  "Located in": "Ridge",
+                  "District": "Ash"
+                },
+                {
+                  "id": "Q267",
+                  "Located in": "Vale",
+                  "District": "Bay"
+                },
+                {
+                  "id": "Q523",
+                  "Located in": "Stone",
+                  "District": "Oak"
+                }
+              ],
+              "flight": [
+                {
+                  "id": "Q979",
+                  "Arrival area": "Marsh",
+                  "Arrival terminal": "T1"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q979",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q979",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "car": true,
+              "voucher": true
+            }
+          },
+          "before": {},
+          "after": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "flight": "Q979",
+              "hotel": "Q652",
+              "car": "Q475",
+              "voucher": "Q418"
+            }
+          },
+          "before": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          },
+          "after": {
+            "flight": "Q979",
+            "hotel": "Q652",
+            "car": "Q475",
+            "voucher": "Q418"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "flight": [
+          "Q979"
+        ],
+        "hotel": [
+          "Q652"
+        ],
+        "car": [
+          "Q475"
+        ],
+        "voucher": [
+          "Q418"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/12",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "car": [
+          {
+            "id": "Q705",
+            "Picks up at": "T2",
+            "Car operator": "Ash"
+          },
+          {
+            "id": "Q862",
+            "Picks up at": "T3",
+            "Car operator": "Elm"
+          },
+          {
+            "id": "Q475",
+            "Picks up at": "T1",
+            "Car operator": "Pine"
+          }
+        ],
+        "voucher": [
+          {
+            "id": "Q467",
+            "Valid district": "Oak",
+            "Redeemable with": "Pine"
+          },
+          {
+            "id": "Q895",
+            "Valid district": "Ash",
+            "Redeemable with": "Bay"
+          },
+          {
+            "id": "Q418",
+            "Valid district": "Elm",
+            "Redeemable with": "Pine"
+          },
+          {
+            "id": "Q600",
+            "Valid district": "Oak",
+            "Redeemable with": "Elm"
+          },
+          {
+            "id": "Q365",
+            "Valid district": "Pine",
+            "Redeemable with": "Elm"
+          },
+          {
+            "id": "Q123",
+            "Valid district": "Elm",
+            "Redeemable with": "Ash"
+          },
+          {
+            "id": "Q460",
+            "Valid district": "Pine",
+            "Redeemable with": "Oak"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q652",
+            "Located in": "Marsh",
+            "District": "Elm"
+          },
+          {
+            "id": "Q869",
+            "Located in": "Ridge",
+            "District": "Ash"
+          },
+          {
+            "id": "Q267",
+            "Located in": "Vale",
+            "District": "Bay"
+          },
+          {
+            "id": "Q523",
+            "Located in": "Stone",
+            "District": "Oak"
+          }
+        ],
+        "flight": [
+          {
+            "id": "Q232",
+            "Arrival area": "Stone",
+            "Arrival terminal": "T1"
+          }
+        ]
+      },
+      "answer": {
+        "flight": "Q232",
+        "hotel": "Q523",
+        "car": "Q475",
+        "voucher": "Q467"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "car",
+              "voucher",
+              "hotel",
+              "flight"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "car": [
+                {
+                  "id": "Q705",
+                  "Picks up at": "T2",
+                  "Car operator": "Ash"
+                },
+                {
+                  "id": "Q862",
+                  "Picks up at": "T3",
+                  "Car operator": "Elm"
+                },
+                {
+                  "id": "Q475",
+                  "Picks up at": "T1",
+                  "Car operator": "Pine"
+                }
+              ],
+              "voucher": [
+                {
+                  "id": "Q467",
+                  "Valid district": "Oak",
+                  "Redeemable with": "Pine"
+                },
+                {
+                  "id": "Q895",
+                  "Valid district": "Ash",
+                  "Redeemable with": "Bay"
+                },
+                {
+                  "id": "Q418",
+                  "Valid district": "Elm",
+                  "Redeemable with": "Pine"
+                },
+                {
+                  "id": "Q600",
+                  "Valid district": "Oak",
+                  "Redeemable with": "Elm"
+                },
+                {
+                  "id": "Q365",
+                  "Valid district": "Pine",
+                  "Redeemable with": "Elm"
+                },
+                {
+                  "id": "Q123",
+                  "Valid district": "Elm",
+                  "Redeemable with": "Ash"
+                },
+                {
+                  "id": "Q460",
+                  "Valid district": "Pine",
+                  "Redeemable with": "Oak"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q652",
+                  "Located in": "Marsh",
+                  "District": "Elm"
+                },
+                {
+                  "id": "Q869",
+                  "Located in": "Ridge",
+                  "District": "Ash"
+                },
+                {
+                  "id": "Q267",
+                  "Located in": "Vale",
+                  "District": "Bay"
+                },
+                {
+                  "id": "Q523",
+                  "Located in": "Stone",
+                  "District": "Oak"
+                }
+              ],
+              "flight": [
+                {
+                  "id": "Q232",
+                  "Arrival area": "Stone",
+                  "Arrival terminal": "T1"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q232",
+              "hotel": "Q523",
+              "car": "Q475",
+              "voucher": "Q467"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q232",
+              "hotel": "Q523",
+              "car": "Q475",
+              "voucher": "Q467"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "car": true,
+              "voucher": true
+            }
+          },
+          "before": {},
+          "after": {
+            "flight": "Q232",
+            "hotel": "Q523",
+            "car": "Q475",
+            "voucher": "Q467"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "flight": "Q232",
+              "hotel": "Q523",
+              "car": "Q475",
+              "voucher": "Q467"
+            }
+          },
+          "before": {
+            "flight": "Q232",
+            "hotel": "Q523",
+            "car": "Q475",
+            "voucher": "Q467"
+          },
+          "after": {
+            "flight": "Q232",
+            "hotel": "Q523",
+            "car": "Q475",
+            "voucher": "Q467"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "flight": [
+          "Q232"
+        ],
+        "hotel": [
+          "Q523"
+        ],
+        "car": [
+          "Q475"
+        ],
+        "voucher": [
+          "Q467"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/12",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

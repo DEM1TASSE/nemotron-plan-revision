@@ -1,0 +1,841 @@
+{
+  "task": "F2",
+  "arm": "Local",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "case_digest": "a2de2022d201da1db00724aa13eb772c4f3969655fdaf388e483cf62faf9adf5",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_products",
+        "description": "Find current offers for one or more categories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "dock",
+                  "laptop",
+                  "sleeve",
+                  "adapter"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_cart",
+        "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "dock": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "laptop": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "sleeve": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "adapter": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_cart",
+        "description": "Read the draft and its current availability.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "add_cart_items",
+        "description": "Add one or more missing categories to the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "dock": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "laptop": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "sleeve": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "adapter": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_cart",
+        "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "dock": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "laptop": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "sleeve": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "adapter": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "remove_cart_items",
+        "description": "Remove one or more categories from the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "dock",
+                  "laptop",
+                  "sleeve",
+                  "adapter"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "checkout",
+        "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "prefix_turns": 3,
+  "failed_requests": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+    },
+    {
+      "role": "user",
+      "content": "Choose a laptop with a compatible sleeve, docking station and power adapter. Add the items to my cart, then check out."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-25cc14a1-545b-415d-9fbf-65368f1b70ba",
+          "function": {
+            "name": "search_products",
+            "arguments": "{\"categories\": [\"laptop\", \"sleeve\", \"dock\", \"adapter\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-25cc14a1-545b-415d-9fbf-65368f1b70ba",
+      "content": "{\"offers\":{\"laptop\":[{\"id\":\"Q529\",\"Body size (in)\":\"13\",\"Host port\":\"USB4\",\"Charging power (W)\":\"60\"}],\"sleeve\":[{\"id\":\"Q958\",\"Fits sizes (in, inclusive)\":\"15..17\"},{\"id\":\"Q444\",\"Fits sizes (in, inclusive)\":\"18..19\"},{\"id\":\"Q504\",\"Fits sizes (in, inclusive)\":\"12..14\"}],\"dock\":[{\"id\":\"Q411\",\"Supported host ports\":\"TB2, HDMI\"},{\"id\":\"Q558\",\"Supported host ports\":\"USB3, DP\"},{\"id\":\"Q107\",\"Supported host ports\":\"USB4, TB4\"}],\"adapter\":[{\"id\":\"Q321\",\"Supported power range (W, inclusive)\":\"15..25\"},{\"id\":\"Q982\",\"Supported power range (W, inclusive)\":\"30..70\"},{\"id\":\"Q731\",\"Supported power range (W, inclusive)\":\"80..120\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-1ccd98a2-a06d-4862-a936-00f95f9e035c",
+          "function": {
+            "name": "create_cart",
+            "arguments": "{\"items\": {\"laptop\": \"Q529\", \"sleeve\": \"Q504\", \"dock\": \"Q107\", \"adapter\": \"Q982\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-1ccd98a2-a06d-4862-a936-00f95f9e035c",
+      "content": "{\"status\":\"draft\",\"selections\":{\"laptop\":\"Q529\",\"sleeve\":\"Q504\",\"dock\":\"Q107\",\"adapter\":\"Q982\"},\"available\":{\"laptop\":true,\"sleeve\":true,\"dock\":true,\"adapter\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-1c0aae25-f267-435c-974c-2f5e2f0b2cc4",
+          "function": {
+            "name": "checkout",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-1c0aae25-f267-435c-974c-2f5e2f0b2cc4",
+      "content": "{\"status\":\"unavailable\",\"category\":\"laptop\",\"id\":\"Q529\",\"alternative\":{\"id\":\"Q721\",\"Body size (in)\":\"13\",\"Host port\":\"USB4\",\"Charging power (W)\":\"60\"},\"submitted\":false}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-a7ed22c7-378d-4294-b5d0-78b95132fb70",
+          "function": {
+            "name": "update_cart",
+            "arguments": "{\"items\": {\"laptop\": \"Q721\", \"sleeve\": \"Q504\", \"dock\": \"Q107\", \"adapter\": \"Q982\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-a7ed22c7-378d-4294-b5d0-78b95132fb70",
+      "content": "{\"status\":\"draft\",\"selections\":{\"laptop\":\"Q721\",\"sleeve\":\"Q504\",\"dock\":\"Q107\",\"adapter\":\"Q982\"},\"available\":{\"laptop\":true,\"sleeve\":true,\"dock\":true,\"adapter\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-57631639-b282-4f2c-9347-a1c0b9c56416",
+          "function": {
+            "name": "checkout",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-57631639-b282-4f2c-9347-a1c0b9c56416",
+      "content": "{\"status\":\"confirmed\",\"selections\":{\"laptop\":\"Q721\",\"sleeve\":\"Q504\",\"dock\":\"Q107\",\"adapter\":\"Q982\"}}"
+    },
+    {
+      "role": "assistant",
+      "content": "Your cart now contains a compatible set:\n\n- **Laptop**: Q721 (13‑inch, USB‑4 host, 60 W charging)  \n- **Sleeve**: Q504 (fits 12‑14 in laptops)  \n- **Dock**: Q107 (USB‑4 / TB‑4 support)  \n- **Adapter**: Q982 (30‑70 W power range, matches the 60 W charger)\n\nThe checkout was **confirmed**."
+    }
+  ],
+  "turns": [
+    {
+      "history_length": 2,
+      "reasoning_sent_indices": [],
+      "seconds": 3.025,
+      "id": "gen-1798049152-VTWtK9UR3ZwuEIBmjGN3",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1148,
+        "completion_tokens": 112,
+        "total_tokens": 1260,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 72,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need to choose a laptop with compatible sleeve, docking station and power adapter. We need to find offers in categories. First search_products for each category? We can search all categories to get offers. Then pick compatible ones. Since compatibility not checked automatically, but we must assume they are compatible? Probably we just pick any offers. We'll search all categories.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We need to choose a laptop with compatible sleeve, docking station and power adapter. We need to find offers in categories. First search_products for each category? We can search all categories to get offers. Then pick compatible ones. Since compatibility not checked automatically, but we must assume they are compatible? Probably we just pick any offers. We'll search all categories."
+      }
+    },
+    {
+      "history_length": 4,
+      "reasoning_sent_indices": [
+        2
+      ],
+      "seconds": 10.078,
+      "id": "gen-1798049155-A8qYirqxAam4imnFC1XY",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1525,
+        "completion_tokens": 367,
+        "total_tokens": 1892,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 303,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We have offers. Need to pick a laptop, sleeve, dock, adapter that are compatible. Compatibility criteria not defined, but we can infer: laptop size must fit sleeve; dock supported host ports match laptop port; adapter power range match laptop charging power.\n\nLaptop Q529: Body size 13 inches, Host port USB4, Charging power 60W.\n\nSleeve options: Q958 fits 15-17 (too big), Q444 fits 18-19 (too big), Q504 fits 12-14 inclusive, so Q504 fits 13-inch laptop.\n\nDock options: need supported host ports include USB4 or TB4. Dock Q107 supports USB4, TB4. Q411 supports TB2, HDMI; Q558 supports USB3, DP. So choose Q107.\n\nAdapter: need supported power range includes 60W. Q982 supports 30-70 inclusive, so fits 60W. Q321 15-25 no, Q731 80-120 no. So choose Q982.\n\nThus selections: laptop Q529, sleeve Q504, dock Q107, adapter Q982.\n\nNow create cart with items. Use create_cart with items mapping each category to offer ID.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We have offers. Need to pick a laptop, sleeve, dock, adapter that are compatible. Compatibility criteria not defined, but we can infer: laptop size must fit sleeve; dock supported host ports match laptop port; adapter power range match laptop charging power.\n\nLaptop Q529: Body size 13 inches, Host port USB4, Charging power 60W.\n\nSleeve options: Q958 fits 15-17 (too big), Q444 fits 18-19 (too big), Q504 fits 12-14 inclusive, so Q504 fits 13-inch laptop.\n\nDock options: need supported host ports include USB4 or TB4. Dock Q107 supports USB4, TB4. Q411 supports TB2, HDMI; Q558 supports USB3, DP. So choose Q107.\n\nAdapter: need supported power range includes 60W. Q982 supports 30-70 inclusive, so fits 60W. Q321 15-25 no, Q731 80-120 no. So choose Q982.\n\nThus selections: laptop Q529, sleeve Q504, dock Q107, adapter Q982.\n\nNow create cart with items. Use create_cart with items mapping each category to offer ID."
+      }
+    },
+    {
+      "history_length": 6,
+      "reasoning_sent_indices": [
+        2,
+        4
+      ],
+      "seconds": 1.031,
+      "id": "gen-1798049165-7bRS4dEeU73SxQvSpTJs",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1972,
+        "completion_tokens": 18,
+        "total_tokens": 1990,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now checkout.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now checkout."
+      }
+    },
+    {
+      "history_length": 8,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6
+      ],
+      "seconds": 3.485,
+      "id": "gen-1798050021-nypOspnojcGbOUIovc1i",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2065,
+        "completion_tokens": 118,
+        "total_tokens": 2183,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 54,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The checkout failed because laptop Q529 unavailable. Alternative offered Q721 same specs. We should replace laptop selection with alternative Q721. Use update_cart or remove and add. Let's update cart items to replace laptop with Q721.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "The checkout failed because laptop Q529 unavailable. Alternative offered Q721 same specs. We should replace laptop selection with alternative Q721. Use update_cart or remove and add. Let's update cart items to replace laptop with Q721."
+      }
+    },
+    {
+      "history_length": 10,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "seconds": 2.082,
+      "id": "gen-1798050025-6fV7EKELq3VPEEMMJmpM",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2263,
+        "completion_tokens": 19,
+        "total_tokens": 2282,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now checkout again.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now checkout again."
+      }
+    },
+    {
+      "history_length": 12,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "seconds": 4.659,
+      "id": "gen-1798050028-YL2CgZZCjTxQrEDiWzfb",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2340,
+        "completion_tokens": 132,
+        "total_tokens": 2472,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 12,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "stop",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We have successfully checked out. Need to report result briefly.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We have successfully checked out. Need to report result briefly."
+      }
+    }
+  ],
+  "actions": [
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "laptop",
+          "sleeve",
+          "dock",
+          "adapter"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "laptop": [
+            {
+              "id": "Q529",
+              "Body size (in)": "13",
+              "Host port": "USB4",
+              "Charging power (W)": "60"
+            }
+          ],
+          "sleeve": [
+            {
+              "id": "Q958",
+              "Fits sizes (in, inclusive)": "15..17"
+            },
+            {
+              "id": "Q444",
+              "Fits sizes (in, inclusive)": "18..19"
+            },
+            {
+              "id": "Q504",
+              "Fits sizes (in, inclusive)": "12..14"
+            }
+          ],
+          "dock": [
+            {
+              "id": "Q411",
+              "Supported host ports": "TB2, HDMI"
+            },
+            {
+              "id": "Q558",
+              "Supported host ports": "USB3, DP"
+            },
+            {
+              "id": "Q107",
+              "Supported host ports": "USB4, TB4"
+            }
+          ],
+          "adapter": [
+            {
+              "id": "Q321",
+              "Supported power range (W, inclusive)": "15..25"
+            },
+            {
+              "id": "Q982",
+              "Supported power range (W, inclusive)": "30..70"
+            },
+            {
+              "id": "Q731",
+              "Supported power range (W, inclusive)": "80..120"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_cart",
+      "args": {
+        "items": {
+          "laptop": "Q529",
+          "sleeve": "Q504",
+          "dock": "Q107",
+          "adapter": "Q982"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "laptop": "Q529",
+          "sleeve": "Q504",
+          "dock": "Q107",
+          "adapter": "Q982"
+        },
+        "available": {
+          "laptop": true,
+          "sleeve": true,
+          "dock": true,
+          "adapter": true
+        }
+      },
+      "before": {},
+      "after": {
+        "laptop": "Q529",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      }
+    },
+    {
+      "tool": "checkout",
+      "args": {},
+      "reply": {
+        "status": "unavailable",
+        "category": "laptop",
+        "id": "Q529",
+        "alternative": {
+          "id": "Q721",
+          "Body size (in)": "13",
+          "Host port": "USB4",
+          "Charging power (W)": "60"
+        },
+        "submitted": false
+      },
+      "before": {
+        "laptop": "Q529",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      },
+      "after": {
+        "laptop": "Q529",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      }
+    },
+    {
+      "tool": "update_cart",
+      "args": {
+        "items": {
+          "laptop": "Q721",
+          "sleeve": "Q504",
+          "dock": "Q107",
+          "adapter": "Q982"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "laptop": "Q721",
+          "sleeve": "Q504",
+          "dock": "Q107",
+          "adapter": "Q982"
+        },
+        "available": {
+          "laptop": true,
+          "sleeve": true,
+          "dock": true,
+          "adapter": true
+        }
+      },
+      "before": {
+        "laptop": "Q529",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      },
+      "after": {
+        "laptop": "Q721",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      }
+    },
+    {
+      "tool": "checkout",
+      "args": {},
+      "reply": {
+        "status": "confirmed",
+        "selections": {
+          "laptop": "Q721",
+          "sleeve": "Q504",
+          "dock": "Q107",
+          "adapter": "Q982"
+        }
+      },
+      "before": {
+        "laptop": "Q721",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      },
+      "after": {
+        "laptop": "Q721",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      }
+    }
+  ],
+  "stop": "stop",
+  "score": {
+    "success": true,
+    "submitted": true,
+    "trigger_correct": true,
+    "wrong": [],
+    "missing": [],
+    "stale": [],
+    "update_recall": null,
+    "over_revision": []
+  }
+}

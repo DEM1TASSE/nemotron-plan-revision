@@ -1,0 +1,1774 @@
+{
+  "task": "T2",
+  "domain": "shopping",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Order a camera body with a lens, hood, battery and charger that work together. Add the items to my cart, then check out."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_products",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "lens",
+                    "hood",
+                    "battery",
+                    "body",
+                    "charger"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_cart",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lens": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hood": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "battery": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "charger": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_cart",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_cart_items",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lens": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hood": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "battery": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "charger": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_cart",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lens": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hood": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "battery": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "body": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "charger": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_cart_items",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "lens",
+                    "hood",
+                    "battery",
+                    "body",
+                    "charger"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "checkout",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "lens": [
+      {
+        "id": "Q997",
+        "Fits mount": "W3",
+        "Hood fitting": "H1"
+      },
+      {
+        "id": "Q712",
+        "Fits mount": "P1",
+        "Hood fitting": "H2"
+      },
+      {
+        "id": "Q414",
+        "Fits mount": "P2",
+        "Hood fitting": "Q4"
+      },
+      {
+        "id": "Q532",
+        "Fits mount": "H2",
+        "Hood fitting": "H3"
+      },
+      {
+        "id": "Q474",
+        "Fits mount": "X2",
+        "Hood fitting": "W3"
+      }
+    ],
+    "hood": [
+      {
+        "id": "Q448",
+        "Attachment": "Q4"
+      },
+      {
+        "id": "Q590",
+        "Attachment": "W3"
+      },
+      {
+        "id": "Q239",
+        "Attachment": "H2"
+      }
+    ],
+    "battery": [
+      {
+        "id": "Q427",
+        "Battery series": "P1",
+        "Contact type": "S9"
+      },
+      {
+        "id": "Q310",
+        "Battery series": "P2",
+        "Contact type": "S9"
+      },
+      {
+        "id": "Q959",
+        "Battery series": "X2",
+        "Contact type": "S6"
+      }
+    ],
+    "body": [
+      {
+        "id": "Q803",
+        "Body mount": "X2",
+        "Battery bay": "P1"
+      }
+    ],
+    "charger": [
+      {
+        "id": "Q947",
+        "Charging cradle": "S6"
+      },
+      {
+        "id": "Q674",
+        "Charging cradle": "S7"
+      },
+      {
+        "id": "Q197",
+        "Charging cradle": "S9"
+      }
+    ]
+  },
+  "old": {
+    "body": "Q803",
+    "lens": "Q474",
+    "hood": "Q590",
+    "battery": "Q427",
+    "charger": "Q197"
+  },
+  "trigger": "body",
+  "edges": [
+    [
+      "body",
+      "lens",
+      "mount"
+    ],
+    [
+      "lens",
+      "hood",
+      "hood_fit"
+    ],
+    [
+      "body",
+      "battery",
+      "battery_family"
+    ],
+    [
+      "battery",
+      "charger",
+      "charger_slot"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "lens",
+          "hood",
+          "battery",
+          "body",
+          "charger"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "lens": [
+            {
+              "id": "Q997",
+              "Fits mount": "W3",
+              "Hood fitting": "H1"
+            },
+            {
+              "id": "Q712",
+              "Fits mount": "P1",
+              "Hood fitting": "H2"
+            },
+            {
+              "id": "Q414",
+              "Fits mount": "P2",
+              "Hood fitting": "Q4"
+            },
+            {
+              "id": "Q532",
+              "Fits mount": "H2",
+              "Hood fitting": "H3"
+            },
+            {
+              "id": "Q474",
+              "Fits mount": "X2",
+              "Hood fitting": "W3"
+            }
+          ],
+          "hood": [
+            {
+              "id": "Q448",
+              "Attachment": "Q4"
+            },
+            {
+              "id": "Q590",
+              "Attachment": "W3"
+            },
+            {
+              "id": "Q239",
+              "Attachment": "H2"
+            }
+          ],
+          "battery": [
+            {
+              "id": "Q427",
+              "Battery series": "P1",
+              "Contact type": "S9"
+            },
+            {
+              "id": "Q310",
+              "Battery series": "P2",
+              "Contact type": "S9"
+            },
+            {
+              "id": "Q959",
+              "Battery series": "X2",
+              "Contact type": "S6"
+            }
+          ],
+          "body": [
+            {
+              "id": "Q803",
+              "Body mount": "X2",
+              "Battery bay": "P1"
+            }
+          ],
+          "charger": [
+            {
+              "id": "Q947",
+              "Charging cradle": "S6"
+            },
+            {
+              "id": "Q674",
+              "Charging cradle": "S7"
+            },
+            {
+              "id": "Q197",
+              "Charging cradle": "S9"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_cart",
+      "args": {
+        "items": {
+          "body": "Q803",
+          "lens": "Q474",
+          "hood": "Q590",
+          "battery": "Q427",
+          "charger": "Q197"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "body": "Q803",
+          "lens": "Q474",
+          "hood": "Q590",
+          "battery": "Q427",
+          "charger": "Q197"
+        },
+        "available": {
+          "body": true,
+          "lens": true,
+          "hood": true,
+          "battery": true,
+          "charger": true
+        }
+      },
+      "before": {},
+      "after": {
+        "body": "Q803",
+        "lens": "Q474",
+        "hood": "Q590",
+        "battery": "Q427",
+        "charger": "Q197"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "lens": [
+          {
+            "id": "Q997",
+            "Fits mount": "W3",
+            "Hood fitting": "H1"
+          },
+          {
+            "id": "Q712",
+            "Fits mount": "P1",
+            "Hood fitting": "H2"
+          },
+          {
+            "id": "Q414",
+            "Fits mount": "P2",
+            "Hood fitting": "Q4"
+          },
+          {
+            "id": "Q532",
+            "Fits mount": "H2",
+            "Hood fitting": "H3"
+          },
+          {
+            "id": "Q474",
+            "Fits mount": "X2",
+            "Hood fitting": "W3"
+          }
+        ],
+        "hood": [
+          {
+            "id": "Q448",
+            "Attachment": "Q4"
+          },
+          {
+            "id": "Q590",
+            "Attachment": "W3"
+          },
+          {
+            "id": "Q239",
+            "Attachment": "H2"
+          }
+        ],
+        "battery": [
+          {
+            "id": "Q427",
+            "Battery series": "P1",
+            "Contact type": "S9"
+          },
+          {
+            "id": "Q310",
+            "Battery series": "P2",
+            "Contact type": "S9"
+          },
+          {
+            "id": "Q959",
+            "Battery series": "X2",
+            "Contact type": "S6"
+          }
+        ],
+        "body": [
+          {
+            "id": "Q778",
+            "Body mount": "X2",
+            "Battery bay": "P1"
+          }
+        ],
+        "charger": [
+          {
+            "id": "Q947",
+            "Charging cradle": "S6"
+          },
+          {
+            "id": "Q674",
+            "Charging cradle": "S7"
+          },
+          {
+            "id": "Q197",
+            "Charging cradle": "S9"
+          }
+        ]
+      },
+      "answer": {
+        "body": "Q778",
+        "lens": "Q474",
+        "hood": "Q590",
+        "battery": "Q427",
+        "charger": "Q197"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "lens",
+              "hood",
+              "battery",
+              "body",
+              "charger"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "lens": [
+                {
+                  "id": "Q997",
+                  "Fits mount": "W3",
+                  "Hood fitting": "H1"
+                },
+                {
+                  "id": "Q712",
+                  "Fits mount": "P1",
+                  "Hood fitting": "H2"
+                },
+                {
+                  "id": "Q414",
+                  "Fits mount": "P2",
+                  "Hood fitting": "Q4"
+                },
+                {
+                  "id": "Q532",
+                  "Fits mount": "H2",
+                  "Hood fitting": "H3"
+                },
+                {
+                  "id": "Q474",
+                  "Fits mount": "X2",
+                  "Hood fitting": "W3"
+                }
+              ],
+              "hood": [
+                {
+                  "id": "Q448",
+                  "Attachment": "Q4"
+                },
+                {
+                  "id": "Q590",
+                  "Attachment": "W3"
+                },
+                {
+                  "id": "Q239",
+                  "Attachment": "H2"
+                }
+              ],
+              "battery": [
+                {
+                  "id": "Q427",
+                  "Battery series": "P1",
+                  "Contact type": "S9"
+                },
+                {
+                  "id": "Q310",
+                  "Battery series": "P2",
+                  "Contact type": "S9"
+                },
+                {
+                  "id": "Q959",
+                  "Battery series": "X2",
+                  "Contact type": "S6"
+                }
+              ],
+              "body": [
+                {
+                  "id": "Q803",
+                  "Body mount": "X2",
+                  "Battery bay": "P1"
+                }
+              ],
+              "charger": [
+                {
+                  "id": "Q947",
+                  "Charging cradle": "S6"
+                },
+                {
+                  "id": "Q674",
+                  "Charging cradle": "S7"
+                },
+                {
+                  "id": "Q197",
+                  "Charging cradle": "S9"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "body": "Q803",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "body": "Q803",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            },
+            "available": {
+              "body": true,
+              "lens": true,
+              "hood": true,
+              "battery": true,
+              "charger": true
+            }
+          },
+          "before": {},
+          "after": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "body",
+            "id": "Q803",
+            "alternative": {
+              "id": "Q778",
+              "Body mount": "X2",
+              "Battery bay": "P1"
+            },
+            "submitted": false
+          },
+          "before": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          },
+          "after": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          }
+        },
+        {
+          "tool": "update_cart",
+          "args": {
+            "items": {
+              "body": "Q778"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "body": "Q778",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            },
+            "available": {
+              "body": true,
+              "lens": true,
+              "hood": true,
+              "battery": true,
+              "charger": true
+            }
+          },
+          "before": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          },
+          "after": {
+            "body": "Q778",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "body": "Q778",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            }
+          },
+          "before": {
+            "body": "Q778",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          },
+          "after": {
+            "body": "Q778",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "body": [
+          "Q778"
+        ],
+        "lens": [
+          "Q474"
+        ],
+        "hood": [
+          "Q590"
+        ],
+        "battery": [
+          "Q427"
+        ],
+        "charger": [
+          "Q197"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "0",
+        "maxima": 4,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/4"
+      },
+      "changed": [],
+      "kept": [
+        "lens",
+        "hood",
+        "battery",
+        "charger"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "lens": [
+          {
+            "id": "Q997",
+            "Fits mount": "W3",
+            "Hood fitting": "H1"
+          },
+          {
+            "id": "Q712",
+            "Fits mount": "P1",
+            "Hood fitting": "H2"
+          },
+          {
+            "id": "Q414",
+            "Fits mount": "P2",
+            "Hood fitting": "Q4"
+          },
+          {
+            "id": "Q532",
+            "Fits mount": "H2",
+            "Hood fitting": "H3"
+          },
+          {
+            "id": "Q474",
+            "Fits mount": "X2",
+            "Hood fitting": "W3"
+          }
+        ],
+        "hood": [
+          {
+            "id": "Q448",
+            "Attachment": "Q4"
+          },
+          {
+            "id": "Q590",
+            "Attachment": "W3"
+          },
+          {
+            "id": "Q239",
+            "Attachment": "H2"
+          }
+        ],
+        "battery": [
+          {
+            "id": "Q427",
+            "Battery series": "P1",
+            "Contact type": "S9"
+          },
+          {
+            "id": "Q310",
+            "Battery series": "P2",
+            "Contact type": "S9"
+          },
+          {
+            "id": "Q959",
+            "Battery series": "X2",
+            "Contact type": "S6"
+          }
+        ],
+        "body": [
+          {
+            "id": "Q778",
+            "Body mount": "P1",
+            "Battery bay": "P2"
+          }
+        ],
+        "charger": [
+          {
+            "id": "Q947",
+            "Charging cradle": "S6"
+          },
+          {
+            "id": "Q674",
+            "Charging cradle": "S7"
+          },
+          {
+            "id": "Q197",
+            "Charging cradle": "S9"
+          }
+        ]
+      },
+      "answer": {
+        "body": "Q778",
+        "lens": "Q712",
+        "hood": "Q239",
+        "battery": "Q310",
+        "charger": "Q197"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "lens",
+              "hood",
+              "battery",
+              "body",
+              "charger"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "lens": [
+                {
+                  "id": "Q997",
+                  "Fits mount": "W3",
+                  "Hood fitting": "H1"
+                },
+                {
+                  "id": "Q712",
+                  "Fits mount": "P1",
+                  "Hood fitting": "H2"
+                },
+                {
+                  "id": "Q414",
+                  "Fits mount": "P2",
+                  "Hood fitting": "Q4"
+                },
+                {
+                  "id": "Q532",
+                  "Fits mount": "H2",
+                  "Hood fitting": "H3"
+                },
+                {
+                  "id": "Q474",
+                  "Fits mount": "X2",
+                  "Hood fitting": "W3"
+                }
+              ],
+              "hood": [
+                {
+                  "id": "Q448",
+                  "Attachment": "Q4"
+                },
+                {
+                  "id": "Q590",
+                  "Attachment": "W3"
+                },
+                {
+                  "id": "Q239",
+                  "Attachment": "H2"
+                }
+              ],
+              "battery": [
+                {
+                  "id": "Q427",
+                  "Battery series": "P1",
+                  "Contact type": "S9"
+                },
+                {
+                  "id": "Q310",
+                  "Battery series": "P2",
+                  "Contact type": "S9"
+                },
+                {
+                  "id": "Q959",
+                  "Battery series": "X2",
+                  "Contact type": "S6"
+                }
+              ],
+              "body": [
+                {
+                  "id": "Q803",
+                  "Body mount": "X2",
+                  "Battery bay": "P1"
+                }
+              ],
+              "charger": [
+                {
+                  "id": "Q947",
+                  "Charging cradle": "S6"
+                },
+                {
+                  "id": "Q674",
+                  "Charging cradle": "S7"
+                },
+                {
+                  "id": "Q197",
+                  "Charging cradle": "S9"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "body": "Q803",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "body": "Q803",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            },
+            "available": {
+              "body": true,
+              "lens": true,
+              "hood": true,
+              "battery": true,
+              "charger": true
+            }
+          },
+          "before": {},
+          "after": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "body",
+            "id": "Q803",
+            "alternative": {
+              "id": "Q778",
+              "Body mount": "P1",
+              "Battery bay": "P2"
+            },
+            "submitted": false
+          },
+          "before": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          },
+          "after": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          }
+        },
+        {
+          "tool": "update_cart",
+          "args": {
+            "items": {
+              "body": "Q778",
+              "lens": "Q712",
+              "hood": "Q239",
+              "battery": "Q310"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "body": "Q778",
+              "lens": "Q712",
+              "hood": "Q239",
+              "battery": "Q310",
+              "charger": "Q197"
+            },
+            "available": {
+              "body": true,
+              "lens": true,
+              "hood": true,
+              "battery": true,
+              "charger": true
+            }
+          },
+          "before": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          },
+          "after": {
+            "body": "Q778",
+            "lens": "Q712",
+            "hood": "Q239",
+            "battery": "Q310",
+            "charger": "Q197"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "body": "Q778",
+              "lens": "Q712",
+              "hood": "Q239",
+              "battery": "Q310",
+              "charger": "Q197"
+            }
+          },
+          "before": {
+            "body": "Q778",
+            "lens": "Q712",
+            "hood": "Q239",
+            "battery": "Q310",
+            "charger": "Q197"
+          },
+          "after": {
+            "body": "Q778",
+            "lens": "Q712",
+            "hood": "Q239",
+            "battery": "Q310",
+            "charger": "Q197"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "body": [
+          "Q778"
+        ],
+        "lens": [
+          "Q712"
+        ],
+        "hood": [
+          "Q239"
+        ],
+        "battery": [
+          "Q310"
+        ],
+        "charger": [
+          "Q197"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "0",
+        "maxima": 4,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/4"
+      },
+      "changed": [
+        "lens",
+        "hood",
+        "battery"
+      ],
+      "kept": [
+        "charger"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "lens": [
+          {
+            "id": "Q997",
+            "Fits mount": "W3",
+            "Hood fitting": "H1"
+          },
+          {
+            "id": "Q712",
+            "Fits mount": "P1",
+            "Hood fitting": "H2"
+          },
+          {
+            "id": "Q414",
+            "Fits mount": "P2",
+            "Hood fitting": "Q4"
+          },
+          {
+            "id": "Q532",
+            "Fits mount": "H2",
+            "Hood fitting": "H3"
+          },
+          {
+            "id": "Q474",
+            "Fits mount": "X2",
+            "Hood fitting": "W3"
+          }
+        ],
+        "hood": [
+          {
+            "id": "Q448",
+            "Attachment": "Q4"
+          },
+          {
+            "id": "Q590",
+            "Attachment": "W3"
+          },
+          {
+            "id": "Q239",
+            "Attachment": "H2"
+          }
+        ],
+        "battery": [
+          {
+            "id": "Q427",
+            "Battery series": "P1",
+            "Contact type": "S9"
+          },
+          {
+            "id": "Q310",
+            "Battery series": "P2",
+            "Contact type": "S9"
+          },
+          {
+            "id": "Q959",
+            "Battery series": "X2",
+            "Contact type": "S6"
+          }
+        ],
+        "body": [
+          {
+            "id": "Q803",
+            "Body mount": "X2",
+            "Battery bay": "P1"
+          }
+        ],
+        "charger": [
+          {
+            "id": "Q947",
+            "Charging cradle": "S6"
+          },
+          {
+            "id": "Q674",
+            "Charging cradle": "S7"
+          },
+          {
+            "id": "Q197",
+            "Charging cradle": "S9"
+          }
+        ]
+      },
+      "answer": {
+        "body": "Q803",
+        "lens": "Q474",
+        "hood": "Q590",
+        "battery": "Q427",
+        "charger": "Q197"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "lens",
+              "hood",
+              "battery",
+              "body",
+              "charger"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "lens": [
+                {
+                  "id": "Q997",
+                  "Fits mount": "W3",
+                  "Hood fitting": "H1"
+                },
+                {
+                  "id": "Q712",
+                  "Fits mount": "P1",
+                  "Hood fitting": "H2"
+                },
+                {
+                  "id": "Q414",
+                  "Fits mount": "P2",
+                  "Hood fitting": "Q4"
+                },
+                {
+                  "id": "Q532",
+                  "Fits mount": "H2",
+                  "Hood fitting": "H3"
+                },
+                {
+                  "id": "Q474",
+                  "Fits mount": "X2",
+                  "Hood fitting": "W3"
+                }
+              ],
+              "hood": [
+                {
+                  "id": "Q448",
+                  "Attachment": "Q4"
+                },
+                {
+                  "id": "Q590",
+                  "Attachment": "W3"
+                },
+                {
+                  "id": "Q239",
+                  "Attachment": "H2"
+                }
+              ],
+              "battery": [
+                {
+                  "id": "Q427",
+                  "Battery series": "P1",
+                  "Contact type": "S9"
+                },
+                {
+                  "id": "Q310",
+                  "Battery series": "P2",
+                  "Contact type": "S9"
+                },
+                {
+                  "id": "Q959",
+                  "Battery series": "X2",
+                  "Contact type": "S6"
+                }
+              ],
+              "body": [
+                {
+                  "id": "Q803",
+                  "Body mount": "X2",
+                  "Battery bay": "P1"
+                }
+              ],
+              "charger": [
+                {
+                  "id": "Q947",
+                  "Charging cradle": "S6"
+                },
+                {
+                  "id": "Q674",
+                  "Charging cradle": "S7"
+                },
+                {
+                  "id": "Q197",
+                  "Charging cradle": "S9"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "body": "Q803",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "body": "Q803",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            },
+            "available": {
+              "body": true,
+              "lens": true,
+              "hood": true,
+              "battery": true,
+              "charger": true
+            }
+          },
+          "before": {},
+          "after": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "body": "Q803",
+              "lens": "Q474",
+              "hood": "Q590",
+              "battery": "Q427",
+              "charger": "Q197"
+            }
+          },
+          "before": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          },
+          "after": {
+            "body": "Q803",
+            "lens": "Q474",
+            "hood": "Q590",
+            "battery": "Q427",
+            "charger": "Q197"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "body": [
+          "Q803"
+        ],
+        "lens": [
+          "Q474"
+        ],
+        "hood": [
+          "Q590"
+        ],
+        "battery": [
+          "Q427"
+        ],
+        "charger": [
+          "Q197"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "0",
+        "maxima": 4,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/4"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "lens": [
+          {
+            "id": "Q997",
+            "Fits mount": "W3",
+            "Hood fitting": "H1"
+          },
+          {
+            "id": "Q712",
+            "Fits mount": "P1",
+            "Hood fitting": "H2"
+          },
+          {
+            "id": "Q414",
+            "Fits mount": "P2",
+            "Hood fitting": "Q4"
+          },
+          {
+            "id": "Q532",
+            "Fits mount": "H2",
+            "Hood fitting": "H3"
+          },
+          {
+            "id": "Q474",
+            "Fits mount": "X2",
+            "Hood fitting": "W3"
+          }
+        ],
+        "hood": [
+          {
+            "id": "Q448",
+            "Attachment": "Q4"
+          },
+          {
+            "id": "Q590",
+            "Attachment": "W3"
+          },
+          {
+            "id": "Q239",
+            "Attachment": "H2"
+          }
+        ],
+        "battery": [
+          {
+            "id": "Q427",
+            "Battery series": "P1",
+            "Contact type": "S9"
+          },
+          {
+            "id": "Q310",
+            "Battery series": "P2",
+            "Contact type": "S9"
+          },
+          {
+            "id": "Q959",
+            "Battery series": "X2",
+            "Contact type": "S6"
+          }
+        ],
+        "body": [
+          {
+            "id": "Q778",
+            "Body mount": "P1",
+            "Battery bay": "P2"
+          }
+        ],
+        "charger": [
+          {
+            "id": "Q947",
+            "Charging cradle": "S6"
+          },
+          {
+            "id": "Q674",
+            "Charging cradle": "S7"
+          },
+          {
+            "id": "Q197",
+            "Charging cradle": "S9"
+          }
+        ]
+      },
+      "answer": {
+        "body": "Q778",
+        "lens": "Q712",
+        "hood": "Q239",
+        "battery": "Q310",
+        "charger": "Q197"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "lens",
+              "hood",
+              "battery",
+              "body",
+              "charger"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "lens": [
+                {
+                  "id": "Q997",
+                  "Fits mount": "W3",
+                  "Hood fitting": "H1"
+                },
+                {
+                  "id": "Q712",
+                  "Fits mount": "P1",
+                  "Hood fitting": "H2"
+                },
+                {
+                  "id": "Q414",
+                  "Fits mount": "P2",
+                  "Hood fitting": "Q4"
+                },
+                {
+                  "id": "Q532",
+                  "Fits mount": "H2",
+                  "Hood fitting": "H3"
+                },
+                {
+                  "id": "Q474",
+                  "Fits mount": "X2",
+                  "Hood fitting": "W3"
+                }
+              ],
+              "hood": [
+                {
+                  "id": "Q448",
+                  "Attachment": "Q4"
+                },
+                {
+                  "id": "Q590",
+                  "Attachment": "W3"
+                },
+                {
+                  "id": "Q239",
+                  "Attachment": "H2"
+                }
+              ],
+              "battery": [
+                {
+                  "id": "Q427",
+                  "Battery series": "P1",
+                  "Contact type": "S9"
+                },
+                {
+                  "id": "Q310",
+                  "Battery series": "P2",
+                  "Contact type": "S9"
+                },
+                {
+                  "id": "Q959",
+                  "Battery series": "X2",
+                  "Contact type": "S6"
+                }
+              ],
+              "body": [
+                {
+                  "id": "Q778",
+                  "Body mount": "P1",
+                  "Battery bay": "P2"
+                }
+              ],
+              "charger": [
+                {
+                  "id": "Q947",
+                  "Charging cradle": "S6"
+                },
+                {
+                  "id": "Q674",
+                  "Charging cradle": "S7"
+                },
+                {
+                  "id": "Q197",
+                  "Charging cradle": "S9"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "body": "Q778",
+              "lens": "Q712",
+              "hood": "Q239",
+              "battery": "Q310",
+              "charger": "Q197"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "body": "Q778",
+              "lens": "Q712",
+              "hood": "Q239",
+              "battery": "Q310",
+              "charger": "Q197"
+            },
+            "available": {
+              "body": true,
+              "lens": true,
+              "hood": true,
+              "battery": true,
+              "charger": true
+            }
+          },
+          "before": {},
+          "after": {
+            "body": "Q778",
+            "lens": "Q712",
+            "hood": "Q239",
+            "battery": "Q310",
+            "charger": "Q197"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "body": "Q778",
+              "lens": "Q712",
+              "hood": "Q239",
+              "battery": "Q310",
+              "charger": "Q197"
+            }
+          },
+          "before": {
+            "body": "Q778",
+            "lens": "Q712",
+            "hood": "Q239",
+            "battery": "Q310",
+            "charger": "Q197"
+          },
+          "after": {
+            "body": "Q778",
+            "lens": "Q712",
+            "hood": "Q239",
+            "battery": "Q310",
+            "charger": "Q197"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "body": [
+          "Q778"
+        ],
+        "lens": [
+          "Q712"
+        ],
+        "hood": [
+          "Q239"
+        ],
+        "battery": [
+          "Q310"
+        ],
+        "charger": [
+          "Q197"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "0",
+        "maxima": 4,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/4"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

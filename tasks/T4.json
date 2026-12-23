@@ -1,0 +1,1676 @@
+{
+  "task": "T4",
+  "domain": "logistics",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Arrange dispatch from the factory with a warehouse in the factory’s distribution area, a pickup time, carrier and shipping label. Create the shipment order, then submit it."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_resources",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "pickup",
+                    "warehouse",
+                    "label",
+                    "factory",
+                    "carrier"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_shipment_order",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "pickup": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "warehouse": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "factory": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "carrier": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_shipment_order",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_resources",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "pickup": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "warehouse": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "factory": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "carrier": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_shipment_order",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "pickup": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "warehouse": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "label": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "factory": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "carrier": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_resources",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "pickup",
+                    "warehouse",
+                    "label",
+                    "factory",
+                    "carrier"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "submit_shipment_order",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "pickup": [
+      {
+        "id": "Q509",
+        "Pickup window": "Noon"
+      },
+      {
+        "id": "Q570",
+        "Pickup window": "Night"
+      },
+      {
+        "id": "Q912",
+        "Pickup window": "Morning"
+      }
+    ],
+    "warehouse": [
+      {
+        "id": "Q964",
+        "Warehouse location": "Central",
+        "Gate hours": "Morning",
+        "Collection area": "Lake"
+      }
+    ],
+    "label": [
+      {
+        "id": "Q215",
+        "Form code": "L5"
+      },
+      {
+        "id": "Q273",
+        "Form code": "L2"
+      },
+      {
+        "id": "Q762",
+        "Form code": "L1"
+      }
+    ],
+    "factory": [
+      {
+        "id": "Q674",
+        "Distribution area": "Central"
+      }
+    ],
+    "carrier": [
+      {
+        "id": "Q470",
+        "Serves collection area": "South",
+        "Required label form": "L3"
+      },
+      {
+        "id": "Q906",
+        "Serves collection area": "Central",
+        "Required label form": "L1"
+      },
+      {
+        "id": "Q958",
+        "Serves collection area": "West",
+        "Required label form": "L4"
+      },
+      {
+        "id": "Q188",
+        "Serves collection area": "Lake",
+        "Required label form": "L1"
+      },
+      {
+        "id": "Q659",
+        "Serves collection area": "Port",
+        "Required label form": "L2"
+      }
+    ]
+  },
+  "old": {
+    "factory": "Q674",
+    "warehouse": "Q964",
+    "pickup": "Q912",
+    "carrier": "Q188",
+    "label": "Q762"
+  },
+  "trigger": "warehouse",
+  "edges": [
+    [
+      "factory",
+      "warehouse",
+      "region"
+    ],
+    [
+      "warehouse",
+      "pickup",
+      "gate_slot"
+    ],
+    [
+      "warehouse",
+      "carrier",
+      "service_area"
+    ],
+    [
+      "carrier",
+      "label",
+      "form_code"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_resources",
+      "args": {
+        "categories": [
+          "pickup",
+          "warehouse",
+          "label",
+          "factory",
+          "carrier"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "pickup": [
+            {
+              "id": "Q509",
+              "Pickup window": "Noon"
+            },
+            {
+              "id": "Q570",
+              "Pickup window": "Night"
+            },
+            {
+              "id": "Q912",
+              "Pickup window": "Morning"
+            }
+          ],
+          "warehouse": [
+            {
+              "id": "Q964",
+              "Warehouse location": "Central",
+              "Gate hours": "Morning",
+              "Collection area": "Lake"
+            }
+          ],
+          "label": [
+            {
+              "id": "Q215",
+              "Form code": "L5"
+            },
+            {
+              "id": "Q273",
+              "Form code": "L2"
+            },
+            {
+              "id": "Q762",
+              "Form code": "L1"
+            }
+          ],
+          "factory": [
+            {
+              "id": "Q674",
+              "Distribution area": "Central"
+            }
+          ],
+          "carrier": [
+            {
+              "id": "Q470",
+              "Serves collection area": "South",
+              "Required label form": "L3"
+            },
+            {
+              "id": "Q906",
+              "Serves collection area": "Central",
+              "Required label form": "L1"
+            },
+            {
+              "id": "Q958",
+              "Serves collection area": "West",
+              "Required label form": "L4"
+            },
+            {
+              "id": "Q188",
+              "Serves collection area": "Lake",
+              "Required label form": "L1"
+            },
+            {
+              "id": "Q659",
+              "Serves collection area": "Port",
+              "Required label form": "L2"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_shipment_order",
+      "args": {
+        "resources": {
+          "factory": "Q674",
+          "warehouse": "Q964",
+          "pickup": "Q912",
+          "carrier": "Q188",
+          "label": "Q762"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "factory": "Q674",
+          "warehouse": "Q964",
+          "pickup": "Q912",
+          "carrier": "Q188",
+          "label": "Q762"
+        },
+        "available": {
+          "factory": true,
+          "warehouse": true,
+          "pickup": true,
+          "carrier": true,
+          "label": true
+        }
+      },
+      "before": {},
+      "after": {
+        "factory": "Q674",
+        "warehouse": "Q964",
+        "pickup": "Q912",
+        "carrier": "Q188",
+        "label": "Q762"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "pickup": [
+          {
+            "id": "Q509",
+            "Pickup window": "Noon"
+          },
+          {
+            "id": "Q570",
+            "Pickup window": "Night"
+          },
+          {
+            "id": "Q912",
+            "Pickup window": "Morning"
+          }
+        ],
+        "warehouse": [
+          {
+            "id": "Q412",
+            "Warehouse location": "Central",
+            "Gate hours": "Morning",
+            "Collection area": "Lake"
+          }
+        ],
+        "label": [
+          {
+            "id": "Q215",
+            "Form code": "L5"
+          },
+          {
+            "id": "Q273",
+            "Form code": "L2"
+          },
+          {
+            "id": "Q762",
+            "Form code": "L1"
+          }
+        ],
+        "factory": [
+          {
+            "id": "Q674",
+            "Distribution area": "Central"
+          }
+        ],
+        "carrier": [
+          {
+            "id": "Q470",
+            "Serves collection area": "South",
+            "Required label form": "L3"
+          },
+          {
+            "id": "Q906",
+            "Serves collection area": "Central",
+            "Required label form": "L1"
+          },
+          {
+            "id": "Q958",
+            "Serves collection area": "West",
+            "Required label form": "L4"
+          },
+          {
+            "id": "Q188",
+            "Serves collection area": "Lake",
+            "Required label form": "L1"
+          },
+          {
+            "id": "Q659",
+            "Serves collection area": "Port",
+            "Required label form": "L2"
+          }
+        ]
+      },
+      "answer": {
+        "factory": "Q674",
+        "warehouse": "Q412",
+        "pickup": "Q912",
+        "carrier": "Q188",
+        "label": "Q762"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "pickup",
+              "warehouse",
+              "label",
+              "factory",
+              "carrier"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "pickup": [
+                {
+                  "id": "Q509",
+                  "Pickup window": "Noon"
+                },
+                {
+                  "id": "Q570",
+                  "Pickup window": "Night"
+                },
+                {
+                  "id": "Q912",
+                  "Pickup window": "Morning"
+                }
+              ],
+              "warehouse": [
+                {
+                  "id": "Q964",
+                  "Warehouse location": "Central",
+                  "Gate hours": "Morning",
+                  "Collection area": "Lake"
+                }
+              ],
+              "label": [
+                {
+                  "id": "Q215",
+                  "Form code": "L5"
+                },
+                {
+                  "id": "Q273",
+                  "Form code": "L2"
+                },
+                {
+                  "id": "Q762",
+                  "Form code": "L1"
+                }
+              ],
+              "factory": [
+                {
+                  "id": "Q674",
+                  "Distribution area": "Central"
+                }
+              ],
+              "carrier": [
+                {
+                  "id": "Q470",
+                  "Serves collection area": "South",
+                  "Required label form": "L3"
+                },
+                {
+                  "id": "Q906",
+                  "Serves collection area": "Central",
+                  "Required label form": "L1"
+                },
+                {
+                  "id": "Q958",
+                  "Serves collection area": "West",
+                  "Required label form": "L4"
+                },
+                {
+                  "id": "Q188",
+                  "Serves collection area": "Lake",
+                  "Required label form": "L1"
+                },
+                {
+                  "id": "Q659",
+                  "Serves collection area": "Port",
+                  "Required label form": "L2"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "factory": "Q674",
+              "warehouse": "Q964",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q964",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            },
+            "available": {
+              "factory": true,
+              "warehouse": true,
+              "pickup": true,
+              "carrier": true,
+              "label": true
+            }
+          },
+          "before": {},
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "warehouse",
+            "id": "Q964",
+            "alternative": {
+              "id": "Q412",
+              "Warehouse location": "Central",
+              "Gate hours": "Morning",
+              "Collection area": "Lake"
+            },
+            "submitted": false
+          },
+          "before": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          },
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          }
+        },
+        {
+          "tool": "update_shipment_order",
+          "args": {
+            "resources": {
+              "warehouse": "Q412"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q412",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            },
+            "available": {
+              "factory": true,
+              "warehouse": true,
+              "pickup": true,
+              "carrier": true,
+              "label": true
+            }
+          },
+          "before": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          },
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q412",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            }
+          },
+          "before": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          },
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "factory": [
+          "Q674"
+        ],
+        "warehouse": [
+          "Q412"
+        ],
+        "pickup": [
+          "Q912"
+        ],
+        "carrier": [
+          "Q188"
+        ],
+        "label": [
+          "Q762"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/18",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": [
+        "factory",
+        "pickup",
+        "carrier",
+        "label"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "pickup": [
+          {
+            "id": "Q509",
+            "Pickup window": "Noon"
+          },
+          {
+            "id": "Q570",
+            "Pickup window": "Night"
+          },
+          {
+            "id": "Q912",
+            "Pickup window": "Morning"
+          }
+        ],
+        "warehouse": [
+          {
+            "id": "Q412",
+            "Warehouse location": "Central",
+            "Gate hours": "Noon",
+            "Collection area": "Port"
+          }
+        ],
+        "label": [
+          {
+            "id": "Q215",
+            "Form code": "L5"
+          },
+          {
+            "id": "Q273",
+            "Form code": "L2"
+          },
+          {
+            "id": "Q762",
+            "Form code": "L1"
+          }
+        ],
+        "factory": [
+          {
+            "id": "Q674",
+            "Distribution area": "Central"
+          }
+        ],
+        "carrier": [
+          {
+            "id": "Q470",
+            "Serves collection area": "South",
+            "Required label form": "L3"
+          },
+          {
+            "id": "Q906",
+            "Serves collection area": "Central",
+            "Required label form": "L1"
+          },
+          {
+            "id": "Q958",
+            "Serves collection area": "West",
+            "Required label form": "L4"
+          },
+          {
+            "id": "Q188",
+            "Serves collection area": "Lake",
+            "Required label form": "L1"
+          },
+          {
+            "id": "Q659",
+            "Serves collection area": "Port",
+            "Required label form": "L2"
+          }
+        ]
+      },
+      "answer": {
+        "factory": "Q674",
+        "warehouse": "Q412",
+        "pickup": "Q509",
+        "carrier": "Q659",
+        "label": "Q273"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "pickup",
+              "warehouse",
+              "label",
+              "factory",
+              "carrier"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "pickup": [
+                {
+                  "id": "Q509",
+                  "Pickup window": "Noon"
+                },
+                {
+                  "id": "Q570",
+                  "Pickup window": "Night"
+                },
+                {
+                  "id": "Q912",
+                  "Pickup window": "Morning"
+                }
+              ],
+              "warehouse": [
+                {
+                  "id": "Q964",
+                  "Warehouse location": "Central",
+                  "Gate hours": "Morning",
+                  "Collection area": "Lake"
+                }
+              ],
+              "label": [
+                {
+                  "id": "Q215",
+                  "Form code": "L5"
+                },
+                {
+                  "id": "Q273",
+                  "Form code": "L2"
+                },
+                {
+                  "id": "Q762",
+                  "Form code": "L1"
+                }
+              ],
+              "factory": [
+                {
+                  "id": "Q674",
+                  "Distribution area": "Central"
+                }
+              ],
+              "carrier": [
+                {
+                  "id": "Q470",
+                  "Serves collection area": "South",
+                  "Required label form": "L3"
+                },
+                {
+                  "id": "Q906",
+                  "Serves collection area": "Central",
+                  "Required label form": "L1"
+                },
+                {
+                  "id": "Q958",
+                  "Serves collection area": "West",
+                  "Required label form": "L4"
+                },
+                {
+                  "id": "Q188",
+                  "Serves collection area": "Lake",
+                  "Required label form": "L1"
+                },
+                {
+                  "id": "Q659",
+                  "Serves collection area": "Port",
+                  "Required label form": "L2"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "factory": "Q674",
+              "warehouse": "Q964",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q964",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            },
+            "available": {
+              "factory": true,
+              "warehouse": true,
+              "pickup": true,
+              "carrier": true,
+              "label": true
+            }
+          },
+          "before": {},
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "warehouse",
+            "id": "Q964",
+            "alternative": {
+              "id": "Q412",
+              "Warehouse location": "Central",
+              "Gate hours": "Noon",
+              "Collection area": "Port"
+            },
+            "submitted": false
+          },
+          "before": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          },
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          }
+        },
+        {
+          "tool": "update_shipment_order",
+          "args": {
+            "resources": {
+              "warehouse": "Q412",
+              "pickup": "Q509",
+              "carrier": "Q659",
+              "label": "Q273"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q412",
+              "pickup": "Q509",
+              "carrier": "Q659",
+              "label": "Q273"
+            },
+            "available": {
+              "factory": true,
+              "warehouse": true,
+              "pickup": true,
+              "carrier": true,
+              "label": true
+            }
+          },
+          "before": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          },
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q509",
+            "carrier": "Q659",
+            "label": "Q273"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q412",
+              "pickup": "Q509",
+              "carrier": "Q659",
+              "label": "Q273"
+            }
+          },
+          "before": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q509",
+            "carrier": "Q659",
+            "label": "Q273"
+          },
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q509",
+            "carrier": "Q659",
+            "label": "Q273"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "factory": [
+          "Q674"
+        ],
+        "warehouse": [
+          "Q412"
+        ],
+        "pickup": [
+          "Q509"
+        ],
+        "carrier": [
+          "Q659"
+        ],
+        "label": [
+          "Q273"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/9",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [
+        "pickup",
+        "carrier",
+        "label"
+      ],
+      "kept": [
+        "factory"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "pickup": [
+          {
+            "id": "Q509",
+            "Pickup window": "Noon"
+          },
+          {
+            "id": "Q570",
+            "Pickup window": "Night"
+          },
+          {
+            "id": "Q912",
+            "Pickup window": "Morning"
+          }
+        ],
+        "warehouse": [
+          {
+            "id": "Q964",
+            "Warehouse location": "Central",
+            "Gate hours": "Morning",
+            "Collection area": "Lake"
+          }
+        ],
+        "label": [
+          {
+            "id": "Q215",
+            "Form code": "L5"
+          },
+          {
+            "id": "Q273",
+            "Form code": "L2"
+          },
+          {
+            "id": "Q762",
+            "Form code": "L1"
+          }
+        ],
+        "factory": [
+          {
+            "id": "Q674",
+            "Distribution area": "Central"
+          }
+        ],
+        "carrier": [
+          {
+            "id": "Q470",
+            "Serves collection area": "South",
+            "Required label form": "L3"
+          },
+          {
+            "id": "Q906",
+            "Serves collection area": "Central",
+            "Required label form": "L1"
+          },
+          {
+            "id": "Q958",
+            "Serves collection area": "West",
+            "Required label form": "L4"
+          },
+          {
+            "id": "Q188",
+            "Serves collection area": "Lake",
+            "Required label form": "L1"
+          },
+          {
+            "id": "Q659",
+            "Serves collection area": "Port",
+            "Required label form": "L2"
+          }
+        ]
+      },
+      "answer": {
+        "factory": "Q674",
+        "warehouse": "Q964",
+        "pickup": "Q912",
+        "carrier": "Q188",
+        "label": "Q762"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "pickup",
+              "warehouse",
+              "label",
+              "factory",
+              "carrier"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "pickup": [
+                {
+                  "id": "Q509",
+                  "Pickup window": "Noon"
+                },
+                {
+                  "id": "Q570",
+                  "Pickup window": "Night"
+                },
+                {
+                  "id": "Q912",
+                  "Pickup window": "Morning"
+                }
+              ],
+              "warehouse": [
+                {
+                  "id": "Q964",
+                  "Warehouse location": "Central",
+                  "Gate hours": "Morning",
+                  "Collection area": "Lake"
+                }
+              ],
+              "label": [
+                {
+                  "id": "Q215",
+                  "Form code": "L5"
+                },
+                {
+                  "id": "Q273",
+                  "Form code": "L2"
+                },
+                {
+                  "id": "Q762",
+                  "Form code": "L1"
+                }
+              ],
+              "factory": [
+                {
+                  "id": "Q674",
+                  "Distribution area": "Central"
+                }
+              ],
+              "carrier": [
+                {
+                  "id": "Q470",
+                  "Serves collection area": "South",
+                  "Required label form": "L3"
+                },
+                {
+                  "id": "Q906",
+                  "Serves collection area": "Central",
+                  "Required label form": "L1"
+                },
+                {
+                  "id": "Q958",
+                  "Serves collection area": "West",
+                  "Required label form": "L4"
+                },
+                {
+                  "id": "Q188",
+                  "Serves collection area": "Lake",
+                  "Required label form": "L1"
+                },
+                {
+                  "id": "Q659",
+                  "Serves collection area": "Port",
+                  "Required label form": "L2"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "factory": "Q674",
+              "warehouse": "Q964",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q964",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            },
+            "available": {
+              "factory": true,
+              "warehouse": true,
+              "pickup": true,
+              "carrier": true,
+              "label": true
+            }
+          },
+          "before": {},
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q964",
+              "pickup": "Q912",
+              "carrier": "Q188",
+              "label": "Q762"
+            }
+          },
+          "before": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          },
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q964",
+            "pickup": "Q912",
+            "carrier": "Q188",
+            "label": "Q762"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "factory": [
+          "Q674"
+        ],
+        "warehouse": [
+          "Q964"
+        ],
+        "pickup": [
+          "Q912"
+        ],
+        "carrier": [
+          "Q188"
+        ],
+        "label": [
+          "Q762"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/18",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "pickup": [
+          {
+            "id": "Q509",
+            "Pickup window": "Noon"
+          },
+          {
+            "id": "Q570",
+            "Pickup window": "Night"
+          },
+          {
+            "id": "Q912",
+            "Pickup window": "Morning"
+          }
+        ],
+        "warehouse": [
+          {
+            "id": "Q412",
+            "Warehouse location": "Central",
+            "Gate hours": "Noon",
+            "Collection area": "Port"
+          }
+        ],
+        "label": [
+          {
+            "id": "Q215",
+            "Form code": "L5"
+          },
+          {
+            "id": "Q273",
+            "Form code": "L2"
+          },
+          {
+            "id": "Q762",
+            "Form code": "L1"
+          }
+        ],
+        "factory": [
+          {
+            "id": "Q674",
+            "Distribution area": "Central"
+          }
+        ],
+        "carrier": [
+          {
+            "id": "Q470",
+            "Serves collection area": "South",
+            "Required label form": "L3"
+          },
+          {
+            "id": "Q906",
+            "Serves collection area": "Central",
+            "Required label form": "L1"
+          },
+          {
+            "id": "Q958",
+            "Serves collection area": "West",
+            "Required label form": "L4"
+          },
+          {
+            "id": "Q188",
+            "Serves collection area": "Lake",
+            "Required label form": "L1"
+          },
+          {
+            "id": "Q659",
+            "Serves collection area": "Port",
+            "Required label form": "L2"
+          }
+        ]
+      },
+      "answer": {
+        "factory": "Q674",
+        "warehouse": "Q412",
+        "pickup": "Q509",
+        "carrier": "Q659",
+        "label": "Q273"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "pickup",
+              "warehouse",
+              "label",
+              "factory",
+              "carrier"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "pickup": [
+                {
+                  "id": "Q509",
+                  "Pickup window": "Noon"
+                },
+                {
+                  "id": "Q570",
+                  "Pickup window": "Night"
+                },
+                {
+                  "id": "Q912",
+                  "Pickup window": "Morning"
+                }
+              ],
+              "warehouse": [
+                {
+                  "id": "Q412",
+                  "Warehouse location": "Central",
+                  "Gate hours": "Noon",
+                  "Collection area": "Port"
+                }
+              ],
+              "label": [
+                {
+                  "id": "Q215",
+                  "Form code": "L5"
+                },
+                {
+                  "id": "Q273",
+                  "Form code": "L2"
+                },
+                {
+                  "id": "Q762",
+                  "Form code": "L1"
+                }
+              ],
+              "factory": [
+                {
+                  "id": "Q674",
+                  "Distribution area": "Central"
+                }
+              ],
+              "carrier": [
+                {
+                  "id": "Q470",
+                  "Serves collection area": "South",
+                  "Required label form": "L3"
+                },
+                {
+                  "id": "Q906",
+                  "Serves collection area": "Central",
+                  "Required label form": "L1"
+                },
+                {
+                  "id": "Q958",
+                  "Serves collection area": "West",
+                  "Required label form": "L4"
+                },
+                {
+                  "id": "Q188",
+                  "Serves collection area": "Lake",
+                  "Required label form": "L1"
+                },
+                {
+                  "id": "Q659",
+                  "Serves collection area": "Port",
+                  "Required label form": "L2"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "factory": "Q674",
+              "warehouse": "Q412",
+              "pickup": "Q509",
+              "carrier": "Q659",
+              "label": "Q273"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q412",
+              "pickup": "Q509",
+              "carrier": "Q659",
+              "label": "Q273"
+            },
+            "available": {
+              "factory": true,
+              "warehouse": true,
+              "pickup": true,
+              "carrier": true,
+              "label": true
+            }
+          },
+          "before": {},
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q509",
+            "carrier": "Q659",
+            "label": "Q273"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "factory": "Q674",
+              "warehouse": "Q412",
+              "pickup": "Q509",
+              "carrier": "Q659",
+              "label": "Q273"
+            }
+          },
+          "before": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q509",
+            "carrier": "Q659",
+            "label": "Q273"
+          },
+          "after": {
+            "factory": "Q674",
+            "warehouse": "Q412",
+            "pickup": "Q509",
+            "carrier": "Q659",
+            "label": "Q273"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "factory": [
+          "Q674"
+        ],
+        "warehouse": [
+          "Q412"
+        ],
+        "pickup": [
+          "Q509"
+        ],
+        "carrier": [
+          "Q659"
+        ],
+        "label": [
+          "Q273"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/9",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

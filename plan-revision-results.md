@@ -1,0 +1,83 @@
+# Plan revision benchmark analysis
+
+## Main hypothesis
+
+Nemotron is less likely to submit a compatible plan when a replacement requires downstream changes than when it requires only a local substitution. Each pair shares a correct initial draft and identical history up to the first complete submission. The submission returns an unavailable offer and a replacement. In Local, the existing downstream selections remain compatible. In Revision, at least one must change. Both conditions can be completed with one batch update and one submission.
+
+Success requires a submitted draft whose selections satisfy all compatibility constraints. The simulator checks completeness and availability at submission. An offline replay checks compatibility.
+
+## Paired results
+
+| Prefix source | Complete pairs | Local | Revision | Revision minus Local | Exact McNemar p |
+|---|---:|---:|---:|---:|---:|
+| Model-generated, primary analysis | 10 | 10/10 | 7/10 | −30 pp | 0.250 |
+| Clean Oracle, supplemental analysis | 10 | 10/10 | 4/10 | −60 pp | 0.031 |
+
+The primary analysis used the 10 tasks on which the model produced a correct initial draft. The supplemental analysis used the other 10 tasks. For each supplemental task, a deterministic Oracle queried the catalog, created the correct draft and issued the submission call from an empty draft and fresh conversation. The original system instruction and user request were used. No model-generated messages, reasoning or tool history from the failed Static run were carried over. Each synthetic prefix was reused in both arms.
+
+All nine discordant pairs favored Local. In all nine, the model selected the correct replacement and submitted a complete draft. Four kept every downstream selection that needed to change (C1, T3, D2 and M3). Three fixed some dependencies and left the rest stale (T4, D4 and C3). Two combined stale selections with new incompatible selections (D3 and M2). For example, in C1 the replacement flight arrived in Glen. The model changed the flight and retained the old hotel, shuttle and pass. The simulator confirmed the draft, but replay found that all three downstream selections needed to change.
+
+The two rows cover different task subsets. Their gap cannot estimate the effect of Oracle history itself. The within-task contrasts support the predicted direction in both subsets. They do not isolate the effect of prior commitments from the difficulty of solving the revised constraints.
+
+## Revision failure audit
+
+| Prefix source | Task | Correct downstream updates | Old choices retained | Other incorrect choices |
+|---|---|---:|---|---|
+| Model | C1 | 0/3 | Hotel, shuttle, pass | — |
+| Model | T4 | 2/3 | Pickup | — |
+| Model | D4 | 1/2 | Rig | — |
+| Oracle | C3 | 1/4 | Library, plugin, config | — |
+| Oracle | T3 | 0/3 | Compiler, linker, reader | — |
+| Oracle | D2 | 0/2 | CPU, PSU | — |
+| Oracle | D3 | 1/3 | Connector | Runtime |
+| Oracle | M2 | 1/4 | GPU, bracket | Cooler |
+| Oracle | M3 | 0/2 | Adapter, config | — |
+
+Across all Revision runs, Nemotron correctly updated 17/22 required downstream selections with model-generated prefixes and 13/28 with Oracle prefixes. These slot counts are descriptive because selections within a task are dependent.
+
+| Required downstream updates | Revision successes |
+|---:|---:|
+| 1 | 3/3 |
+| 2 | 3/6 |
+| 3 | 5/9 |
+| 4 | 0/2 |
+
+These counts combine the two prefix sources for description. Update count varies alongside graph, domain and candidate structure. The five hand-tagged lookahead tasks passed 3/5, compared with 8/15 on the other tasks. This split offers little evidence that lookahead alone explains the failures.
+
+**C1, all downstream choices stale.** `confirm_itinerary({})` returned flight `Q157` arriving in Glen. The next `update_itinerary` selected `flight=Q157, hotel=Q533, shuttle=Q941, pass=Q918`. The three downstream IDs were unchanged from the old draft. The subsequent submission returned `confirmed`. The compatible downstream IDs were `Q978`, `Q841` and `Q366`.
+
+**T4, partial propagation.** `submit_shipment_order({})` returned warehouse `Q412` with collection area Port. The model updated the warehouse, carrier and label, then submitted while retaining pickup `Q912`. Two of three required downstream updates were correct.
+
+**D3, stale and incorrect new selections.** `deploy({})` returned application `Q719` targeting platform Beryl with database backend Sky. The model updated the application and selected the required database. It retained the old connector `Q279` and selected a runtime incompatible with the replacement application. The final submission was confirmed by the availability checker and failed compatibility replay.
+
+## Additional result: autonomous Static planning
+
+All 20 Static drafts eventually contained every required category and were submitted. Fifteen were complete at their first submission attempt, and 10 finished with a compatible plan. Six of the 10 incompatible final drafts were already complete at their first submission attempt. Initial coverage and final compatibility therefore capture different failure modes. This auxiliary result describes autonomous planning before any inventory change and determines eligibility for the primary paired analysis.
+
+| Static behavior | Tasks | Compatible final plans |
+|---|---:|---:|
+| First search returned every category | 12 | 9/12 |
+| Multiple searches were needed to see every category | 8 | 1/8 |
+| First search omitted the category later targeted by the outage | 5 | 0/5 |
+
+The third row is a subset of the second. The model chose its own query sequence, and the number of searches varies with task and domain. For example, the five deployment tasks had one all-category first search and zero compatible final plans. The association supports a controlled follow-up that holds the catalog fixed and varies when offers become visible.
+
+In C2 Static, the model created a cart for a lens, filter and cap, attempted checkout, and then queried the omitted camera. It submitted all four categories, yet the selected NX camera and RF lens were incompatible. The example documents one way early selection and late information can coincide with an incorrect final plan. The same task passed both conditions with a clean Oracle prefix.
+
+## Reproduction
+
+The v6.1.1 run folders keep the sources distinct. Run `python3 score.py` from the benchmark root to replay the primary group, and `python3 oracle_prefixes/run_pairs.py` to replay the supplemental group. The latter command reuses saved responses and does not call the API unless `--run` is passed. The synthetic Static confirmations in the Oracle directory are replay checks and are excluded from the autonomous Static counts.
+
+## Error budget and proposed checks
+
+Across all 40 Local and Revision episodes, the final draft contained the correct replacement. In Revision, the model preserved all 23 unaffected choices and made 30 of 50 required downstream edits. Eighteen of the 20 errors were retained initial selections and two were newly selected mismatches. These are slot counts, with dependencies between slots within each task.
+
+All three Revision failures in the model-prefix group were on tasks without a lookahead requirement. More concretely:
+
+- C1 issued the identical batch update in Local and Revision. The update was appropriate when the replacement arrived in Port and inappropriate when it arrived in Glen.
+- T4 propagated the change along the carrier and label branch, while the old Morning pickup remained incompatible with the replacement warehouse's Noon gate hours.
+- D3 selected a runtime with API v6 and a database with driver v5. The connector satisfying both requires TOML, which was unavailable in the settings catalog. Changing the connector alone cannot recover a valid plan.
+
+First test an explicit pre-submit compatibility check in the prompt on the same histories and tool budgets. Keep the original prompt for checkpoint comparisons. A separate harness variant can surface failed comparisons with a read-only validation tool. Report both whether validation detects a mismatch and whether the model repairs it. An exact validator offline detects all nine invalid final Revision drafts, while the repair rate remains unmeasured.
+
+After the harness check, train on matched local and cascading repairs. Keep paired examples within the same split and exclude benchmark instances and near duplicates. Use terminal state reward only if supervised training leaves errors. A fresh start on each Revision catalog would establish a planning baseline. An additional history control could hold the draft, catalog and budget fixed while varying whether the model sees the historical calls that selected the draft.

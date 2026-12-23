@@ -1,0 +1,9 @@
+{
+  "prefix_source": "clean_oracle",
+  "complete_pairs": 10,
+  "paired_successes": {
+    "Local": 10,
+    "Revision": 4
+  },
+  "paired_request_attempts": 61
+}

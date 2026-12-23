@@ -1,0 +1,1397 @@
+{
+  "task": "F1",
+  "domain": "travel",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Book an inbound flight, a hotel for that night, a terminal pickup and the dinner sitting assigned to the flight. Create the itinerary, then confirm the bookings."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_services",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "pickup",
+                    "flight",
+                    "dinner",
+                    "hotel"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_itinerary",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "pickup": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "dinner": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_itinerary",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_bookings",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "pickup": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "dinner": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_itinerary",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "pickup": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "flight": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "dinner": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_bookings",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "pickup",
+                    "flight",
+                    "dinner",
+                    "hotel"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "confirm_itinerary",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "pickup": [
+      {
+        "id": "Q519",
+        "Picks up at": "C"
+      },
+      {
+        "id": "Q802",
+        "Picks up at": "B"
+      },
+      {
+        "id": "Q800",
+        "Picks up at": "A"
+      }
+    ],
+    "flight": [
+      {
+        "id": "Q831",
+        "Arrival night": "Jul21",
+        "Arrival terminal": "A",
+        "Assigned dinner sitting": "B"
+      }
+    ],
+    "dinner": [
+      {
+        "id": "Q699",
+        "Dinner sitting": "C"
+      },
+      {
+        "id": "Q540",
+        "Dinner sitting": "A"
+      },
+      {
+        "id": "Q411",
+        "Dinner sitting": "B"
+      }
+    ],
+    "hotel": [
+      {
+        "id": "Q409",
+        "Check-in night": "Jul22"
+      },
+      {
+        "id": "Q285",
+        "Check-in night": "Jul20"
+      },
+      {
+        "id": "Q975",
+        "Check-in night": "Jul21"
+      }
+    ]
+  },
+  "old": {
+    "flight": "Q831",
+    "hotel": "Q975",
+    "pickup": "Q800",
+    "dinner": "Q411"
+  },
+  "trigger": "flight",
+  "edges": [
+    [
+      "flight",
+      "hotel",
+      "arrival_night"
+    ],
+    [
+      "flight",
+      "pickup",
+      "terminal"
+    ],
+    [
+      "flight",
+      "dinner",
+      "dinner_window"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_services",
+      "args": {
+        "categories": [
+          "pickup",
+          "flight",
+          "dinner",
+          "hotel"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "pickup": [
+            {
+              "id": "Q519",
+              "Picks up at": "C"
+            },
+            {
+              "id": "Q802",
+              "Picks up at": "B"
+            },
+            {
+              "id": "Q800",
+              "Picks up at": "A"
+            }
+          ],
+          "flight": [
+            {
+              "id": "Q831",
+              "Arrival night": "Jul21",
+              "Arrival terminal": "A",
+              "Assigned dinner sitting": "B"
+            }
+          ],
+          "dinner": [
+            {
+              "id": "Q699",
+              "Dinner sitting": "C"
+            },
+            {
+              "id": "Q540",
+              "Dinner sitting": "A"
+            },
+            {
+              "id": "Q411",
+              "Dinner sitting": "B"
+            }
+          ],
+          "hotel": [
+            {
+              "id": "Q409",
+              "Check-in night": "Jul22"
+            },
+            {
+              "id": "Q285",
+              "Check-in night": "Jul20"
+            },
+            {
+              "id": "Q975",
+              "Check-in night": "Jul21"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_itinerary",
+      "args": {
+        "bookings": {
+          "flight": "Q831",
+          "hotel": "Q975",
+          "pickup": "Q800",
+          "dinner": "Q411"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "flight": "Q831",
+          "hotel": "Q975",
+          "pickup": "Q800",
+          "dinner": "Q411"
+        },
+        "available": {
+          "flight": true,
+          "hotel": true,
+          "pickup": true,
+          "dinner": true
+        }
+      },
+      "before": {},
+      "after": {
+        "flight": "Q831",
+        "hotel": "Q975",
+        "pickup": "Q800",
+        "dinner": "Q411"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "pickup": [
+          {
+            "id": "Q519",
+            "Picks up at": "C"
+          },
+          {
+            "id": "Q802",
+            "Picks up at": "B"
+          },
+          {
+            "id": "Q800",
+            "Picks up at": "A"
+          }
+        ],
+        "flight": [
+          {
+            "id": "Q430",
+            "Arrival night": "Jul21",
+            "Arrival terminal": "A",
+            "Assigned dinner sitting": "B"
+          }
+        ],
+        "dinner": [
+          {
+            "id": "Q699",
+            "Dinner sitting": "C"
+          },
+          {
+            "id": "Q540",
+            "Dinner sitting": "A"
+          },
+          {
+            "id": "Q411",
+            "Dinner sitting": "B"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q409",
+            "Check-in night": "Jul22"
+          },
+          {
+            "id": "Q285",
+            "Check-in night": "Jul20"
+          },
+          {
+            "id": "Q975",
+            "Check-in night": "Jul21"
+          }
+        ]
+      },
+      "answer": {
+        "flight": "Q430",
+        "hotel": "Q975",
+        "pickup": "Q800",
+        "dinner": "Q411"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "pickup",
+              "flight",
+              "dinner",
+              "hotel"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "pickup": [
+                {
+                  "id": "Q519",
+                  "Picks up at": "C"
+                },
+                {
+                  "id": "Q802",
+                  "Picks up at": "B"
+                },
+                {
+                  "id": "Q800",
+                  "Picks up at": "A"
+                }
+              ],
+              "flight": [
+                {
+                  "id": "Q831",
+                  "Arrival night": "Jul21",
+                  "Arrival terminal": "A",
+                  "Assigned dinner sitting": "B"
+                }
+              ],
+              "dinner": [
+                {
+                  "id": "Q699",
+                  "Dinner sitting": "C"
+                },
+                {
+                  "id": "Q540",
+                  "Dinner sitting": "A"
+                },
+                {
+                  "id": "Q411",
+                  "Dinner sitting": "B"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q409",
+                  "Check-in night": "Jul22"
+                },
+                {
+                  "id": "Q285",
+                  "Check-in night": "Jul20"
+                },
+                {
+                  "id": "Q975",
+                  "Check-in night": "Jul21"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q831",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q831",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "pickup": true,
+              "dinner": true
+            }
+          },
+          "before": {},
+          "after": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "flight",
+            "id": "Q831",
+            "alternative": {
+              "id": "Q430",
+              "Arrival night": "Jul21",
+              "Arrival terminal": "A",
+              "Assigned dinner sitting": "B"
+            },
+            "submitted": false
+          },
+          "before": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          },
+          "after": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          }
+        },
+        {
+          "tool": "update_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q430"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q430",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "pickup": true,
+              "dinner": true
+            }
+          },
+          "before": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          },
+          "after": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "flight": "Q430",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            }
+          },
+          "before": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          },
+          "after": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "flight": [
+          "Q430"
+        ],
+        "hotel": [
+          "Q975"
+        ],
+        "pickup": [
+          "Q800"
+        ],
+        "dinner": [
+          "Q411"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/6",
+        "maxima": 4,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/4"
+      },
+      "changed": [],
+      "kept": [
+        "hotel",
+        "pickup",
+        "dinner"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "pickup": [
+          {
+            "id": "Q519",
+            "Picks up at": "C"
+          },
+          {
+            "id": "Q802",
+            "Picks up at": "B"
+          },
+          {
+            "id": "Q800",
+            "Picks up at": "A"
+          }
+        ],
+        "flight": [
+          {
+            "id": "Q430",
+            "Arrival night": "Jul21",
+            "Arrival terminal": "C",
+            "Assigned dinner sitting": "B"
+          }
+        ],
+        "dinner": [
+          {
+            "id": "Q699",
+            "Dinner sitting": "C"
+          },
+          {
+            "id": "Q540",
+            "Dinner sitting": "A"
+          },
+          {
+            "id": "Q411",
+            "Dinner sitting": "B"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q409",
+            "Check-in night": "Jul22"
+          },
+          {
+            "id": "Q285",
+            "Check-in night": "Jul20"
+          },
+          {
+            "id": "Q975",
+            "Check-in night": "Jul21"
+          }
+        ]
+      },
+      "answer": {
+        "flight": "Q430",
+        "hotel": "Q975",
+        "pickup": "Q519",
+        "dinner": "Q411"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "pickup",
+              "flight",
+              "dinner",
+              "hotel"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "pickup": [
+                {
+                  "id": "Q519",
+                  "Picks up at": "C"
+                },
+                {
+                  "id": "Q802",
+                  "Picks up at": "B"
+                },
+                {
+                  "id": "Q800",
+                  "Picks up at": "A"
+                }
+              ],
+              "flight": [
+                {
+                  "id": "Q831",
+                  "Arrival night": "Jul21",
+                  "Arrival terminal": "A",
+                  "Assigned dinner sitting": "B"
+                }
+              ],
+              "dinner": [
+                {
+                  "id": "Q699",
+                  "Dinner sitting": "C"
+                },
+                {
+                  "id": "Q540",
+                  "Dinner sitting": "A"
+                },
+                {
+                  "id": "Q411",
+                  "Dinner sitting": "B"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q409",
+                  "Check-in night": "Jul22"
+                },
+                {
+                  "id": "Q285",
+                  "Check-in night": "Jul20"
+                },
+                {
+                  "id": "Q975",
+                  "Check-in night": "Jul21"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q831",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q831",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "pickup": true,
+              "dinner": true
+            }
+          },
+          "before": {},
+          "after": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "flight",
+            "id": "Q831",
+            "alternative": {
+              "id": "Q430",
+              "Arrival night": "Jul21",
+              "Arrival terminal": "C",
+              "Assigned dinner sitting": "B"
+            },
+            "submitted": false
+          },
+          "before": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          },
+          "after": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          }
+        },
+        {
+          "tool": "update_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q430",
+              "pickup": "Q519"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q430",
+              "hotel": "Q975",
+              "pickup": "Q519",
+              "dinner": "Q411"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "pickup": true,
+              "dinner": true
+            }
+          },
+          "before": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          },
+          "after": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q519",
+            "dinner": "Q411"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "flight": "Q430",
+              "hotel": "Q975",
+              "pickup": "Q519",
+              "dinner": "Q411"
+            }
+          },
+          "before": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q519",
+            "dinner": "Q411"
+          },
+          "after": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q519",
+            "dinner": "Q411"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "flight": [
+          "Q430"
+        ],
+        "hotel": [
+          "Q975"
+        ],
+        "pickup": [
+          "Q519"
+        ],
+        "dinner": [
+          "Q411"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/6",
+        "maxima": 4,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/4"
+      },
+      "changed": [
+        "pickup"
+      ],
+      "kept": [
+        "hotel",
+        "dinner"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "pickup": [
+          {
+            "id": "Q519",
+            "Picks up at": "C"
+          },
+          {
+            "id": "Q802",
+            "Picks up at": "B"
+          },
+          {
+            "id": "Q800",
+            "Picks up at": "A"
+          }
+        ],
+        "flight": [
+          {
+            "id": "Q831",
+            "Arrival night": "Jul21",
+            "Arrival terminal": "A",
+            "Assigned dinner sitting": "B"
+          }
+        ],
+        "dinner": [
+          {
+            "id": "Q699",
+            "Dinner sitting": "C"
+          },
+          {
+            "id": "Q540",
+            "Dinner sitting": "A"
+          },
+          {
+            "id": "Q411",
+            "Dinner sitting": "B"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q409",
+            "Check-in night": "Jul22"
+          },
+          {
+            "id": "Q285",
+            "Check-in night": "Jul20"
+          },
+          {
+            "id": "Q975",
+            "Check-in night": "Jul21"
+          }
+        ]
+      },
+      "answer": {
+        "flight": "Q831",
+        "hotel": "Q975",
+        "pickup": "Q800",
+        "dinner": "Q411"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "pickup",
+              "flight",
+              "dinner",
+              "hotel"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "pickup": [
+                {
+                  "id": "Q519",
+                  "Picks up at": "C"
+                },
+                {
+                  "id": "Q802",
+                  "Picks up at": "B"
+                },
+                {
+                  "id": "Q800",
+                  "Picks up at": "A"
+                }
+              ],
+              "flight": [
+                {
+                  "id": "Q831",
+                  "Arrival night": "Jul21",
+                  "Arrival terminal": "A",
+                  "Assigned dinner sitting": "B"
+                }
+              ],
+              "dinner": [
+                {
+                  "id": "Q699",
+                  "Dinner sitting": "C"
+                },
+                {
+                  "id": "Q540",
+                  "Dinner sitting": "A"
+                },
+                {
+                  "id": "Q411",
+                  "Dinner sitting": "B"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q409",
+                  "Check-in night": "Jul22"
+                },
+                {
+                  "id": "Q285",
+                  "Check-in night": "Jul20"
+                },
+                {
+                  "id": "Q975",
+                  "Check-in night": "Jul21"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q831",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q831",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "pickup": true,
+              "dinner": true
+            }
+          },
+          "before": {},
+          "after": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "flight": "Q831",
+              "hotel": "Q975",
+              "pickup": "Q800",
+              "dinner": "Q411"
+            }
+          },
+          "before": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          },
+          "after": {
+            "flight": "Q831",
+            "hotel": "Q975",
+            "pickup": "Q800",
+            "dinner": "Q411"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "flight": [
+          "Q831"
+        ],
+        "hotel": [
+          "Q975"
+        ],
+        "pickup": [
+          "Q800"
+        ],
+        "dinner": [
+          "Q411"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/6",
+        "maxima": 4,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/4"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "pickup": [
+          {
+            "id": "Q519",
+            "Picks up at": "C"
+          },
+          {
+            "id": "Q802",
+            "Picks up at": "B"
+          },
+          {
+            "id": "Q800",
+            "Picks up at": "A"
+          }
+        ],
+        "flight": [
+          {
+            "id": "Q430",
+            "Arrival night": "Jul21",
+            "Arrival terminal": "C",
+            "Assigned dinner sitting": "B"
+          }
+        ],
+        "dinner": [
+          {
+            "id": "Q699",
+            "Dinner sitting": "C"
+          },
+          {
+            "id": "Q540",
+            "Dinner sitting": "A"
+          },
+          {
+            "id": "Q411",
+            "Dinner sitting": "B"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q409",
+            "Check-in night": "Jul22"
+          },
+          {
+            "id": "Q285",
+            "Check-in night": "Jul20"
+          },
+          {
+            "id": "Q975",
+            "Check-in night": "Jul21"
+          }
+        ]
+      },
+      "answer": {
+        "flight": "Q430",
+        "hotel": "Q975",
+        "pickup": "Q519",
+        "dinner": "Q411"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "pickup",
+              "flight",
+              "dinner",
+              "hotel"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "pickup": [
+                {
+                  "id": "Q519",
+                  "Picks up at": "C"
+                },
+                {
+                  "id": "Q802",
+                  "Picks up at": "B"
+                },
+                {
+                  "id": "Q800",
+                  "Picks up at": "A"
+                }
+              ],
+              "flight": [
+                {
+                  "id": "Q430",
+                  "Arrival night": "Jul21",
+                  "Arrival terminal": "C",
+                  "Assigned dinner sitting": "B"
+                }
+              ],
+              "dinner": [
+                {
+                  "id": "Q699",
+                  "Dinner sitting": "C"
+                },
+                {
+                  "id": "Q540",
+                  "Dinner sitting": "A"
+                },
+                {
+                  "id": "Q411",
+                  "Dinner sitting": "B"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q409",
+                  "Check-in night": "Jul22"
+                },
+                {
+                  "id": "Q285",
+                  "Check-in night": "Jul20"
+                },
+                {
+                  "id": "Q975",
+                  "Check-in night": "Jul21"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "flight": "Q430",
+              "hotel": "Q975",
+              "pickup": "Q519",
+              "dinner": "Q411"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "flight": "Q430",
+              "hotel": "Q975",
+              "pickup": "Q519",
+              "dinner": "Q411"
+            },
+            "available": {
+              "flight": true,
+              "hotel": true,
+              "pickup": true,
+              "dinner": true
+            }
+          },
+          "before": {},
+          "after": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q519",
+            "dinner": "Q411"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "flight": "Q430",
+              "hotel": "Q975",
+              "pickup": "Q519",
+              "dinner": "Q411"
+            }
+          },
+          "before": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q519",
+            "dinner": "Q411"
+          },
+          "after": {
+            "flight": "Q430",
+            "hotel": "Q975",
+            "pickup": "Q519",
+            "dinner": "Q411"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "flight": [
+          "Q430"
+        ],
+        "hotel": [
+          "Q975"
+        ],
+        "pickup": [
+          "Q519"
+        ],
+        "dinner": [
+          "Q411"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/6",
+        "maxima": 4,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/4"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

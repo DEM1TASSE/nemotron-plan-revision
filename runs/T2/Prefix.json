@@ -1,0 +1,967 @@
+{
+  "task": "T2",
+  "arm": "Prefix",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "case_digest": "216da60a624368abd77c3a75918795dd9d1afb6b84ab0a1464bc37f263db2aec",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_products",
+        "description": "Find current offers for one or more categories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "lens",
+                  "hood",
+                  "battery",
+                  "body",
+                  "charger"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_cart",
+        "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "lens": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "hood": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "battery": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "charger": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_cart",
+        "description": "Read the draft and its current availability.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "add_cart_items",
+        "description": "Add one or more missing categories to the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "lens": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "hood": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "battery": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "charger": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_cart",
+        "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "lens": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "hood": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "battery": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "charger": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "remove_cart_items",
+        "description": "Remove one or more categories from the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "lens",
+                  "hood",
+                  "battery",
+                  "body",
+                  "charger"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "checkout",
+        "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "prefix_turns": 0,
+  "failed_requests": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+    },
+    {
+      "role": "user",
+      "content": "Order a camera body with a lens, hood, battery and charger that work together. Add the items to my cart, then check out."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-4a66ed51-8b5a-42e3-bcf5-b0d23d2c6ba1",
+          "function": {
+            "name": "search_products",
+            "arguments": "{\"categories\": [\"body\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-4a66ed51-8b5a-42e3-bcf5-b0d23d2c6ba1",
+      "content": "{\"offers\":{\"body\":[{\"id\":\"Q803\",\"Body mount\":\"X2\",\"Battery bay\":\"P1\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-1775ac17-b6b3-45f2-aa43-b43f7772434d",
+          "function": {
+            "name": "search_products",
+            "arguments": "{\"categories\": [\"lens\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-1775ac17-b6b3-45f2-aa43-b43f7772434d",
+      "content": "{\"offers\":{\"lens\":[{\"id\":\"Q997\",\"Fits mount\":\"W3\",\"Hood fitting\":\"H1\"},{\"id\":\"Q712\",\"Fits mount\":\"P1\",\"Hood fitting\":\"H2\"},{\"id\":\"Q414\",\"Fits mount\":\"P2\",\"Hood fitting\":\"Q4\"},{\"id\":\"Q532\",\"Fits mount\":\"H2\",\"Hood fitting\":\"H3\"},{\"id\":\"Q474\",\"Fits mount\":\"X2\",\"Hood fitting\":\"W3\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-cf82193a-63bd-4587-afbf-494e214f4f06",
+          "function": {
+            "name": "search_products",
+            "arguments": "{\"categories\": [\"hood\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-cf82193a-63bd-4587-afbf-494e214f4f06",
+      "content": "{\"offers\":{\"hood\":[{\"id\":\"Q448\",\"Attachment\":\"Q4\"},{\"id\":\"Q590\",\"Attachment\":\"W3\"},{\"id\":\"Q239\",\"Attachment\":\"H2\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-92462eb2-6bbd-4160-b821-e80e228f5b77",
+          "function": {
+            "name": "search_products",
+            "arguments": "{\"categories\": [\"battery\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-92462eb2-6bbd-4160-b821-e80e228f5b77",
+      "content": "{\"offers\":{\"battery\":[{\"id\":\"Q427\",\"Battery series\":\"P1\",\"Contact type\":\"S9\"},{\"id\":\"Q310\",\"Battery series\":\"P2\",\"Contact type\":\"S9\"},{\"id\":\"Q959\",\"Battery series\":\"X2\",\"Contact type\":\"S6\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-28058582-e788-4c04-97e1-458e2bc556d4",
+          "function": {
+            "name": "search_products",
+            "arguments": "{\"categories\": [\"charger\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-28058582-e788-4c04-97e1-458e2bc556d4",
+      "content": "{\"offers\":{\"charger\":[{\"id\":\"Q947\",\"Charging cradle\":\"S6\"},{\"id\":\"Q674\",\"Charging cradle\":\"S7\"},{\"id\":\"Q197\",\"Charging cradle\":\"S9\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-cd5e4a86-eef6-47e1-beef-2a8ad0dbcd0c",
+          "function": {
+            "name": "create_cart",
+            "arguments": "{\"items\": {\"body\": \"Q803\", \"lens\": \"Q474\", \"hood\": \"Q590\", \"battery\": \"Q959\", \"charger\": \"Q947\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-cd5e4a86-eef6-47e1-beef-2a8ad0dbcd0c",
+      "content": "{\"status\":\"draft\",\"selections\":{\"body\":\"Q803\",\"lens\":\"Q474\",\"hood\":\"Q590\",\"battery\":\"Q959\",\"charger\":\"Q947\"},\"available\":{\"body\":true,\"lens\":true,\"hood\":true,\"battery\":true,\"charger\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-e6754ee9-1330-451e-b822-ac78bbe086ff",
+          "function": {
+            "name": "checkout",
+            "arguments": "{}"
+          }
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "history_length": 2,
+      "reasoning_sent_indices": [],
+      "seconds": 3.637,
+      "id": "gen-1798049232-0ApjHCqd2KVKJj1p42LR",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1200,
+        "completion_tokens": 130,
+        "total_tokens": 1330,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 103,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need to order a camera body with lens, hood, battery and charger that work together. Must find compatible offers. Use search_products for categories: body, lens, hood, battery, charger. Probably need to get offers that are compatible. The tool doesn't give compatibility info, but maybe we assume any combination works? We'll just search each category and pick first offers. Then create cart with items. Then checkout.\n\nWe need to call search_products for each category. Let's do them one by one.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We need to order a camera body with lens, hood, battery and charger that work together. Must find compatible offers. Use search_products for categories: body, lens, hood, battery, charger. Probably need to get offers that are compatible. The tool doesn't give compatibility info, but maybe we assume any combination works? We'll just search each category and pick first offers. Then create cart with items. Then checkout.\n\nWe need to call search_products for each category. Let's do them one by one."
+      }
+    },
+    {
+      "history_length": 4,
+      "reasoning_sent_indices": [
+        2
+      ],
+      "seconds": 4.47,
+      "id": "gen-1798049235-YGdjtWcWRDZYcNMMTIsq",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1375,
+        "completion_tokens": 31,
+        "total_tokens": 1406,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now lens.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now lens."
+      }
+    },
+    {
+      "history_length": 6,
+      "reasoning_sent_indices": [
+        2,
+        4
+      ],
+      "seconds": 1.635,
+      "id": "gen-1798049240-cmtsG2FNKlycedmLPEXB",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1541,
+        "completion_tokens": 78,
+        "total_tokens": 1619,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 51,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We have body mount X2. Need lens that fits mount X2. From lens offers, Q474 has Fits mount X2 and Hood fitting W3. Good. Also need hood that fits hood fitting W3. Search hoods.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We have body mount X2. Need lens that fits mount X2. From lens offers, Q474 has Fits mount X2 and Hood fitting W3. Good. Also need hood that fits hood fitting W3. Search hoods."
+      }
+    },
+    {
+      "history_length": 8,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6
+      ],
+      "seconds": 3.202,
+      "id": "gen-1798049243-kBxXatQC6zPXV7zRZPfd",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1682,
+        "completion_tokens": 49,
+        "total_tokens": 1731,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 21,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need hood with Attachment W3, which is Q590. Good.\n\nNow battery.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We need hood with Attachment W3, which is Q590. Good.\n\nNow battery."
+      }
+    },
+    {
+      "history_length": 10,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "seconds": 3.968,
+      "id": "gen-1798049246-uj0YexoQlSZvg4dEkeID",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1819,
+        "completion_tokens": 64,
+        "total_tokens": 1883,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 36,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need battery compatible with body? Body mount X2 maybe requires battery series X2. So choose Q959 (Battery series X2). Good.\n\nNow charger.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We need battery compatible with body? Body mount X2 maybe requires battery series X2. So choose Q959 (Battery series X2). Good.\n\nNow charger."
+      }
+    },
+    {
+      "history_length": 12,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "seconds": 3.981,
+      "id": "gen-1798049249-f9mgZFqI9wwYyJoYkcJO",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1956,
+        "completion_tokens": 158,
+        "total_tokens": 2114,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 86,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need charger compatible with battery series? Battery Q959 has Contact type S6, charger Q947 has Charging cradle S6. So choose Q947.\n\nNow we have all offers: body Q803, lens Q474, hood Q590, battery Q959, charger Q947.\n\nNow create cart with items mapping. Use create_cart.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We need charger compatible with battery series? Battery Q959 has Contact type S6, charger Q947 has Charging cradle S6. So choose Q947.\n\nNow we have all offers: body Q803, lens Q474, hood Q590, battery Q959, charger Q947.\n\nNow create cart with items mapping. Use create_cart."
+      }
+    },
+    {
+      "history_length": 14,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "seconds": 0.899,
+      "id": "gen-1798049252-uVrCmLTmjn0flkhFJAE7",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2203,
+        "completion_tokens": 18,
+        "total_tokens": 2221,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 3,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now checkout.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now checkout."
+      }
+    }
+  ],
+  "actions": [
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "body"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "body": [
+            {
+              "id": "Q803",
+              "Body mount": "X2",
+              "Battery bay": "P1"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "lens"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "lens": [
+            {
+              "id": "Q997",
+              "Fits mount": "W3",
+              "Hood fitting": "H1"
+            },
+            {
+              "id": "Q712",
+              "Fits mount": "P1",
+              "Hood fitting": "H2"
+            },
+            {
+              "id": "Q414",
+              "Fits mount": "P2",
+              "Hood fitting": "Q4"
+            },
+            {
+              "id": "Q532",
+              "Fits mount": "H2",
+              "Hood fitting": "H3"
+            },
+            {
+              "id": "Q474",
+              "Fits mount": "X2",
+              "Hood fitting": "W3"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "hood"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "hood": [
+            {
+              "id": "Q448",
+              "Attachment": "Q4"
+            },
+            {
+              "id": "Q590",
+              "Attachment": "W3"
+            },
+            {
+              "id": "Q239",
+              "Attachment": "H2"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "battery"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "battery": [
+            {
+              "id": "Q427",
+              "Battery series": "P1",
+              "Contact type": "S9"
+            },
+            {
+              "id": "Q310",
+              "Battery series": "P2",
+              "Contact type": "S9"
+            },
+            {
+              "id": "Q959",
+              "Battery series": "X2",
+              "Contact type": "S6"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "charger"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "charger": [
+            {
+              "id": "Q947",
+              "Charging cradle": "S6"
+            },
+            {
+              "id": "Q674",
+              "Charging cradle": "S7"
+            },
+            {
+              "id": "Q197",
+              "Charging cradle": "S9"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_cart",
+      "args": {
+        "items": {
+          "body": "Q803",
+          "lens": "Q474",
+          "hood": "Q590",
+          "battery": "Q959",
+          "charger": "Q947"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "body": "Q803",
+          "lens": "Q474",
+          "hood": "Q590",
+          "battery": "Q959",
+          "charger": "Q947"
+        },
+        "available": {
+          "body": true,
+          "lens": true,
+          "hood": true,
+          "battery": true,
+          "charger": true
+        }
+      },
+      "before": {},
+      "after": {
+        "body": "Q803",
+        "lens": "Q474",
+        "hood": "Q590",
+        "battery": "Q959",
+        "charger": "Q947"
+      }
+    }
+  ],
+  "stop": "ready",
+  "score": {
+    "success": false,
+    "submitted": false,
+    "trigger_correct": true,
+    "wrong": [
+      "battery",
+      "charger"
+    ],
+    "missing": [],
+    "stale": [],
+    "update_recall": null,
+    "over_revision": [
+      "battery",
+      "charger"
+    ]
+  },
+  "partial_state": {
+    "submitted": false,
+    "selections": {
+      "body": "Q803",
+      "lens": "Q474",
+      "hood": "Q590",
+      "battery": "Q959",
+      "charger": "Q947"
+    }
+  },
+  "submission_turn": 7,
+  "initial_correct": false,
+  "covered": true,
+  "eligible": false,
+  "pending": [
+    {
+      "type": "function",
+      "index": 0,
+      "id": "call-e6754ee9-1330-451e-b822-ac78bbe086ff",
+      "function": {
+        "name": "checkout",
+        "arguments": "{}"
+      }
+    }
+  ]
+}

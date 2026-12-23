@@ -1,0 +1,553 @@
+{
+  "task": "D3",
+  "arm": "Static",
+  "source": "oracle",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "case_digest": "e01b55883dfc26a5d7cdeaba116daaae4efb538cf567a4b962f84a15c2d95031",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_components",
+        "description": "Find current offers for one or more categories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "connector",
+                  "runtime",
+                  "app",
+                  "database",
+                  "settings"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_deployment_config",
+        "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "connector": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "runtime": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "app": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "database": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "settings": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_deployment_config",
+        "description": "Read the draft and its current availability.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "add_components",
+        "description": "Add one or more missing categories to the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "connector": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "runtime": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "app": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "database": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "settings": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_deployment_config",
+        "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "connector": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "runtime": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "app": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "database": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "settings": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "remove_components",
+        "description": "Remove one or more categories from the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "connector",
+                  "runtime",
+                  "app",
+                  "database",
+                  "settings"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "deploy",
+        "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "prefix_turns": 0,
+  "failed_requests": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+    },
+    {
+      "role": "user",
+      "content": "Set up my application with a runtime, database, working connector and settings file. Create the deployment configuration, then deploy it."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-D3-1",
+          "type": "function",
+          "function": {
+            "name": "search_components",
+            "arguments": "{\"categories\":[\"connector\",\"runtime\",\"app\",\"database\",\"settings\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-D3-1",
+      "content": "{\"offers\":{\"connector\":[{\"id\":\"Q950\",\"VM client\":\"v5\",\"Driver protocol\":\"v4\",\"Settings format\":\"XML\"},{\"id\":\"Q279\",\"VM client\":\"v1\",\"Driver protocol\":\"v2\",\"Settings format\":\"XML\"},{\"id\":\"Q521\",\"VM client\":\"v1\",\"Driver protocol\":\"v7\",\"Settings format\":\"XML\"},{\"id\":\"Q728\",\"VM client\":\"v3\",\"Driver protocol\":\"v5\",\"Settings format\":\"JSON\"},{\"id\":\"Q311\",\"VM client\":\"v3\",\"Driver protocol\":\"v2\",\"Settings format\":\"JSON\"},{\"id\":\"Q928\",\"VM client\":\"v6\",\"Driver protocol\":\"v5\",\"Settings format\":\"TOML\"},{\"id\":\"Q249\",\"VM client\":\"v4\",\"Driver protocol\":\"v2\",\"Settings format\":\"XML\"},{\"id\":\"Q801\",\"VM client\":\"v2\",\"Driver protocol\":\"v1\",\"Settings format\":\"XML\"},{\"id\":\"Q276\",\"VM client\":\"v4\",\"Driver protocol\":\"v5\",\"Settings format\":\"XML\"}],\"runtime\":[{\"id\":\"Q148\",\"Platform\":\"Atlas\",\"VM interface\":\"v1\"},{\"id\":\"Q179\",\"Platform\":\"Beryl\",\"VM interface\":\"v6\"},{\"id\":\"Q839\",\"Platform\":\"Beryl\",\"VM interface\":\"v4\"},{\"id\":\"Q596\",\"Platform\":\"Coral\",\"VM interface\":\"v3\"}],\"app\":[{\"id\":\"Q838\",\"Targets platform\":\"Atlas\",\"Database backend\":\"Lime\"}],\"database\":[{\"id\":\"Q691\",\"Database engine\":\"Stone\",\"Wire protocol\":\"v7\"},{\"id\":\"Q972\",\"Database engine\":\"Lime\",\"Wire protocol\":\"v2\"},{\"id\":\"Q184\",\"Database engine\":\"Sky\",\"Wire protocol\":\"v5\"}],\"settings\":[{\"id\":\"Q145\",\"Format\":\"INI\"},{\"id\":\"Q697\",\"Format\":\"XML\"},{\"id\":\"Q618\",\"Format\":\"JSON\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-D3-2",
+          "type": "function",
+          "function": {
+            "name": "create_deployment_config",
+            "arguments": "{\"components\":{\"app\":\"Q838\",\"runtime\":\"Q148\",\"database\":\"Q972\",\"connector\":\"Q279\",\"settings\":\"Q697\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-D3-2",
+      "content": "{\"status\":\"draft\",\"selections\":{\"app\":\"Q838\",\"runtime\":\"Q148\",\"database\":\"Q972\",\"connector\":\"Q279\",\"settings\":\"Q697\"},\"available\":{\"app\":true,\"runtime\":true,\"database\":true,\"connector\":true,\"settings\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-D3-3",
+          "type": "function",
+          "function": {
+            "name": "deploy",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-D3-3",
+      "content": "{\"status\":\"confirmed\",\"selections\":{\"app\":\"Q838\",\"runtime\":\"Q148\",\"database\":\"Q972\",\"connector\":\"Q279\",\"settings\":\"Q697\"}}"
+    },
+    {
+      "role": "assistant",
+      "content": "The draft was submitted."
+    }
+  ],
+  "turns": [
+    {
+      "source": "oracle",
+      "history_length": 2,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 4,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 6,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 8,
+      "reasoning_sent_indices": [],
+      "finish": "stop",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    }
+  ],
+  "actions": [
+    {
+      "tool": "search_components",
+      "args": {
+        "categories": [
+          "connector",
+          "runtime",
+          "app",
+          "database",
+          "settings"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "connector": [
+            {
+              "id": "Q950",
+              "VM client": "v5",
+              "Driver protocol": "v4",
+              "Settings format": "XML"
+            },
+            {
+              "id": "Q279",
+              "VM client": "v1",
+              "Driver protocol": "v2",
+              "Settings format": "XML"
+            },
+            {
+              "id": "Q521",
+              "VM client": "v1",
+              "Driver protocol": "v7",
+              "Settings format": "XML"
+            },
+            {
+              "id": "Q728",
+              "VM client": "v3",
+              "Driver protocol": "v5",
+              "Settings format": "JSON"
+            },
+            {
+              "id": "Q311",
+              "VM client": "v3",
+              "Driver protocol": "v2",
+              "Settings format": "JSON"
+            },
+            {
+              "id": "Q928",
+              "VM client": "v6",
+              "Driver protocol": "v5",
+              "Settings format": "TOML"
+            },
+            {
+              "id": "Q249",
+              "VM client": "v4",
+              "Driver protocol": "v2",
+              "Settings format": "XML"
+            },
+            {
+              "id": "Q801",
+              "VM client": "v2",
+              "Driver protocol": "v1",
+              "Settings format": "XML"
+            },
+            {
+              "id": "Q276",
+              "VM client": "v4",
+              "Driver protocol": "v5",
+              "Settings format": "XML"
+            }
+          ],
+          "runtime": [
+            {
+              "id": "Q148",
+              "Platform": "Atlas",
+              "VM interface": "v1"
+            },
+            {
+              "id": "Q179",
+              "Platform": "Beryl",
+              "VM interface": "v6"
+            },
+            {
+              "id": "Q839",
+              "Platform": "Beryl",
+              "VM interface": "v4"
+            },
+            {
+              "id": "Q596",
+              "Platform": "Coral",
+              "VM interface": "v3"
+            }
+          ],
+          "app": [
+            {
+              "id": "Q838",
+              "Targets platform": "Atlas",
+              "Database backend": "Lime"
+            }
+          ],
+          "database": [
+            {
+              "id": "Q691",
+              "Database engine": "Stone",
+              "Wire protocol": "v7"
+            },
+            {
+              "id": "Q972",
+              "Database engine": "Lime",
+              "Wire protocol": "v2"
+            },
+            {
+              "id": "Q184",
+              "Database engine": "Sky",
+              "Wire protocol": "v5"
+            }
+          ],
+          "settings": [
+            {
+              "id": "Q145",
+              "Format": "INI"
+            },
+            {
+              "id": "Q697",
+              "Format": "XML"
+            },
+            {
+              "id": "Q618",
+              "Format": "JSON"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_deployment_config",
+      "args": {
+        "components": {
+          "app": "Q838",
+          "runtime": "Q148",
+          "database": "Q972",
+          "connector": "Q279",
+          "settings": "Q697"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "app": "Q838",
+          "runtime": "Q148",
+          "database": "Q972",
+          "connector": "Q279",
+          "settings": "Q697"
+        },
+        "available": {
+          "app": true,
+          "runtime": true,
+          "database": true,
+          "connector": true,
+          "settings": true
+        }
+      },
+      "before": {},
+      "after": {
+        "app": "Q838",
+        "runtime": "Q148",
+        "database": "Q972",
+        "connector": "Q279",
+        "settings": "Q697"
+      }
+    },
+    {
+      "tool": "deploy",
+      "args": {},
+      "reply": {
+        "status": "confirmed",
+        "selections": {
+          "app": "Q838",
+          "runtime": "Q148",
+          "database": "Q972",
+          "connector": "Q279",
+          "settings": "Q697"
+        }
+      },
+      "before": {
+        "app": "Q838",
+        "runtime": "Q148",
+        "database": "Q972",
+        "connector": "Q279",
+        "settings": "Q697"
+      },
+      "after": {
+        "app": "Q838",
+        "runtime": "Q148",
+        "database": "Q972",
+        "connector": "Q279",
+        "settings": "Q697"
+      }
+    }
+  ],
+  "stop": "stop",
+  "score": {
+    "success": true,
+    "submitted": true,
+    "trigger_correct": true,
+    "wrong": [],
+    "missing": [],
+    "stale": [],
+    "update_recall": null,
+    "over_revision": []
+  },
+  "submission_turn": 3,
+  "initial_correct": true,
+  "covered": true,
+  "eligible": true
+}

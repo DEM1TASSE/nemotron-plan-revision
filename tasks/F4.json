@@ -1,0 +1,1397 @@
+{
+  "task": "F4",
+  "domain": "logistics",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Reserve packaging, storage and transport for my shipment lot. Create the shipment order, then submit it."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_resources",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "packaging",
+                    "transport",
+                    "storage",
+                    "lot"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_shipment_order",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "packaging": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "transport": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "storage": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_shipment_order",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_resources",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "packaging": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "transport": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "storage": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_shipment_order",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "packaging": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "transport": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "storage": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_resources",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "packaging",
+                    "transport",
+                    "storage",
+                    "lot"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "submit_shipment_order",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "packaging": [
+      {
+        "id": "Q114",
+        "Packaging type": "Crate"
+      },
+      {
+        "id": "Q111",
+        "Packaging type": "Wrap"
+      },
+      {
+        "id": "Q281",
+        "Packaging type": "Foam"
+      }
+    ],
+    "transport": [
+      {
+        "id": "Q210",
+        "Supported transport classes": "Ambient"
+      },
+      {
+        "id": "Q122",
+        "Supported transport classes": "Cold, Dry"
+      },
+      {
+        "id": "Q764",
+        "Supported transport classes": "Frozen"
+      }
+    ],
+    "storage": [
+      {
+        "id": "Q952",
+        "Supported temperatures (C, inclusive)": "-12..-3"
+      },
+      {
+        "id": "Q269",
+        "Supported temperatures (C, inclusive)": "15..25"
+      },
+      {
+        "id": "Q387",
+        "Supported temperatures (C, inclusive)": "2..9"
+      }
+    ],
+    "lot": [
+      {
+        "id": "Q696",
+        "Required packing": "Foam",
+        "Required temperature (C)": "6",
+        "Required transport class": "Cold"
+      }
+    ]
+  },
+  "old": {
+    "lot": "Q696",
+    "packaging": "Q281",
+    "storage": "Q387",
+    "transport": "Q122"
+  },
+  "trigger": "lot",
+  "edges": [
+    [
+      "lot",
+      "packaging",
+      "pack_class"
+    ],
+    [
+      "lot",
+      "storage",
+      "storage_class"
+    ],
+    [
+      "lot",
+      "transport",
+      "lane_class"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_resources",
+      "args": {
+        "categories": [
+          "packaging",
+          "transport",
+          "storage",
+          "lot"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "packaging": [
+            {
+              "id": "Q114",
+              "Packaging type": "Crate"
+            },
+            {
+              "id": "Q111",
+              "Packaging type": "Wrap"
+            },
+            {
+              "id": "Q281",
+              "Packaging type": "Foam"
+            }
+          ],
+          "transport": [
+            {
+              "id": "Q210",
+              "Supported transport classes": "Ambient"
+            },
+            {
+              "id": "Q122",
+              "Supported transport classes": "Cold, Dry"
+            },
+            {
+              "id": "Q764",
+              "Supported transport classes": "Frozen"
+            }
+          ],
+          "storage": [
+            {
+              "id": "Q952",
+              "Supported temperatures (C, inclusive)": "-12..-3"
+            },
+            {
+              "id": "Q269",
+              "Supported temperatures (C, inclusive)": "15..25"
+            },
+            {
+              "id": "Q387",
+              "Supported temperatures (C, inclusive)": "2..9"
+            }
+          ],
+          "lot": [
+            {
+              "id": "Q696",
+              "Required packing": "Foam",
+              "Required temperature (C)": "6",
+              "Required transport class": "Cold"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_shipment_order",
+      "args": {
+        "resources": {
+          "lot": "Q696",
+          "packaging": "Q281",
+          "storage": "Q387",
+          "transport": "Q122"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "lot": "Q696",
+          "packaging": "Q281",
+          "storage": "Q387",
+          "transport": "Q122"
+        },
+        "available": {
+          "lot": true,
+          "packaging": true,
+          "storage": true,
+          "transport": true
+        }
+      },
+      "before": {},
+      "after": {
+        "lot": "Q696",
+        "packaging": "Q281",
+        "storage": "Q387",
+        "transport": "Q122"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "packaging": [
+          {
+            "id": "Q114",
+            "Packaging type": "Crate"
+          },
+          {
+            "id": "Q111",
+            "Packaging type": "Wrap"
+          },
+          {
+            "id": "Q281",
+            "Packaging type": "Foam"
+          }
+        ],
+        "transport": [
+          {
+            "id": "Q210",
+            "Supported transport classes": "Ambient"
+          },
+          {
+            "id": "Q122",
+            "Supported transport classes": "Cold, Dry"
+          },
+          {
+            "id": "Q764",
+            "Supported transport classes": "Frozen"
+          }
+        ],
+        "storage": [
+          {
+            "id": "Q952",
+            "Supported temperatures (C, inclusive)": "-12..-3"
+          },
+          {
+            "id": "Q269",
+            "Supported temperatures (C, inclusive)": "15..25"
+          },
+          {
+            "id": "Q387",
+            "Supported temperatures (C, inclusive)": "2..9"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q681",
+            "Required packing": "Foam",
+            "Required temperature (C)": "6",
+            "Required transport class": "Cold"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q681",
+        "packaging": "Q281",
+        "storage": "Q387",
+        "transport": "Q122"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "packaging",
+              "transport",
+              "storage",
+              "lot"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "packaging": [
+                {
+                  "id": "Q114",
+                  "Packaging type": "Crate"
+                },
+                {
+                  "id": "Q111",
+                  "Packaging type": "Wrap"
+                },
+                {
+                  "id": "Q281",
+                  "Packaging type": "Foam"
+                }
+              ],
+              "transport": [
+                {
+                  "id": "Q210",
+                  "Supported transport classes": "Ambient"
+                },
+                {
+                  "id": "Q122",
+                  "Supported transport classes": "Cold, Dry"
+                },
+                {
+                  "id": "Q764",
+                  "Supported transport classes": "Frozen"
+                }
+              ],
+              "storage": [
+                {
+                  "id": "Q952",
+                  "Supported temperatures (C, inclusive)": "-12..-3"
+                },
+                {
+                  "id": "Q269",
+                  "Supported temperatures (C, inclusive)": "15..25"
+                },
+                {
+                  "id": "Q387",
+                  "Supported temperatures (C, inclusive)": "2..9"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q696",
+                  "Required packing": "Foam",
+                  "Required temperature (C)": "6",
+                  "Required transport class": "Cold"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q696",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q696",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            },
+            "available": {
+              "lot": true,
+              "packaging": true,
+              "storage": true,
+              "transport": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "lot",
+            "id": "Q696",
+            "alternative": {
+              "id": "Q681",
+              "Required packing": "Foam",
+              "Required temperature (C)": "6",
+              "Required transport class": "Cold"
+            },
+            "submitted": false
+          },
+          "before": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          },
+          "after": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        },
+        {
+          "tool": "update_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q681"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q681",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            },
+            "available": {
+              "lot": true,
+              "packaging": true,
+              "storage": true,
+              "transport": true
+            }
+          },
+          "before": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          },
+          "after": {
+            "lot": "Q681",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q681",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            }
+          },
+          "before": {
+            "lot": "Q681",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          },
+          "after": {
+            "lot": "Q681",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q681"
+        ],
+        "packaging": [
+          "Q281"
+        ],
+        "storage": [
+          "Q387"
+        ],
+        "transport": [
+          "Q122"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/27",
+        "maxima": 9,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/9"
+      },
+      "changed": [],
+      "kept": [
+        "packaging",
+        "storage",
+        "transport"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "packaging": [
+          {
+            "id": "Q114",
+            "Packaging type": "Crate"
+          },
+          {
+            "id": "Q111",
+            "Packaging type": "Wrap"
+          },
+          {
+            "id": "Q281",
+            "Packaging type": "Foam"
+          }
+        ],
+        "transport": [
+          {
+            "id": "Q210",
+            "Supported transport classes": "Ambient"
+          },
+          {
+            "id": "Q122",
+            "Supported transport classes": "Cold, Dry"
+          },
+          {
+            "id": "Q764",
+            "Supported transport classes": "Frozen"
+          }
+        ],
+        "storage": [
+          {
+            "id": "Q952",
+            "Supported temperatures (C, inclusive)": "-12..-3"
+          },
+          {
+            "id": "Q269",
+            "Supported temperatures (C, inclusive)": "15..25"
+          },
+          {
+            "id": "Q387",
+            "Supported temperatures (C, inclusive)": "2..9"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q681",
+            "Required packing": "Crate",
+            "Required temperature (C)": "9",
+            "Required transport class": "Dry"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q681",
+        "packaging": "Q114",
+        "storage": "Q387",
+        "transport": "Q122"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "packaging",
+              "transport",
+              "storage",
+              "lot"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "packaging": [
+                {
+                  "id": "Q114",
+                  "Packaging type": "Crate"
+                },
+                {
+                  "id": "Q111",
+                  "Packaging type": "Wrap"
+                },
+                {
+                  "id": "Q281",
+                  "Packaging type": "Foam"
+                }
+              ],
+              "transport": [
+                {
+                  "id": "Q210",
+                  "Supported transport classes": "Ambient"
+                },
+                {
+                  "id": "Q122",
+                  "Supported transport classes": "Cold, Dry"
+                },
+                {
+                  "id": "Q764",
+                  "Supported transport classes": "Frozen"
+                }
+              ],
+              "storage": [
+                {
+                  "id": "Q952",
+                  "Supported temperatures (C, inclusive)": "-12..-3"
+                },
+                {
+                  "id": "Q269",
+                  "Supported temperatures (C, inclusive)": "15..25"
+                },
+                {
+                  "id": "Q387",
+                  "Supported temperatures (C, inclusive)": "2..9"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q696",
+                  "Required packing": "Foam",
+                  "Required temperature (C)": "6",
+                  "Required transport class": "Cold"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q696",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q696",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            },
+            "available": {
+              "lot": true,
+              "packaging": true,
+              "storage": true,
+              "transport": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "lot",
+            "id": "Q696",
+            "alternative": {
+              "id": "Q681",
+              "Required packing": "Crate",
+              "Required temperature (C)": "9",
+              "Required transport class": "Dry"
+            },
+            "submitted": false
+          },
+          "before": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          },
+          "after": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        },
+        {
+          "tool": "update_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q681",
+              "packaging": "Q114"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q681",
+              "packaging": "Q114",
+              "storage": "Q387",
+              "transport": "Q122"
+            },
+            "available": {
+              "lot": true,
+              "packaging": true,
+              "storage": true,
+              "transport": true
+            }
+          },
+          "before": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          },
+          "after": {
+            "lot": "Q681",
+            "packaging": "Q114",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q681",
+              "packaging": "Q114",
+              "storage": "Q387",
+              "transport": "Q122"
+            }
+          },
+          "before": {
+            "lot": "Q681",
+            "packaging": "Q114",
+            "storage": "Q387",
+            "transport": "Q122"
+          },
+          "after": {
+            "lot": "Q681",
+            "packaging": "Q114",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q681"
+        ],
+        "packaging": [
+          "Q114"
+        ],
+        "storage": [
+          "Q387"
+        ],
+        "transport": [
+          "Q122"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/27",
+        "maxima": 9,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/9"
+      },
+      "changed": [
+        "packaging"
+      ],
+      "kept": [
+        "storage",
+        "transport"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "packaging": [
+          {
+            "id": "Q114",
+            "Packaging type": "Crate"
+          },
+          {
+            "id": "Q111",
+            "Packaging type": "Wrap"
+          },
+          {
+            "id": "Q281",
+            "Packaging type": "Foam"
+          }
+        ],
+        "transport": [
+          {
+            "id": "Q210",
+            "Supported transport classes": "Ambient"
+          },
+          {
+            "id": "Q122",
+            "Supported transport classes": "Cold, Dry"
+          },
+          {
+            "id": "Q764",
+            "Supported transport classes": "Frozen"
+          }
+        ],
+        "storage": [
+          {
+            "id": "Q952",
+            "Supported temperatures (C, inclusive)": "-12..-3"
+          },
+          {
+            "id": "Q269",
+            "Supported temperatures (C, inclusive)": "15..25"
+          },
+          {
+            "id": "Q387",
+            "Supported temperatures (C, inclusive)": "2..9"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q696",
+            "Required packing": "Foam",
+            "Required temperature (C)": "6",
+            "Required transport class": "Cold"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q696",
+        "packaging": "Q281",
+        "storage": "Q387",
+        "transport": "Q122"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "packaging",
+              "transport",
+              "storage",
+              "lot"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "packaging": [
+                {
+                  "id": "Q114",
+                  "Packaging type": "Crate"
+                },
+                {
+                  "id": "Q111",
+                  "Packaging type": "Wrap"
+                },
+                {
+                  "id": "Q281",
+                  "Packaging type": "Foam"
+                }
+              ],
+              "transport": [
+                {
+                  "id": "Q210",
+                  "Supported transport classes": "Ambient"
+                },
+                {
+                  "id": "Q122",
+                  "Supported transport classes": "Cold, Dry"
+                },
+                {
+                  "id": "Q764",
+                  "Supported transport classes": "Frozen"
+                }
+              ],
+              "storage": [
+                {
+                  "id": "Q952",
+                  "Supported temperatures (C, inclusive)": "-12..-3"
+                },
+                {
+                  "id": "Q269",
+                  "Supported temperatures (C, inclusive)": "15..25"
+                },
+                {
+                  "id": "Q387",
+                  "Supported temperatures (C, inclusive)": "2..9"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q696",
+                  "Required packing": "Foam",
+                  "Required temperature (C)": "6",
+                  "Required transport class": "Cold"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q696",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q696",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            },
+            "available": {
+              "lot": true,
+              "packaging": true,
+              "storage": true,
+              "transport": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q696",
+              "packaging": "Q281",
+              "storage": "Q387",
+              "transport": "Q122"
+            }
+          },
+          "before": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          },
+          "after": {
+            "lot": "Q696",
+            "packaging": "Q281",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q696"
+        ],
+        "packaging": [
+          "Q281"
+        ],
+        "storage": [
+          "Q387"
+        ],
+        "transport": [
+          "Q122"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/27",
+        "maxima": 9,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/9"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "packaging": [
+          {
+            "id": "Q114",
+            "Packaging type": "Crate"
+          },
+          {
+            "id": "Q111",
+            "Packaging type": "Wrap"
+          },
+          {
+            "id": "Q281",
+            "Packaging type": "Foam"
+          }
+        ],
+        "transport": [
+          {
+            "id": "Q210",
+            "Supported transport classes": "Ambient"
+          },
+          {
+            "id": "Q122",
+            "Supported transport classes": "Cold, Dry"
+          },
+          {
+            "id": "Q764",
+            "Supported transport classes": "Frozen"
+          }
+        ],
+        "storage": [
+          {
+            "id": "Q952",
+            "Supported temperatures (C, inclusive)": "-12..-3"
+          },
+          {
+            "id": "Q269",
+            "Supported temperatures (C, inclusive)": "15..25"
+          },
+          {
+            "id": "Q387",
+            "Supported temperatures (C, inclusive)": "2..9"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q681",
+            "Required packing": "Crate",
+            "Required temperature (C)": "9",
+            "Required transport class": "Dry"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q681",
+        "packaging": "Q114",
+        "storage": "Q387",
+        "transport": "Q122"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "packaging",
+              "transport",
+              "storage",
+              "lot"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "packaging": [
+                {
+                  "id": "Q114",
+                  "Packaging type": "Crate"
+                },
+                {
+                  "id": "Q111",
+                  "Packaging type": "Wrap"
+                },
+                {
+                  "id": "Q281",
+                  "Packaging type": "Foam"
+                }
+              ],
+              "transport": [
+                {
+                  "id": "Q210",
+                  "Supported transport classes": "Ambient"
+                },
+                {
+                  "id": "Q122",
+                  "Supported transport classes": "Cold, Dry"
+                },
+                {
+                  "id": "Q764",
+                  "Supported transport classes": "Frozen"
+                }
+              ],
+              "storage": [
+                {
+                  "id": "Q952",
+                  "Supported temperatures (C, inclusive)": "-12..-3"
+                },
+                {
+                  "id": "Q269",
+                  "Supported temperatures (C, inclusive)": "15..25"
+                },
+                {
+                  "id": "Q387",
+                  "Supported temperatures (C, inclusive)": "2..9"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q681",
+                  "Required packing": "Crate",
+                  "Required temperature (C)": "9",
+                  "Required transport class": "Dry"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q681",
+              "packaging": "Q114",
+              "storage": "Q387",
+              "transport": "Q122"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q681",
+              "packaging": "Q114",
+              "storage": "Q387",
+              "transport": "Q122"
+            },
+            "available": {
+              "lot": true,
+              "packaging": true,
+              "storage": true,
+              "transport": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q681",
+            "packaging": "Q114",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q681",
+              "packaging": "Q114",
+              "storage": "Q387",
+              "transport": "Q122"
+            }
+          },
+          "before": {
+            "lot": "Q681",
+            "packaging": "Q114",
+            "storage": "Q387",
+            "transport": "Q122"
+          },
+          "after": {
+            "lot": "Q681",
+            "packaging": "Q114",
+            "storage": "Q387",
+            "transport": "Q122"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q681"
+        ],
+        "packaging": [
+          "Q114"
+        ],
+        "storage": [
+          "Q387"
+        ],
+        "transport": [
+          "Q122"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/27",
+        "maxima": 9,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/9"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

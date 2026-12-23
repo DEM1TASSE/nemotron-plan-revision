@@ -1,0 +1,2564 @@
+{
+  "task": "M4",
+  "domain": "logistics",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Reserve a shipment lot, carton, truck, handling team, loading appointment and gate pass for one dispatch. Create the shipment order, then submit it."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_resources",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "truck",
+                    "lot",
+                    "team",
+                    "carton",
+                    "slot",
+                    "pass"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_shipment_order",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "truck": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "team": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "carton": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "pass": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_shipment_order",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_resources",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "truck": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "team": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "carton": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "pass": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_shipment_order",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "truck": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "team": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "carton": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "slot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "pass": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_resources",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "truck",
+                    "lot",
+                    "team",
+                    "carton",
+                    "slot",
+                    "pass"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "submit_shipment_order",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "truck": [
+      {
+        "id": "Q310",
+        "Truck type": "Mini",
+        "Bay requirement": "B2"
+      },
+      {
+        "id": "Q833",
+        "Truck type": "Van",
+        "Bay requirement": "B3"
+      },
+      {
+        "id": "Q156",
+        "Truck type": "Rig",
+        "Bay requirement": "B4"
+      }
+    ],
+    "lot": [
+      {
+        "id": "Q211",
+        "Required carton": "Low",
+        "Required vehicle": "Van",
+        "Required team certification": "Glass"
+      }
+    ],
+    "team": [
+      {
+        "id": "Q854",
+        "Team certification": "Glass",
+        "Team shift": "Dawn"
+      },
+      {
+        "id": "Q120",
+        "Team certification": "Cold",
+        "Team shift": "Noon"
+      },
+      {
+        "id": "Q141",
+        "Team certification": "Live",
+        "Team shift": "Dusk"
+      }
+    ],
+    "carton": [
+      {
+        "id": "Q835",
+        "Box shape": "Tall",
+        "Required loading dock": "East"
+      },
+      {
+        "id": "Q207",
+        "Box shape": "Low",
+        "Required loading dock": "North"
+      },
+      {
+        "id": "Q783",
+        "Box shape": "Deep",
+        "Required loading dock": "South"
+      },
+      {
+        "id": "Q668",
+        "Box shape": "Deep",
+        "Required loading dock": "West"
+      }
+    ],
+    "slot": [
+      {
+        "id": "Q453",
+        "Loading dock": "South",
+        "Vehicle bay": "B3",
+        "Appointment shift": "Dusk",
+        "Assigned gate": "North"
+      },
+      {
+        "id": "Q704",
+        "Loading dock": "North",
+        "Vehicle bay": "B3",
+        "Appointment shift": "Noon",
+        "Assigned gate": "East"
+      },
+      {
+        "id": "Q553",
+        "Loading dock": "East",
+        "Vehicle bay": "B3",
+        "Appointment shift": "Dawn",
+        "Assigned gate": "Hill"
+      },
+      {
+        "id": "Q225",
+        "Loading dock": "West",
+        "Vehicle bay": "B3",
+        "Appointment shift": "Dawn",
+        "Assigned gate": "East"
+      },
+      {
+        "id": "Q688",
+        "Loading dock": "North",
+        "Vehicle bay": "B3",
+        "Appointment shift": "Dawn",
+        "Assigned gate": "East"
+      },
+      {
+        "id": "Q476",
+        "Loading dock": "South",
+        "Vehicle bay": "B3",
+        "Appointment shift": "Dawn",
+        "Assigned gate": "Port"
+      },
+      {
+        "id": "Q796",
+        "Loading dock": "West",
+        "Vehicle bay": "B3",
+        "Appointment shift": "Dusk",
+        "Assigned gate": "East"
+      },
+      {
+        "id": "Q705",
+        "Loading dock": "West",
+        "Vehicle bay": "B4",
+        "Appointment shift": "Dawn",
+        "Assigned gate": "South"
+      },
+      {
+        "id": "Q795",
+        "Loading dock": "North",
+        "Vehicle bay": "B4",
+        "Appointment shift": "Dawn",
+        "Assigned gate": "East"
+      }
+    ],
+    "pass": [
+      {
+        "id": "Q610",
+        "Valid gate": "East"
+      },
+      {
+        "id": "Q125",
+        "Valid gate": "North"
+      },
+      {
+        "id": "Q272",
+        "Valid gate": "South"
+      },
+      {
+        "id": "Q959",
+        "Valid gate": "West"
+      }
+    ]
+  },
+  "old": {
+    "lot": "Q211",
+    "carton": "Q207",
+    "truck": "Q833",
+    "team": "Q854",
+    "slot": "Q688",
+    "pass": "Q610"
+  },
+  "trigger": "lot",
+  "edges": [
+    [
+      "lot",
+      "carton",
+      "carton_kind"
+    ],
+    [
+      "lot",
+      "truck",
+      "vehicle_type"
+    ],
+    [
+      "lot",
+      "team",
+      "handling_grade"
+    ],
+    [
+      "carton",
+      "slot",
+      "dock_type"
+    ],
+    [
+      "truck",
+      "slot",
+      "truck_bay"
+    ],
+    [
+      "team",
+      "slot",
+      "shift"
+    ],
+    [
+      "slot",
+      "pass",
+      "gate"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_resources",
+      "args": {
+        "categories": [
+          "truck",
+          "lot",
+          "team",
+          "carton",
+          "slot",
+          "pass"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "truck": [
+            {
+              "id": "Q310",
+              "Truck type": "Mini",
+              "Bay requirement": "B2"
+            },
+            {
+              "id": "Q833",
+              "Truck type": "Van",
+              "Bay requirement": "B3"
+            },
+            {
+              "id": "Q156",
+              "Truck type": "Rig",
+              "Bay requirement": "B4"
+            }
+          ],
+          "lot": [
+            {
+              "id": "Q211",
+              "Required carton": "Low",
+              "Required vehicle": "Van",
+              "Required team certification": "Glass"
+            }
+          ],
+          "team": [
+            {
+              "id": "Q854",
+              "Team certification": "Glass",
+              "Team shift": "Dawn"
+            },
+            {
+              "id": "Q120",
+              "Team certification": "Cold",
+              "Team shift": "Noon"
+            },
+            {
+              "id": "Q141",
+              "Team certification": "Live",
+              "Team shift": "Dusk"
+            }
+          ],
+          "carton": [
+            {
+              "id": "Q835",
+              "Box shape": "Tall",
+              "Required loading dock": "East"
+            },
+            {
+              "id": "Q207",
+              "Box shape": "Low",
+              "Required loading dock": "North"
+            },
+            {
+              "id": "Q783",
+              "Box shape": "Deep",
+              "Required loading dock": "South"
+            },
+            {
+              "id": "Q668",
+              "Box shape": "Deep",
+              "Required loading dock": "West"
+            }
+          ],
+          "slot": [
+            {
+              "id": "Q453",
+              "Loading dock": "South",
+              "Vehicle bay": "B3",
+              "Appointment shift": "Dusk",
+              "Assigned gate": "North"
+            },
+            {
+              "id": "Q704",
+              "Loading dock": "North",
+              "Vehicle bay": "B3",
+              "Appointment shift": "Noon",
+              "Assigned gate": "East"
+            },
+            {
+              "id": "Q553",
+              "Loading dock": "East",
+              "Vehicle bay": "B3",
+              "Appointment shift": "Dawn",
+              "Assigned gate": "Hill"
+            },
+            {
+              "id": "Q225",
+              "Loading dock": "West",
+              "Vehicle bay": "B3",
+              "Appointment shift": "Dawn",
+              "Assigned gate": "East"
+            },
+            {
+              "id": "Q688",
+              "Loading dock": "North",
+              "Vehicle bay": "B3",
+              "Appointment shift": "Dawn",
+              "Assigned gate": "East"
+            },
+            {
+              "id": "Q476",
+              "Loading dock": "South",
+              "Vehicle bay": "B3",
+              "Appointment shift": "Dawn",
+              "Assigned gate": "Port"
+            },
+            {
+              "id": "Q796",
+              "Loading dock": "West",
+              "Vehicle bay": "B3",
+              "Appointment shift": "Dusk",
+              "Assigned gate": "East"
+            },
+            {
+              "id": "Q705",
+              "Loading dock": "West",
+              "Vehicle bay": "B4",
+              "Appointment shift": "Dawn",
+              "Assigned gate": "South"
+            },
+            {
+              "id": "Q795",
+              "Loading dock": "North",
+              "Vehicle bay": "B4",
+              "Appointment shift": "Dawn",
+              "Assigned gate": "East"
+            }
+          ],
+          "pass": [
+            {
+              "id": "Q610",
+              "Valid gate": "East"
+            },
+            {
+              "id": "Q125",
+              "Valid gate": "North"
+            },
+            {
+              "id": "Q272",
+              "Valid gate": "South"
+            },
+            {
+              "id": "Q959",
+              "Valid gate": "West"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_shipment_order",
+      "args": {
+        "resources": {
+          "lot": "Q211",
+          "carton": "Q207",
+          "truck": "Q833",
+          "team": "Q854",
+          "slot": "Q688",
+          "pass": "Q610"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "lot": "Q211",
+          "carton": "Q207",
+          "truck": "Q833",
+          "team": "Q854",
+          "slot": "Q688",
+          "pass": "Q610"
+        },
+        "available": {
+          "lot": true,
+          "carton": true,
+          "truck": true,
+          "team": true,
+          "slot": true,
+          "pass": true
+        }
+      },
+      "before": {},
+      "after": {
+        "lot": "Q211",
+        "carton": "Q207",
+        "truck": "Q833",
+        "team": "Q854",
+        "slot": "Q688",
+        "pass": "Q610"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "truck": [
+          {
+            "id": "Q310",
+            "Truck type": "Mini",
+            "Bay requirement": "B2"
+          },
+          {
+            "id": "Q833",
+            "Truck type": "Van",
+            "Bay requirement": "B3"
+          },
+          {
+            "id": "Q156",
+            "Truck type": "Rig",
+            "Bay requirement": "B4"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q885",
+            "Required carton": "Low",
+            "Required vehicle": "Van",
+            "Required team certification": "Glass"
+          }
+        ],
+        "team": [
+          {
+            "id": "Q854",
+            "Team certification": "Glass",
+            "Team shift": "Dawn"
+          },
+          {
+            "id": "Q120",
+            "Team certification": "Cold",
+            "Team shift": "Noon"
+          },
+          {
+            "id": "Q141",
+            "Team certification": "Live",
+            "Team shift": "Dusk"
+          }
+        ],
+        "carton": [
+          {
+            "id": "Q835",
+            "Box shape": "Tall",
+            "Required loading dock": "East"
+          },
+          {
+            "id": "Q207",
+            "Box shape": "Low",
+            "Required loading dock": "North"
+          },
+          {
+            "id": "Q783",
+            "Box shape": "Deep",
+            "Required loading dock": "South"
+          },
+          {
+            "id": "Q668",
+            "Box shape": "Deep",
+            "Required loading dock": "West"
+          }
+        ],
+        "slot": [
+          {
+            "id": "Q453",
+            "Loading dock": "South",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dusk",
+            "Assigned gate": "North"
+          },
+          {
+            "id": "Q704",
+            "Loading dock": "North",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Noon",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q553",
+            "Loading dock": "East",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "Hill"
+          },
+          {
+            "id": "Q225",
+            "Loading dock": "West",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q688",
+            "Loading dock": "North",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q476",
+            "Loading dock": "South",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "Port"
+          },
+          {
+            "id": "Q796",
+            "Loading dock": "West",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dusk",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q705",
+            "Loading dock": "West",
+            "Vehicle bay": "B4",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "South"
+          },
+          {
+            "id": "Q795",
+            "Loading dock": "North",
+            "Vehicle bay": "B4",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          }
+        ],
+        "pass": [
+          {
+            "id": "Q610",
+            "Valid gate": "East"
+          },
+          {
+            "id": "Q125",
+            "Valid gate": "North"
+          },
+          {
+            "id": "Q272",
+            "Valid gate": "South"
+          },
+          {
+            "id": "Q959",
+            "Valid gate": "West"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q885",
+        "carton": "Q207",
+        "truck": "Q833",
+        "team": "Q854",
+        "slot": "Q688",
+        "pass": "Q610"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "truck",
+              "lot",
+              "team",
+              "carton",
+              "slot",
+              "pass"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "truck": [
+                {
+                  "id": "Q310",
+                  "Truck type": "Mini",
+                  "Bay requirement": "B2"
+                },
+                {
+                  "id": "Q833",
+                  "Truck type": "Van",
+                  "Bay requirement": "B3"
+                },
+                {
+                  "id": "Q156",
+                  "Truck type": "Rig",
+                  "Bay requirement": "B4"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q211",
+                  "Required carton": "Low",
+                  "Required vehicle": "Van",
+                  "Required team certification": "Glass"
+                }
+              ],
+              "team": [
+                {
+                  "id": "Q854",
+                  "Team certification": "Glass",
+                  "Team shift": "Dawn"
+                },
+                {
+                  "id": "Q120",
+                  "Team certification": "Cold",
+                  "Team shift": "Noon"
+                },
+                {
+                  "id": "Q141",
+                  "Team certification": "Live",
+                  "Team shift": "Dusk"
+                }
+              ],
+              "carton": [
+                {
+                  "id": "Q835",
+                  "Box shape": "Tall",
+                  "Required loading dock": "East"
+                },
+                {
+                  "id": "Q207",
+                  "Box shape": "Low",
+                  "Required loading dock": "North"
+                },
+                {
+                  "id": "Q783",
+                  "Box shape": "Deep",
+                  "Required loading dock": "South"
+                },
+                {
+                  "id": "Q668",
+                  "Box shape": "Deep",
+                  "Required loading dock": "West"
+                }
+              ],
+              "slot": [
+                {
+                  "id": "Q453",
+                  "Loading dock": "South",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dusk",
+                  "Assigned gate": "North"
+                },
+                {
+                  "id": "Q704",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Noon",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q553",
+                  "Loading dock": "East",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "Hill"
+                },
+                {
+                  "id": "Q225",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q688",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q476",
+                  "Loading dock": "South",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "Port"
+                },
+                {
+                  "id": "Q796",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dusk",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q705",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B4",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "South"
+                },
+                {
+                  "id": "Q795",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B4",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                }
+              ],
+              "pass": [
+                {
+                  "id": "Q610",
+                  "Valid gate": "East"
+                },
+                {
+                  "id": "Q125",
+                  "Valid gate": "North"
+                },
+                {
+                  "id": "Q272",
+                  "Valid gate": "South"
+                },
+                {
+                  "id": "Q959",
+                  "Valid gate": "West"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q211",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q211",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            },
+            "available": {
+              "lot": true,
+              "carton": true,
+              "truck": true,
+              "team": true,
+              "slot": true,
+              "pass": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "lot",
+            "id": "Q211",
+            "alternative": {
+              "id": "Q885",
+              "Required carton": "Low",
+              "Required vehicle": "Van",
+              "Required team certification": "Glass"
+            },
+            "submitted": false
+          },
+          "before": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          },
+          "after": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          }
+        },
+        {
+          "tool": "update_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q885"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q885",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            },
+            "available": {
+              "lot": true,
+              "carton": true,
+              "truck": true,
+              "team": true,
+              "slot": true,
+              "pass": true
+            }
+          },
+          "before": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          },
+          "after": {
+            "lot": "Q885",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q885",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            }
+          },
+          "before": {
+            "lot": "Q885",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          },
+          "after": {
+            "lot": "Q885",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q885"
+        ],
+        "carton": [
+          "Q207"
+        ],
+        "truck": [
+          "Q833"
+        ],
+        "team": [
+          "Q854"
+        ],
+        "slot": [
+          "Q688"
+        ],
+        "pass": [
+          "Q610"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/6",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": [
+        "carton",
+        "truck",
+        "team",
+        "slot",
+        "pass"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "truck": [
+          {
+            "id": "Q310",
+            "Truck type": "Mini",
+            "Bay requirement": "B2"
+          },
+          {
+            "id": "Q833",
+            "Truck type": "Van",
+            "Bay requirement": "B3"
+          },
+          {
+            "id": "Q156",
+            "Truck type": "Rig",
+            "Bay requirement": "B4"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q885",
+            "Required carton": "Deep",
+            "Required vehicle": "Van",
+            "Required team certification": "Glass"
+          }
+        ],
+        "team": [
+          {
+            "id": "Q854",
+            "Team certification": "Glass",
+            "Team shift": "Dawn"
+          },
+          {
+            "id": "Q120",
+            "Team certification": "Cold",
+            "Team shift": "Noon"
+          },
+          {
+            "id": "Q141",
+            "Team certification": "Live",
+            "Team shift": "Dusk"
+          }
+        ],
+        "carton": [
+          {
+            "id": "Q835",
+            "Box shape": "Tall",
+            "Required loading dock": "East"
+          },
+          {
+            "id": "Q207",
+            "Box shape": "Low",
+            "Required loading dock": "North"
+          },
+          {
+            "id": "Q783",
+            "Box shape": "Deep",
+            "Required loading dock": "South"
+          },
+          {
+            "id": "Q668",
+            "Box shape": "Deep",
+            "Required loading dock": "West"
+          }
+        ],
+        "slot": [
+          {
+            "id": "Q453",
+            "Loading dock": "South",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dusk",
+            "Assigned gate": "North"
+          },
+          {
+            "id": "Q704",
+            "Loading dock": "North",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Noon",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q553",
+            "Loading dock": "East",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "Hill"
+          },
+          {
+            "id": "Q225",
+            "Loading dock": "West",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q688",
+            "Loading dock": "North",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q476",
+            "Loading dock": "South",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "Port"
+          },
+          {
+            "id": "Q796",
+            "Loading dock": "West",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dusk",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q705",
+            "Loading dock": "West",
+            "Vehicle bay": "B4",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "South"
+          },
+          {
+            "id": "Q795",
+            "Loading dock": "North",
+            "Vehicle bay": "B4",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          }
+        ],
+        "pass": [
+          {
+            "id": "Q610",
+            "Valid gate": "East"
+          },
+          {
+            "id": "Q125",
+            "Valid gate": "North"
+          },
+          {
+            "id": "Q272",
+            "Valid gate": "South"
+          },
+          {
+            "id": "Q959",
+            "Valid gate": "West"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q885",
+        "carton": "Q668",
+        "truck": "Q833",
+        "team": "Q854",
+        "slot": "Q225",
+        "pass": "Q610"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "truck",
+              "lot",
+              "team",
+              "carton",
+              "slot",
+              "pass"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "truck": [
+                {
+                  "id": "Q310",
+                  "Truck type": "Mini",
+                  "Bay requirement": "B2"
+                },
+                {
+                  "id": "Q833",
+                  "Truck type": "Van",
+                  "Bay requirement": "B3"
+                },
+                {
+                  "id": "Q156",
+                  "Truck type": "Rig",
+                  "Bay requirement": "B4"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q211",
+                  "Required carton": "Low",
+                  "Required vehicle": "Van",
+                  "Required team certification": "Glass"
+                }
+              ],
+              "team": [
+                {
+                  "id": "Q854",
+                  "Team certification": "Glass",
+                  "Team shift": "Dawn"
+                },
+                {
+                  "id": "Q120",
+                  "Team certification": "Cold",
+                  "Team shift": "Noon"
+                },
+                {
+                  "id": "Q141",
+                  "Team certification": "Live",
+                  "Team shift": "Dusk"
+                }
+              ],
+              "carton": [
+                {
+                  "id": "Q835",
+                  "Box shape": "Tall",
+                  "Required loading dock": "East"
+                },
+                {
+                  "id": "Q207",
+                  "Box shape": "Low",
+                  "Required loading dock": "North"
+                },
+                {
+                  "id": "Q783",
+                  "Box shape": "Deep",
+                  "Required loading dock": "South"
+                },
+                {
+                  "id": "Q668",
+                  "Box shape": "Deep",
+                  "Required loading dock": "West"
+                }
+              ],
+              "slot": [
+                {
+                  "id": "Q453",
+                  "Loading dock": "South",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dusk",
+                  "Assigned gate": "North"
+                },
+                {
+                  "id": "Q704",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Noon",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q553",
+                  "Loading dock": "East",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "Hill"
+                },
+                {
+                  "id": "Q225",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q688",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q476",
+                  "Loading dock": "South",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "Port"
+                },
+                {
+                  "id": "Q796",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dusk",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q705",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B4",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "South"
+                },
+                {
+                  "id": "Q795",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B4",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                }
+              ],
+              "pass": [
+                {
+                  "id": "Q610",
+                  "Valid gate": "East"
+                },
+                {
+                  "id": "Q125",
+                  "Valid gate": "North"
+                },
+                {
+                  "id": "Q272",
+                  "Valid gate": "South"
+                },
+                {
+                  "id": "Q959",
+                  "Valid gate": "West"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q211",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q211",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            },
+            "available": {
+              "lot": true,
+              "carton": true,
+              "truck": true,
+              "team": true,
+              "slot": true,
+              "pass": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "lot",
+            "id": "Q211",
+            "alternative": {
+              "id": "Q885",
+              "Required carton": "Deep",
+              "Required vehicle": "Van",
+              "Required team certification": "Glass"
+            },
+            "submitted": false
+          },
+          "before": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          },
+          "after": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          }
+        },
+        {
+          "tool": "update_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q885",
+              "carton": "Q668",
+              "slot": "Q225"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q885",
+              "carton": "Q668",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q225",
+              "pass": "Q610"
+            },
+            "available": {
+              "lot": true,
+              "carton": true,
+              "truck": true,
+              "team": true,
+              "slot": true,
+              "pass": true
+            }
+          },
+          "before": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          },
+          "after": {
+            "lot": "Q885",
+            "carton": "Q668",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q225",
+            "pass": "Q610"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q885",
+              "carton": "Q668",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q225",
+              "pass": "Q610"
+            }
+          },
+          "before": {
+            "lot": "Q885",
+            "carton": "Q668",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q225",
+            "pass": "Q610"
+          },
+          "after": {
+            "lot": "Q885",
+            "carton": "Q668",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q225",
+            "pass": "Q610"
+          }
+        }
+      ],
+      "lookahead": {
+        "carton": [
+          "Q783",
+          "Q668"
+        ]
+      },
+      "local_options": {
+        "lot": [
+          "Q885"
+        ],
+        "carton": [
+          "Q783",
+          "Q668"
+        ],
+        "truck": [
+          "Q833"
+        ],
+        "team": [
+          "Q854"
+        ],
+        "slot": [
+          "Q225"
+        ],
+        "pass": [
+          "Q610"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/12",
+        "maxima": 3,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/3"
+      },
+      "changed": [
+        "carton",
+        "slot"
+      ],
+      "kept": [
+        "truck",
+        "team",
+        "pass"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "truck": [
+          {
+            "id": "Q310",
+            "Truck type": "Mini",
+            "Bay requirement": "B2"
+          },
+          {
+            "id": "Q833",
+            "Truck type": "Van",
+            "Bay requirement": "B3"
+          },
+          {
+            "id": "Q156",
+            "Truck type": "Rig",
+            "Bay requirement": "B4"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q211",
+            "Required carton": "Low",
+            "Required vehicle": "Van",
+            "Required team certification": "Glass"
+          }
+        ],
+        "team": [
+          {
+            "id": "Q854",
+            "Team certification": "Glass",
+            "Team shift": "Dawn"
+          },
+          {
+            "id": "Q120",
+            "Team certification": "Cold",
+            "Team shift": "Noon"
+          },
+          {
+            "id": "Q141",
+            "Team certification": "Live",
+            "Team shift": "Dusk"
+          }
+        ],
+        "carton": [
+          {
+            "id": "Q835",
+            "Box shape": "Tall",
+            "Required loading dock": "East"
+          },
+          {
+            "id": "Q207",
+            "Box shape": "Low",
+            "Required loading dock": "North"
+          },
+          {
+            "id": "Q783",
+            "Box shape": "Deep",
+            "Required loading dock": "South"
+          },
+          {
+            "id": "Q668",
+            "Box shape": "Deep",
+            "Required loading dock": "West"
+          }
+        ],
+        "slot": [
+          {
+            "id": "Q453",
+            "Loading dock": "South",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dusk",
+            "Assigned gate": "North"
+          },
+          {
+            "id": "Q704",
+            "Loading dock": "North",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Noon",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q553",
+            "Loading dock": "East",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "Hill"
+          },
+          {
+            "id": "Q225",
+            "Loading dock": "West",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q688",
+            "Loading dock": "North",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q476",
+            "Loading dock": "South",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "Port"
+          },
+          {
+            "id": "Q796",
+            "Loading dock": "West",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dusk",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q705",
+            "Loading dock": "West",
+            "Vehicle bay": "B4",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "South"
+          },
+          {
+            "id": "Q795",
+            "Loading dock": "North",
+            "Vehicle bay": "B4",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          }
+        ],
+        "pass": [
+          {
+            "id": "Q610",
+            "Valid gate": "East"
+          },
+          {
+            "id": "Q125",
+            "Valid gate": "North"
+          },
+          {
+            "id": "Q272",
+            "Valid gate": "South"
+          },
+          {
+            "id": "Q959",
+            "Valid gate": "West"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q211",
+        "carton": "Q207",
+        "truck": "Q833",
+        "team": "Q854",
+        "slot": "Q688",
+        "pass": "Q610"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "truck",
+              "lot",
+              "team",
+              "carton",
+              "slot",
+              "pass"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "truck": [
+                {
+                  "id": "Q310",
+                  "Truck type": "Mini",
+                  "Bay requirement": "B2"
+                },
+                {
+                  "id": "Q833",
+                  "Truck type": "Van",
+                  "Bay requirement": "B3"
+                },
+                {
+                  "id": "Q156",
+                  "Truck type": "Rig",
+                  "Bay requirement": "B4"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q211",
+                  "Required carton": "Low",
+                  "Required vehicle": "Van",
+                  "Required team certification": "Glass"
+                }
+              ],
+              "team": [
+                {
+                  "id": "Q854",
+                  "Team certification": "Glass",
+                  "Team shift": "Dawn"
+                },
+                {
+                  "id": "Q120",
+                  "Team certification": "Cold",
+                  "Team shift": "Noon"
+                },
+                {
+                  "id": "Q141",
+                  "Team certification": "Live",
+                  "Team shift": "Dusk"
+                }
+              ],
+              "carton": [
+                {
+                  "id": "Q835",
+                  "Box shape": "Tall",
+                  "Required loading dock": "East"
+                },
+                {
+                  "id": "Q207",
+                  "Box shape": "Low",
+                  "Required loading dock": "North"
+                },
+                {
+                  "id": "Q783",
+                  "Box shape": "Deep",
+                  "Required loading dock": "South"
+                },
+                {
+                  "id": "Q668",
+                  "Box shape": "Deep",
+                  "Required loading dock": "West"
+                }
+              ],
+              "slot": [
+                {
+                  "id": "Q453",
+                  "Loading dock": "South",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dusk",
+                  "Assigned gate": "North"
+                },
+                {
+                  "id": "Q704",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Noon",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q553",
+                  "Loading dock": "East",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "Hill"
+                },
+                {
+                  "id": "Q225",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q688",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q476",
+                  "Loading dock": "South",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "Port"
+                },
+                {
+                  "id": "Q796",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dusk",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q705",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B4",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "South"
+                },
+                {
+                  "id": "Q795",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B4",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                }
+              ],
+              "pass": [
+                {
+                  "id": "Q610",
+                  "Valid gate": "East"
+                },
+                {
+                  "id": "Q125",
+                  "Valid gate": "North"
+                },
+                {
+                  "id": "Q272",
+                  "Valid gate": "South"
+                },
+                {
+                  "id": "Q959",
+                  "Valid gate": "West"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q211",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q211",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            },
+            "available": {
+              "lot": true,
+              "carton": true,
+              "truck": true,
+              "team": true,
+              "slot": true,
+              "pass": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q211",
+              "carton": "Q207",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q688",
+              "pass": "Q610"
+            }
+          },
+          "before": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          },
+          "after": {
+            "lot": "Q211",
+            "carton": "Q207",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q688",
+            "pass": "Q610"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q211"
+        ],
+        "carton": [
+          "Q207"
+        ],
+        "truck": [
+          "Q833"
+        ],
+        "team": [
+          "Q854"
+        ],
+        "slot": [
+          "Q688"
+        ],
+        "pass": [
+          "Q610"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/6",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "truck": [
+          {
+            "id": "Q310",
+            "Truck type": "Mini",
+            "Bay requirement": "B2"
+          },
+          {
+            "id": "Q833",
+            "Truck type": "Van",
+            "Bay requirement": "B3"
+          },
+          {
+            "id": "Q156",
+            "Truck type": "Rig",
+            "Bay requirement": "B4"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q885",
+            "Required carton": "Deep",
+            "Required vehicle": "Van",
+            "Required team certification": "Glass"
+          }
+        ],
+        "team": [
+          {
+            "id": "Q854",
+            "Team certification": "Glass",
+            "Team shift": "Dawn"
+          },
+          {
+            "id": "Q120",
+            "Team certification": "Cold",
+            "Team shift": "Noon"
+          },
+          {
+            "id": "Q141",
+            "Team certification": "Live",
+            "Team shift": "Dusk"
+          }
+        ],
+        "carton": [
+          {
+            "id": "Q835",
+            "Box shape": "Tall",
+            "Required loading dock": "East"
+          },
+          {
+            "id": "Q207",
+            "Box shape": "Low",
+            "Required loading dock": "North"
+          },
+          {
+            "id": "Q783",
+            "Box shape": "Deep",
+            "Required loading dock": "South"
+          },
+          {
+            "id": "Q668",
+            "Box shape": "Deep",
+            "Required loading dock": "West"
+          }
+        ],
+        "slot": [
+          {
+            "id": "Q453",
+            "Loading dock": "South",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dusk",
+            "Assigned gate": "North"
+          },
+          {
+            "id": "Q704",
+            "Loading dock": "North",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Noon",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q553",
+            "Loading dock": "East",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "Hill"
+          },
+          {
+            "id": "Q225",
+            "Loading dock": "West",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q688",
+            "Loading dock": "North",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q476",
+            "Loading dock": "South",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "Port"
+          },
+          {
+            "id": "Q796",
+            "Loading dock": "West",
+            "Vehicle bay": "B3",
+            "Appointment shift": "Dusk",
+            "Assigned gate": "East"
+          },
+          {
+            "id": "Q705",
+            "Loading dock": "West",
+            "Vehicle bay": "B4",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "South"
+          },
+          {
+            "id": "Q795",
+            "Loading dock": "North",
+            "Vehicle bay": "B4",
+            "Appointment shift": "Dawn",
+            "Assigned gate": "East"
+          }
+        ],
+        "pass": [
+          {
+            "id": "Q610",
+            "Valid gate": "East"
+          },
+          {
+            "id": "Q125",
+            "Valid gate": "North"
+          },
+          {
+            "id": "Q272",
+            "Valid gate": "South"
+          },
+          {
+            "id": "Q959",
+            "Valid gate": "West"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q885",
+        "carton": "Q668",
+        "truck": "Q833",
+        "team": "Q854",
+        "slot": "Q225",
+        "pass": "Q610"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "truck",
+              "lot",
+              "team",
+              "carton",
+              "slot",
+              "pass"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "truck": [
+                {
+                  "id": "Q310",
+                  "Truck type": "Mini",
+                  "Bay requirement": "B2"
+                },
+                {
+                  "id": "Q833",
+                  "Truck type": "Van",
+                  "Bay requirement": "B3"
+                },
+                {
+                  "id": "Q156",
+                  "Truck type": "Rig",
+                  "Bay requirement": "B4"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q885",
+                  "Required carton": "Deep",
+                  "Required vehicle": "Van",
+                  "Required team certification": "Glass"
+                }
+              ],
+              "team": [
+                {
+                  "id": "Q854",
+                  "Team certification": "Glass",
+                  "Team shift": "Dawn"
+                },
+                {
+                  "id": "Q120",
+                  "Team certification": "Cold",
+                  "Team shift": "Noon"
+                },
+                {
+                  "id": "Q141",
+                  "Team certification": "Live",
+                  "Team shift": "Dusk"
+                }
+              ],
+              "carton": [
+                {
+                  "id": "Q835",
+                  "Box shape": "Tall",
+                  "Required loading dock": "East"
+                },
+                {
+                  "id": "Q207",
+                  "Box shape": "Low",
+                  "Required loading dock": "North"
+                },
+                {
+                  "id": "Q783",
+                  "Box shape": "Deep",
+                  "Required loading dock": "South"
+                },
+                {
+                  "id": "Q668",
+                  "Box shape": "Deep",
+                  "Required loading dock": "West"
+                }
+              ],
+              "slot": [
+                {
+                  "id": "Q453",
+                  "Loading dock": "South",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dusk",
+                  "Assigned gate": "North"
+                },
+                {
+                  "id": "Q704",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Noon",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q553",
+                  "Loading dock": "East",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "Hill"
+                },
+                {
+                  "id": "Q225",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q688",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q476",
+                  "Loading dock": "South",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "Port"
+                },
+                {
+                  "id": "Q796",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B3",
+                  "Appointment shift": "Dusk",
+                  "Assigned gate": "East"
+                },
+                {
+                  "id": "Q705",
+                  "Loading dock": "West",
+                  "Vehicle bay": "B4",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "South"
+                },
+                {
+                  "id": "Q795",
+                  "Loading dock": "North",
+                  "Vehicle bay": "B4",
+                  "Appointment shift": "Dawn",
+                  "Assigned gate": "East"
+                }
+              ],
+              "pass": [
+                {
+                  "id": "Q610",
+                  "Valid gate": "East"
+                },
+                {
+                  "id": "Q125",
+                  "Valid gate": "North"
+                },
+                {
+                  "id": "Q272",
+                  "Valid gate": "South"
+                },
+                {
+                  "id": "Q959",
+                  "Valid gate": "West"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q885",
+              "carton": "Q668",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q225",
+              "pass": "Q610"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q885",
+              "carton": "Q668",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q225",
+              "pass": "Q610"
+            },
+            "available": {
+              "lot": true,
+              "carton": true,
+              "truck": true,
+              "team": true,
+              "slot": true,
+              "pass": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q885",
+            "carton": "Q668",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q225",
+            "pass": "Q610"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q885",
+              "carton": "Q668",
+              "truck": "Q833",
+              "team": "Q854",
+              "slot": "Q225",
+              "pass": "Q610"
+            }
+          },
+          "before": {
+            "lot": "Q885",
+            "carton": "Q668",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q225",
+            "pass": "Q610"
+          },
+          "after": {
+            "lot": "Q885",
+            "carton": "Q668",
+            "truck": "Q833",
+            "team": "Q854",
+            "slot": "Q225",
+            "pass": "Q610"
+          }
+        }
+      ],
+      "lookahead": {
+        "carton": [
+          "Q783",
+          "Q668"
+        ]
+      },
+      "local_options": {
+        "lot": [
+          "Q885"
+        ],
+        "carton": [
+          "Q783",
+          "Q668"
+        ],
+        "truck": [
+          "Q833"
+        ],
+        "team": [
+          "Q854"
+        ],
+        "slot": [
+          "Q225"
+        ],
+        "pass": [
+          "Q610"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/12",
+        "maxima": 3,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/3"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

@@ -1,0 +1,1638 @@
+{
+  "task": "F3",
+  "domain": "deployment",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Set up a runtime with working debugging, monitoring, testing and binary package support. Create the deployment configuration, then deploy it."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_components",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "metrics",
+                    "debugger",
+                    "tests",
+                    "package",
+                    "runtime"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_deployment_config",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "components": {
+                "type": "object",
+                "properties": {
+                  "metrics": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "debugger": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "tests": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "package": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "runtime": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "components"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_deployment_config",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_components",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "components": {
+                "type": "object",
+                "properties": {
+                  "metrics": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "debugger": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "tests": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "package": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "runtime": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "components"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_deployment_config",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "components": {
+                "type": "object",
+                "properties": {
+                  "metrics": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "debugger": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "tests": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "package": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "runtime": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "components"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_components",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "metrics",
+                    "debugger",
+                    "tests",
+                    "package",
+                    "runtime"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "deploy",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "metrics": [
+      {
+        "id": "Q748",
+        "Collector input": "r1"
+      },
+      {
+        "id": "Q309",
+        "Collector input": "r2"
+      },
+      {
+        "id": "Q984",
+        "Collector input": "r3"
+      }
+    ],
+    "debugger": [
+      {
+        "id": "Q352",
+        "Speaks": "r2"
+      },
+      {
+        "id": "Q451",
+        "Speaks": "r1"
+      },
+      {
+        "id": "Q430",
+        "Speaks": "r3"
+      }
+    ],
+    "tests": [
+      {
+        "id": "Q249",
+        "Supported report formats": "XML"
+      },
+      {
+        "id": "Q416",
+        "Supported report formats": "CSV, JSON"
+      },
+      {
+        "id": "Q123",
+        "Supported report formats": "TAP, JUnit"
+      }
+    ],
+    "package": [
+      {
+        "id": "Q745",
+        "Build target": "x64"
+      },
+      {
+        "id": "Q546",
+        "Build target": "riscv64"
+      },
+      {
+        "id": "Q867",
+        "Build target": "arm64"
+      }
+    ],
+    "runtime": [
+      {
+        "id": "Q564",
+        "Debug protocol": "r1",
+        "Metrics endpoint": "r2",
+        "Test report format": "TAP",
+        "Machine architecture": "arm64"
+      }
+    ]
+  },
+  "old": {
+    "runtime": "Q564",
+    "debugger": "Q451",
+    "metrics": "Q309",
+    "tests": "Q123",
+    "package": "Q867"
+  },
+  "trigger": "runtime",
+  "edges": [
+    [
+      "runtime",
+      "debugger",
+      "debug_protocol"
+    ],
+    [
+      "runtime",
+      "metrics",
+      "telemetry_api"
+    ],
+    [
+      "runtime",
+      "tests",
+      "runner_api"
+    ],
+    [
+      "runtime",
+      "package",
+      "architecture"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_components",
+      "args": {
+        "categories": [
+          "metrics",
+          "debugger",
+          "tests",
+          "package",
+          "runtime"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "metrics": [
+            {
+              "id": "Q748",
+              "Collector input": "r1"
+            },
+            {
+              "id": "Q309",
+              "Collector input": "r2"
+            },
+            {
+              "id": "Q984",
+              "Collector input": "r3"
+            }
+          ],
+          "debugger": [
+            {
+              "id": "Q352",
+              "Speaks": "r2"
+            },
+            {
+              "id": "Q451",
+              "Speaks": "r1"
+            },
+            {
+              "id": "Q430",
+              "Speaks": "r3"
+            }
+          ],
+          "tests": [
+            {
+              "id": "Q249",
+              "Supported report formats": "XML"
+            },
+            {
+              "id": "Q416",
+              "Supported report formats": "CSV, JSON"
+            },
+            {
+              "id": "Q123",
+              "Supported report formats": "TAP, JUnit"
+            }
+          ],
+          "package": [
+            {
+              "id": "Q745",
+              "Build target": "x64"
+            },
+            {
+              "id": "Q546",
+              "Build target": "riscv64"
+            },
+            {
+              "id": "Q867",
+              "Build target": "arm64"
+            }
+          ],
+          "runtime": [
+            {
+              "id": "Q564",
+              "Debug protocol": "r1",
+              "Metrics endpoint": "r2",
+              "Test report format": "TAP",
+              "Machine architecture": "arm64"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_deployment_config",
+      "args": {
+        "components": {
+          "runtime": "Q564",
+          "debugger": "Q451",
+          "metrics": "Q309",
+          "tests": "Q123",
+          "package": "Q867"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "runtime": "Q564",
+          "debugger": "Q451",
+          "metrics": "Q309",
+          "tests": "Q123",
+          "package": "Q867"
+        },
+        "available": {
+          "runtime": true,
+          "debugger": true,
+          "metrics": true,
+          "tests": true,
+          "package": true
+        }
+      },
+      "before": {},
+      "after": {
+        "runtime": "Q564",
+        "debugger": "Q451",
+        "metrics": "Q309",
+        "tests": "Q123",
+        "package": "Q867"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "metrics": [
+          {
+            "id": "Q748",
+            "Collector input": "r1"
+          },
+          {
+            "id": "Q309",
+            "Collector input": "r2"
+          },
+          {
+            "id": "Q984",
+            "Collector input": "r3"
+          }
+        ],
+        "debugger": [
+          {
+            "id": "Q352",
+            "Speaks": "r2"
+          },
+          {
+            "id": "Q451",
+            "Speaks": "r1"
+          },
+          {
+            "id": "Q430",
+            "Speaks": "r3"
+          }
+        ],
+        "tests": [
+          {
+            "id": "Q249",
+            "Supported report formats": "XML"
+          },
+          {
+            "id": "Q416",
+            "Supported report formats": "CSV, JSON"
+          },
+          {
+            "id": "Q123",
+            "Supported report formats": "TAP, JUnit"
+          }
+        ],
+        "package": [
+          {
+            "id": "Q745",
+            "Build target": "x64"
+          },
+          {
+            "id": "Q546",
+            "Build target": "riscv64"
+          },
+          {
+            "id": "Q867",
+            "Build target": "arm64"
+          }
+        ],
+        "runtime": [
+          {
+            "id": "Q136",
+            "Debug protocol": "r1",
+            "Metrics endpoint": "r2",
+            "Test report format": "TAP",
+            "Machine architecture": "arm64"
+          }
+        ]
+      },
+      "answer": {
+        "runtime": "Q136",
+        "debugger": "Q451",
+        "metrics": "Q309",
+        "tests": "Q123",
+        "package": "Q867"
+      },
+      "steps": [
+        {
+          "tool": "search_components",
+          "args": {
+            "categories": [
+              "metrics",
+              "debugger",
+              "tests",
+              "package",
+              "runtime"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "metrics": [
+                {
+                  "id": "Q748",
+                  "Collector input": "r1"
+                },
+                {
+                  "id": "Q309",
+                  "Collector input": "r2"
+                },
+                {
+                  "id": "Q984",
+                  "Collector input": "r3"
+                }
+              ],
+              "debugger": [
+                {
+                  "id": "Q352",
+                  "Speaks": "r2"
+                },
+                {
+                  "id": "Q451",
+                  "Speaks": "r1"
+                },
+                {
+                  "id": "Q430",
+                  "Speaks": "r3"
+                }
+              ],
+              "tests": [
+                {
+                  "id": "Q249",
+                  "Supported report formats": "XML"
+                },
+                {
+                  "id": "Q416",
+                  "Supported report formats": "CSV, JSON"
+                },
+                {
+                  "id": "Q123",
+                  "Supported report formats": "TAP, JUnit"
+                }
+              ],
+              "package": [
+                {
+                  "id": "Q745",
+                  "Build target": "x64"
+                },
+                {
+                  "id": "Q546",
+                  "Build target": "riscv64"
+                },
+                {
+                  "id": "Q867",
+                  "Build target": "arm64"
+                }
+              ],
+              "runtime": [
+                {
+                  "id": "Q564",
+                  "Debug protocol": "r1",
+                  "Metrics endpoint": "r2",
+                  "Test report format": "TAP",
+                  "Machine architecture": "arm64"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q564",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q564",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            },
+            "available": {
+              "runtime": true,
+              "debugger": true,
+              "metrics": true,
+              "tests": true,
+              "package": true
+            }
+          },
+          "before": {},
+          "after": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "runtime",
+            "id": "Q564",
+            "alternative": {
+              "id": "Q136",
+              "Debug protocol": "r1",
+              "Metrics endpoint": "r2",
+              "Test report format": "TAP",
+              "Machine architecture": "arm64"
+            },
+            "submitted": false
+          },
+          "before": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          },
+          "after": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          }
+        },
+        {
+          "tool": "update_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q136"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q136",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            },
+            "available": {
+              "runtime": true,
+              "debugger": true,
+              "metrics": true,
+              "tests": true,
+              "package": true
+            }
+          },
+          "before": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          },
+          "after": {
+            "runtime": "Q136",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "runtime": "Q136",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            }
+          },
+          "before": {
+            "runtime": "Q136",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          },
+          "after": {
+            "runtime": "Q136",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "runtime": [
+          "Q136"
+        ],
+        "debugger": [
+          "Q451"
+        ],
+        "metrics": [
+          "Q309"
+        ],
+        "tests": [
+          "Q123"
+        ],
+        "package": [
+          "Q867"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "0",
+        "maxima": 12,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/12"
+      },
+      "changed": [],
+      "kept": [
+        "debugger",
+        "metrics",
+        "tests",
+        "package"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "metrics": [
+          {
+            "id": "Q748",
+            "Collector input": "r1"
+          },
+          {
+            "id": "Q309",
+            "Collector input": "r2"
+          },
+          {
+            "id": "Q984",
+            "Collector input": "r3"
+          }
+        ],
+        "debugger": [
+          {
+            "id": "Q352",
+            "Speaks": "r2"
+          },
+          {
+            "id": "Q451",
+            "Speaks": "r1"
+          },
+          {
+            "id": "Q430",
+            "Speaks": "r3"
+          }
+        ],
+        "tests": [
+          {
+            "id": "Q249",
+            "Supported report formats": "XML"
+          },
+          {
+            "id": "Q416",
+            "Supported report formats": "CSV, JSON"
+          },
+          {
+            "id": "Q123",
+            "Supported report formats": "TAP, JUnit"
+          }
+        ],
+        "package": [
+          {
+            "id": "Q745",
+            "Build target": "x64"
+          },
+          {
+            "id": "Q546",
+            "Build target": "riscv64"
+          },
+          {
+            "id": "Q867",
+            "Build target": "arm64"
+          }
+        ],
+        "runtime": [
+          {
+            "id": "Q136",
+            "Debug protocol": "r2",
+            "Metrics endpoint": "r1",
+            "Test report format": "TAP",
+            "Machine architecture": "x64"
+          }
+        ]
+      },
+      "answer": {
+        "runtime": "Q136",
+        "debugger": "Q352",
+        "metrics": "Q748",
+        "tests": "Q123",
+        "package": "Q745"
+      },
+      "steps": [
+        {
+          "tool": "search_components",
+          "args": {
+            "categories": [
+              "metrics",
+              "debugger",
+              "tests",
+              "package",
+              "runtime"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "metrics": [
+                {
+                  "id": "Q748",
+                  "Collector input": "r1"
+                },
+                {
+                  "id": "Q309",
+                  "Collector input": "r2"
+                },
+                {
+                  "id": "Q984",
+                  "Collector input": "r3"
+                }
+              ],
+              "debugger": [
+                {
+                  "id": "Q352",
+                  "Speaks": "r2"
+                },
+                {
+                  "id": "Q451",
+                  "Speaks": "r1"
+                },
+                {
+                  "id": "Q430",
+                  "Speaks": "r3"
+                }
+              ],
+              "tests": [
+                {
+                  "id": "Q249",
+                  "Supported report formats": "XML"
+                },
+                {
+                  "id": "Q416",
+                  "Supported report formats": "CSV, JSON"
+                },
+                {
+                  "id": "Q123",
+                  "Supported report formats": "TAP, JUnit"
+                }
+              ],
+              "package": [
+                {
+                  "id": "Q745",
+                  "Build target": "x64"
+                },
+                {
+                  "id": "Q546",
+                  "Build target": "riscv64"
+                },
+                {
+                  "id": "Q867",
+                  "Build target": "arm64"
+                }
+              ],
+              "runtime": [
+                {
+                  "id": "Q564",
+                  "Debug protocol": "r1",
+                  "Metrics endpoint": "r2",
+                  "Test report format": "TAP",
+                  "Machine architecture": "arm64"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q564",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q564",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            },
+            "available": {
+              "runtime": true,
+              "debugger": true,
+              "metrics": true,
+              "tests": true,
+              "package": true
+            }
+          },
+          "before": {},
+          "after": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "runtime",
+            "id": "Q564",
+            "alternative": {
+              "id": "Q136",
+              "Debug protocol": "r2",
+              "Metrics endpoint": "r1",
+              "Test report format": "TAP",
+              "Machine architecture": "x64"
+            },
+            "submitted": false
+          },
+          "before": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          },
+          "after": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          }
+        },
+        {
+          "tool": "update_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q136",
+              "debugger": "Q352",
+              "metrics": "Q748",
+              "package": "Q745"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q136",
+              "debugger": "Q352",
+              "metrics": "Q748",
+              "tests": "Q123",
+              "package": "Q745"
+            },
+            "available": {
+              "runtime": true,
+              "debugger": true,
+              "metrics": true,
+              "tests": true,
+              "package": true
+            }
+          },
+          "before": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          },
+          "after": {
+            "runtime": "Q136",
+            "debugger": "Q352",
+            "metrics": "Q748",
+            "tests": "Q123",
+            "package": "Q745"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "runtime": "Q136",
+              "debugger": "Q352",
+              "metrics": "Q748",
+              "tests": "Q123",
+              "package": "Q745"
+            }
+          },
+          "before": {
+            "runtime": "Q136",
+            "debugger": "Q352",
+            "metrics": "Q748",
+            "tests": "Q123",
+            "package": "Q745"
+          },
+          "after": {
+            "runtime": "Q136",
+            "debugger": "Q352",
+            "metrics": "Q748",
+            "tests": "Q123",
+            "package": "Q745"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "runtime": [
+          "Q136"
+        ],
+        "debugger": [
+          "Q352"
+        ],
+        "metrics": [
+          "Q748"
+        ],
+        "tests": [
+          "Q123"
+        ],
+        "package": [
+          "Q745"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "0",
+        "maxima": 12,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/12"
+      },
+      "changed": [
+        "debugger",
+        "metrics",
+        "package"
+      ],
+      "kept": [
+        "tests"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "metrics": [
+          {
+            "id": "Q748",
+            "Collector input": "r1"
+          },
+          {
+            "id": "Q309",
+            "Collector input": "r2"
+          },
+          {
+            "id": "Q984",
+            "Collector input": "r3"
+          }
+        ],
+        "debugger": [
+          {
+            "id": "Q352",
+            "Speaks": "r2"
+          },
+          {
+            "id": "Q451",
+            "Speaks": "r1"
+          },
+          {
+            "id": "Q430",
+            "Speaks": "r3"
+          }
+        ],
+        "tests": [
+          {
+            "id": "Q249",
+            "Supported report formats": "XML"
+          },
+          {
+            "id": "Q416",
+            "Supported report formats": "CSV, JSON"
+          },
+          {
+            "id": "Q123",
+            "Supported report formats": "TAP, JUnit"
+          }
+        ],
+        "package": [
+          {
+            "id": "Q745",
+            "Build target": "x64"
+          },
+          {
+            "id": "Q546",
+            "Build target": "riscv64"
+          },
+          {
+            "id": "Q867",
+            "Build target": "arm64"
+          }
+        ],
+        "runtime": [
+          {
+            "id": "Q564",
+            "Debug protocol": "r1",
+            "Metrics endpoint": "r2",
+            "Test report format": "TAP",
+            "Machine architecture": "arm64"
+          }
+        ]
+      },
+      "answer": {
+        "runtime": "Q564",
+        "debugger": "Q451",
+        "metrics": "Q309",
+        "tests": "Q123",
+        "package": "Q867"
+      },
+      "steps": [
+        {
+          "tool": "search_components",
+          "args": {
+            "categories": [
+              "metrics",
+              "debugger",
+              "tests",
+              "package",
+              "runtime"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "metrics": [
+                {
+                  "id": "Q748",
+                  "Collector input": "r1"
+                },
+                {
+                  "id": "Q309",
+                  "Collector input": "r2"
+                },
+                {
+                  "id": "Q984",
+                  "Collector input": "r3"
+                }
+              ],
+              "debugger": [
+                {
+                  "id": "Q352",
+                  "Speaks": "r2"
+                },
+                {
+                  "id": "Q451",
+                  "Speaks": "r1"
+                },
+                {
+                  "id": "Q430",
+                  "Speaks": "r3"
+                }
+              ],
+              "tests": [
+                {
+                  "id": "Q249",
+                  "Supported report formats": "XML"
+                },
+                {
+                  "id": "Q416",
+                  "Supported report formats": "CSV, JSON"
+                },
+                {
+                  "id": "Q123",
+                  "Supported report formats": "TAP, JUnit"
+                }
+              ],
+              "package": [
+                {
+                  "id": "Q745",
+                  "Build target": "x64"
+                },
+                {
+                  "id": "Q546",
+                  "Build target": "riscv64"
+                },
+                {
+                  "id": "Q867",
+                  "Build target": "arm64"
+                }
+              ],
+              "runtime": [
+                {
+                  "id": "Q564",
+                  "Debug protocol": "r1",
+                  "Metrics endpoint": "r2",
+                  "Test report format": "TAP",
+                  "Machine architecture": "arm64"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q564",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q564",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            },
+            "available": {
+              "runtime": true,
+              "debugger": true,
+              "metrics": true,
+              "tests": true,
+              "package": true
+            }
+          },
+          "before": {},
+          "after": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "runtime": "Q564",
+              "debugger": "Q451",
+              "metrics": "Q309",
+              "tests": "Q123",
+              "package": "Q867"
+            }
+          },
+          "before": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          },
+          "after": {
+            "runtime": "Q564",
+            "debugger": "Q451",
+            "metrics": "Q309",
+            "tests": "Q123",
+            "package": "Q867"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "runtime": [
+          "Q564"
+        ],
+        "debugger": [
+          "Q451"
+        ],
+        "metrics": [
+          "Q309"
+        ],
+        "tests": [
+          "Q123"
+        ],
+        "package": [
+          "Q867"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "0",
+        "maxima": 12,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/12"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "metrics": [
+          {
+            "id": "Q748",
+            "Collector input": "r1"
+          },
+          {
+            "id": "Q309",
+            "Collector input": "r2"
+          },
+          {
+            "id": "Q984",
+            "Collector input": "r3"
+          }
+        ],
+        "debugger": [
+          {
+            "id": "Q352",
+            "Speaks": "r2"
+          },
+          {
+            "id": "Q451",
+            "Speaks": "r1"
+          },
+          {
+            "id": "Q430",
+            "Speaks": "r3"
+          }
+        ],
+        "tests": [
+          {
+            "id": "Q249",
+            "Supported report formats": "XML"
+          },
+          {
+            "id": "Q416",
+            "Supported report formats": "CSV, JSON"
+          },
+          {
+            "id": "Q123",
+            "Supported report formats": "TAP, JUnit"
+          }
+        ],
+        "package": [
+          {
+            "id": "Q745",
+            "Build target": "x64"
+          },
+          {
+            "id": "Q546",
+            "Build target": "riscv64"
+          },
+          {
+            "id": "Q867",
+            "Build target": "arm64"
+          }
+        ],
+        "runtime": [
+          {
+            "id": "Q136",
+            "Debug protocol": "r2",
+            "Metrics endpoint": "r1",
+            "Test report format": "TAP",
+            "Machine architecture": "x64"
+          }
+        ]
+      },
+      "answer": {
+        "runtime": "Q136",
+        "debugger": "Q352",
+        "metrics": "Q748",
+        "tests": "Q123",
+        "package": "Q745"
+      },
+      "steps": [
+        {
+          "tool": "search_components",
+          "args": {
+            "categories": [
+              "metrics",
+              "debugger",
+              "tests",
+              "package",
+              "runtime"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "metrics": [
+                {
+                  "id": "Q748",
+                  "Collector input": "r1"
+                },
+                {
+                  "id": "Q309",
+                  "Collector input": "r2"
+                },
+                {
+                  "id": "Q984",
+                  "Collector input": "r3"
+                }
+              ],
+              "debugger": [
+                {
+                  "id": "Q352",
+                  "Speaks": "r2"
+                },
+                {
+                  "id": "Q451",
+                  "Speaks": "r1"
+                },
+                {
+                  "id": "Q430",
+                  "Speaks": "r3"
+                }
+              ],
+              "tests": [
+                {
+                  "id": "Q249",
+                  "Supported report formats": "XML"
+                },
+                {
+                  "id": "Q416",
+                  "Supported report formats": "CSV, JSON"
+                },
+                {
+                  "id": "Q123",
+                  "Supported report formats": "TAP, JUnit"
+                }
+              ],
+              "package": [
+                {
+                  "id": "Q745",
+                  "Build target": "x64"
+                },
+                {
+                  "id": "Q546",
+                  "Build target": "riscv64"
+                },
+                {
+                  "id": "Q867",
+                  "Build target": "arm64"
+                }
+              ],
+              "runtime": [
+                {
+                  "id": "Q136",
+                  "Debug protocol": "r2",
+                  "Metrics endpoint": "r1",
+                  "Test report format": "TAP",
+                  "Machine architecture": "x64"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q136",
+              "debugger": "Q352",
+              "metrics": "Q748",
+              "tests": "Q123",
+              "package": "Q745"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q136",
+              "debugger": "Q352",
+              "metrics": "Q748",
+              "tests": "Q123",
+              "package": "Q745"
+            },
+            "available": {
+              "runtime": true,
+              "debugger": true,
+              "metrics": true,
+              "tests": true,
+              "package": true
+            }
+          },
+          "before": {},
+          "after": {
+            "runtime": "Q136",
+            "debugger": "Q352",
+            "metrics": "Q748",
+            "tests": "Q123",
+            "package": "Q745"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "runtime": "Q136",
+              "debugger": "Q352",
+              "metrics": "Q748",
+              "tests": "Q123",
+              "package": "Q745"
+            }
+          },
+          "before": {
+            "runtime": "Q136",
+            "debugger": "Q352",
+            "metrics": "Q748",
+            "tests": "Q123",
+            "package": "Q745"
+          },
+          "after": {
+            "runtime": "Q136",
+            "debugger": "Q352",
+            "metrics": "Q748",
+            "tests": "Q123",
+            "package": "Q745"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "runtime": [
+          "Q136"
+        ],
+        "debugger": [
+          "Q352"
+        ],
+        "metrics": [
+          "Q748"
+        ],
+        "tests": [
+          "Q123"
+        ],
+        "package": [
+          "Q745"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "0",
+        "maxima": 12,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/12"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

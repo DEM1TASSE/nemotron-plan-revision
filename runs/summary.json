@@ -1,0 +1,12 @@
+{
+  "verified": 40,
+  "scored": 40,
+  "api_error": 0,
+  "running": 0,
+  "complete_pairs": 10,
+  "paired_successes": {
+    "Local": 10,
+    "Revision": 7
+  },
+  "http_reservations": 232
+}

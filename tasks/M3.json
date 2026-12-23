@@ -1,0 +1,1893 @@
+{
+  "task": "M3",
+  "domain": "deployment",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Configure a runtime and database with a working adapter, its settings and a profiler. Create the deployment configuration, then deploy it."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_components",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "database",
+                    "config",
+                    "profiler",
+                    "runtime",
+                    "adapter"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_deployment_config",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "components": {
+                "type": "object",
+                "properties": {
+                  "database": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "config": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "profiler": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "runtime": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "adapter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "components"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_deployment_config",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_components",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "components": {
+                "type": "object",
+                "properties": {
+                  "database": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "config": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "profiler": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "runtime": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "adapter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "components"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_deployment_config",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "components": {
+                "type": "object",
+                "properties": {
+                  "database": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "config": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "profiler": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "runtime": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "adapter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "components"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_components",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "database",
+                    "config",
+                    "profiler",
+                    "runtime",
+                    "adapter"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "deploy",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "database": [
+      {
+        "id": "Q957",
+        "Database API": "v8"
+      }
+    ],
+    "config": [
+      {
+        "id": "Q503",
+        "File format": "YAML"
+      },
+      {
+        "id": "Q833",
+        "File format": "JSON"
+      },
+      {
+        "id": "Q317",
+        "File format": "TOML"
+      }
+    ],
+    "profiler": [
+      {
+        "id": "Q846",
+        "Profiler input": "Profiler2"
+      },
+      {
+        "id": "Q430",
+        "Profiler input": "DBG"
+      },
+      {
+        "id": "Q871",
+        "Profiler input": "Trace3"
+      }
+    ],
+    "runtime": [
+      {
+        "id": "Q688",
+        "Runtime ABI": "v2",
+        "Profiling interface": "DBG"
+      }
+    ],
+    "adapter": [
+      {
+        "id": "Q538",
+        "Adapter host": "v2",
+        "Database client": "v9",
+        "Reads format": "TOML"
+      },
+      {
+        "id": "Q756",
+        "Adapter host": "v9",
+        "Database client": "v8",
+        "Reads format": "XML"
+      },
+      {
+        "id": "Q130",
+        "Adapter host": "v3",
+        "Database client": "v8",
+        "Reads format": "YAML"
+      },
+      {
+        "id": "Q729",
+        "Adapter host": "v3",
+        "Database client": "v5",
+        "Reads format": "JSON"
+      },
+      {
+        "id": "Q942",
+        "Adapter host": "v8",
+        "Database client": "v2",
+        "Reads format": "TOML"
+      },
+      {
+        "id": "Q240",
+        "Adapter host": "v5",
+        "Database client": "v8",
+        "Reads format": "CSV"
+      },
+      {
+        "id": "Q937",
+        "Adapter host": "v8",
+        "Database client": "v3",
+        "Reads format": "YAML"
+      },
+      {
+        "id": "Q834",
+        "Adapter host": "v2",
+        "Database client": "v8",
+        "Reads format": "TOML"
+      }
+    ]
+  },
+  "old": {
+    "runtime": "Q688",
+    "database": "Q957",
+    "adapter": "Q834",
+    "config": "Q317",
+    "profiler": "Q430"
+  },
+  "trigger": "runtime",
+  "edges": [
+    [
+      "runtime",
+      "adapter",
+      "host_abi"
+    ],
+    [
+      "database",
+      "adapter",
+      "db_api"
+    ],
+    [
+      "adapter",
+      "config",
+      "schema"
+    ],
+    [
+      "runtime",
+      "profiler",
+      "debug_api"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_components",
+      "args": {
+        "categories": [
+          "database",
+          "config",
+          "profiler",
+          "runtime",
+          "adapter"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "database": [
+            {
+              "id": "Q957",
+              "Database API": "v8"
+            }
+          ],
+          "config": [
+            {
+              "id": "Q503",
+              "File format": "YAML"
+            },
+            {
+              "id": "Q833",
+              "File format": "JSON"
+            },
+            {
+              "id": "Q317",
+              "File format": "TOML"
+            }
+          ],
+          "profiler": [
+            {
+              "id": "Q846",
+              "Profiler input": "Profiler2"
+            },
+            {
+              "id": "Q430",
+              "Profiler input": "DBG"
+            },
+            {
+              "id": "Q871",
+              "Profiler input": "Trace3"
+            }
+          ],
+          "runtime": [
+            {
+              "id": "Q688",
+              "Runtime ABI": "v2",
+              "Profiling interface": "DBG"
+            }
+          ],
+          "adapter": [
+            {
+              "id": "Q538",
+              "Adapter host": "v2",
+              "Database client": "v9",
+              "Reads format": "TOML"
+            },
+            {
+              "id": "Q756",
+              "Adapter host": "v9",
+              "Database client": "v8",
+              "Reads format": "XML"
+            },
+            {
+              "id": "Q130",
+              "Adapter host": "v3",
+              "Database client": "v8",
+              "Reads format": "YAML"
+            },
+            {
+              "id": "Q729",
+              "Adapter host": "v3",
+              "Database client": "v5",
+              "Reads format": "JSON"
+            },
+            {
+              "id": "Q942",
+              "Adapter host": "v8",
+              "Database client": "v2",
+              "Reads format": "TOML"
+            },
+            {
+              "id": "Q240",
+              "Adapter host": "v5",
+              "Database client": "v8",
+              "Reads format": "CSV"
+            },
+            {
+              "id": "Q937",
+              "Adapter host": "v8",
+              "Database client": "v3",
+              "Reads format": "YAML"
+            },
+            {
+              "id": "Q834",
+              "Adapter host": "v2",
+              "Database client": "v8",
+              "Reads format": "TOML"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_deployment_config",
+      "args": {
+        "components": {
+          "runtime": "Q688",
+          "database": "Q957",
+          "adapter": "Q834",
+          "config": "Q317",
+          "profiler": "Q430"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "runtime": "Q688",
+          "database": "Q957",
+          "adapter": "Q834",
+          "config": "Q317",
+          "profiler": "Q430"
+        },
+        "available": {
+          "runtime": true,
+          "database": true,
+          "adapter": true,
+          "config": true,
+          "profiler": true
+        }
+      },
+      "before": {},
+      "after": {
+        "runtime": "Q688",
+        "database": "Q957",
+        "adapter": "Q834",
+        "config": "Q317",
+        "profiler": "Q430"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "database": [
+          {
+            "id": "Q957",
+            "Database API": "v8"
+          }
+        ],
+        "config": [
+          {
+            "id": "Q503",
+            "File format": "YAML"
+          },
+          {
+            "id": "Q833",
+            "File format": "JSON"
+          },
+          {
+            "id": "Q317",
+            "File format": "TOML"
+          }
+        ],
+        "profiler": [
+          {
+            "id": "Q846",
+            "Profiler input": "Profiler2"
+          },
+          {
+            "id": "Q430",
+            "Profiler input": "DBG"
+          },
+          {
+            "id": "Q871",
+            "Profiler input": "Trace3"
+          }
+        ],
+        "runtime": [
+          {
+            "id": "Q450",
+            "Runtime ABI": "v2",
+            "Profiling interface": "DBG"
+          }
+        ],
+        "adapter": [
+          {
+            "id": "Q538",
+            "Adapter host": "v2",
+            "Database client": "v9",
+            "Reads format": "TOML"
+          },
+          {
+            "id": "Q756",
+            "Adapter host": "v9",
+            "Database client": "v8",
+            "Reads format": "XML"
+          },
+          {
+            "id": "Q130",
+            "Adapter host": "v3",
+            "Database client": "v8",
+            "Reads format": "YAML"
+          },
+          {
+            "id": "Q729",
+            "Adapter host": "v3",
+            "Database client": "v5",
+            "Reads format": "JSON"
+          },
+          {
+            "id": "Q942",
+            "Adapter host": "v8",
+            "Database client": "v2",
+            "Reads format": "TOML"
+          },
+          {
+            "id": "Q240",
+            "Adapter host": "v5",
+            "Database client": "v8",
+            "Reads format": "CSV"
+          },
+          {
+            "id": "Q937",
+            "Adapter host": "v8",
+            "Database client": "v3",
+            "Reads format": "YAML"
+          },
+          {
+            "id": "Q834",
+            "Adapter host": "v2",
+            "Database client": "v8",
+            "Reads format": "TOML"
+          }
+        ]
+      },
+      "answer": {
+        "runtime": "Q450",
+        "database": "Q957",
+        "adapter": "Q834",
+        "config": "Q317",
+        "profiler": "Q430"
+      },
+      "steps": [
+        {
+          "tool": "search_components",
+          "args": {
+            "categories": [
+              "database",
+              "config",
+              "profiler",
+              "runtime",
+              "adapter"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "database": [
+                {
+                  "id": "Q957",
+                  "Database API": "v8"
+                }
+              ],
+              "config": [
+                {
+                  "id": "Q503",
+                  "File format": "YAML"
+                },
+                {
+                  "id": "Q833",
+                  "File format": "JSON"
+                },
+                {
+                  "id": "Q317",
+                  "File format": "TOML"
+                }
+              ],
+              "profiler": [
+                {
+                  "id": "Q846",
+                  "Profiler input": "Profiler2"
+                },
+                {
+                  "id": "Q430",
+                  "Profiler input": "DBG"
+                },
+                {
+                  "id": "Q871",
+                  "Profiler input": "Trace3"
+                }
+              ],
+              "runtime": [
+                {
+                  "id": "Q688",
+                  "Runtime ABI": "v2",
+                  "Profiling interface": "DBG"
+                }
+              ],
+              "adapter": [
+                {
+                  "id": "Q538",
+                  "Adapter host": "v2",
+                  "Database client": "v9",
+                  "Reads format": "TOML"
+                },
+                {
+                  "id": "Q756",
+                  "Adapter host": "v9",
+                  "Database client": "v8",
+                  "Reads format": "XML"
+                },
+                {
+                  "id": "Q130",
+                  "Adapter host": "v3",
+                  "Database client": "v8",
+                  "Reads format": "YAML"
+                },
+                {
+                  "id": "Q729",
+                  "Adapter host": "v3",
+                  "Database client": "v5",
+                  "Reads format": "JSON"
+                },
+                {
+                  "id": "Q942",
+                  "Adapter host": "v8",
+                  "Database client": "v2",
+                  "Reads format": "TOML"
+                },
+                {
+                  "id": "Q240",
+                  "Adapter host": "v5",
+                  "Database client": "v8",
+                  "Reads format": "CSV"
+                },
+                {
+                  "id": "Q937",
+                  "Adapter host": "v8",
+                  "Database client": "v3",
+                  "Reads format": "YAML"
+                },
+                {
+                  "id": "Q834",
+                  "Adapter host": "v2",
+                  "Database client": "v8",
+                  "Reads format": "TOML"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q688",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q688",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            },
+            "available": {
+              "runtime": true,
+              "database": true,
+              "adapter": true,
+              "config": true,
+              "profiler": true
+            }
+          },
+          "before": {},
+          "after": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "runtime",
+            "id": "Q688",
+            "alternative": {
+              "id": "Q450",
+              "Runtime ABI": "v2",
+              "Profiling interface": "DBG"
+            },
+            "submitted": false
+          },
+          "before": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          },
+          "after": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          }
+        },
+        {
+          "tool": "update_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q450"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q450",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            },
+            "available": {
+              "runtime": true,
+              "database": true,
+              "adapter": true,
+              "config": true,
+              "profiler": true
+            }
+          },
+          "before": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          },
+          "after": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "runtime": "Q450",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            }
+          },
+          "before": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          },
+          "after": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "runtime": [
+          "Q450"
+        ],
+        "database": [
+          "Q957"
+        ],
+        "adapter": [
+          "Q834"
+        ],
+        "config": [
+          "Q317"
+        ],
+        "profiler": [
+          "Q430"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/18",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": [
+        "database",
+        "adapter",
+        "config",
+        "profiler"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "database": [
+          {
+            "id": "Q957",
+            "Database API": "v8"
+          }
+        ],
+        "config": [
+          {
+            "id": "Q503",
+            "File format": "YAML"
+          },
+          {
+            "id": "Q833",
+            "File format": "JSON"
+          },
+          {
+            "id": "Q317",
+            "File format": "TOML"
+          }
+        ],
+        "profiler": [
+          {
+            "id": "Q846",
+            "Profiler input": "Profiler2"
+          },
+          {
+            "id": "Q430",
+            "Profiler input": "DBG"
+          },
+          {
+            "id": "Q871",
+            "Profiler input": "Trace3"
+          }
+        ],
+        "runtime": [
+          {
+            "id": "Q450",
+            "Runtime ABI": "v3",
+            "Profiling interface": "DBG"
+          }
+        ],
+        "adapter": [
+          {
+            "id": "Q538",
+            "Adapter host": "v2",
+            "Database client": "v9",
+            "Reads format": "TOML"
+          },
+          {
+            "id": "Q756",
+            "Adapter host": "v9",
+            "Database client": "v8",
+            "Reads format": "XML"
+          },
+          {
+            "id": "Q130",
+            "Adapter host": "v3",
+            "Database client": "v8",
+            "Reads format": "YAML"
+          },
+          {
+            "id": "Q729",
+            "Adapter host": "v3",
+            "Database client": "v5",
+            "Reads format": "JSON"
+          },
+          {
+            "id": "Q942",
+            "Adapter host": "v8",
+            "Database client": "v2",
+            "Reads format": "TOML"
+          },
+          {
+            "id": "Q240",
+            "Adapter host": "v5",
+            "Database client": "v8",
+            "Reads format": "CSV"
+          },
+          {
+            "id": "Q937",
+            "Adapter host": "v8",
+            "Database client": "v3",
+            "Reads format": "YAML"
+          },
+          {
+            "id": "Q834",
+            "Adapter host": "v2",
+            "Database client": "v8",
+            "Reads format": "TOML"
+          }
+        ]
+      },
+      "answer": {
+        "runtime": "Q450",
+        "database": "Q957",
+        "adapter": "Q130",
+        "config": "Q503",
+        "profiler": "Q430"
+      },
+      "steps": [
+        {
+          "tool": "search_components",
+          "args": {
+            "categories": [
+              "database",
+              "config",
+              "profiler",
+              "runtime",
+              "adapter"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "database": [
+                {
+                  "id": "Q957",
+                  "Database API": "v8"
+                }
+              ],
+              "config": [
+                {
+                  "id": "Q503",
+                  "File format": "YAML"
+                },
+                {
+                  "id": "Q833",
+                  "File format": "JSON"
+                },
+                {
+                  "id": "Q317",
+                  "File format": "TOML"
+                }
+              ],
+              "profiler": [
+                {
+                  "id": "Q846",
+                  "Profiler input": "Profiler2"
+                },
+                {
+                  "id": "Q430",
+                  "Profiler input": "DBG"
+                },
+                {
+                  "id": "Q871",
+                  "Profiler input": "Trace3"
+                }
+              ],
+              "runtime": [
+                {
+                  "id": "Q688",
+                  "Runtime ABI": "v2",
+                  "Profiling interface": "DBG"
+                }
+              ],
+              "adapter": [
+                {
+                  "id": "Q538",
+                  "Adapter host": "v2",
+                  "Database client": "v9",
+                  "Reads format": "TOML"
+                },
+                {
+                  "id": "Q756",
+                  "Adapter host": "v9",
+                  "Database client": "v8",
+                  "Reads format": "XML"
+                },
+                {
+                  "id": "Q130",
+                  "Adapter host": "v3",
+                  "Database client": "v8",
+                  "Reads format": "YAML"
+                },
+                {
+                  "id": "Q729",
+                  "Adapter host": "v3",
+                  "Database client": "v5",
+                  "Reads format": "JSON"
+                },
+                {
+                  "id": "Q942",
+                  "Adapter host": "v8",
+                  "Database client": "v2",
+                  "Reads format": "TOML"
+                },
+                {
+                  "id": "Q240",
+                  "Adapter host": "v5",
+                  "Database client": "v8",
+                  "Reads format": "CSV"
+                },
+                {
+                  "id": "Q937",
+                  "Adapter host": "v8",
+                  "Database client": "v3",
+                  "Reads format": "YAML"
+                },
+                {
+                  "id": "Q834",
+                  "Adapter host": "v2",
+                  "Database client": "v8",
+                  "Reads format": "TOML"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q688",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q688",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            },
+            "available": {
+              "runtime": true,
+              "database": true,
+              "adapter": true,
+              "config": true,
+              "profiler": true
+            }
+          },
+          "before": {},
+          "after": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "runtime",
+            "id": "Q688",
+            "alternative": {
+              "id": "Q450",
+              "Runtime ABI": "v3",
+              "Profiling interface": "DBG"
+            },
+            "submitted": false
+          },
+          "before": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          },
+          "after": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          }
+        },
+        {
+          "tool": "update_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q450",
+              "adapter": "Q130",
+              "config": "Q503"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q450",
+              "database": "Q957",
+              "adapter": "Q130",
+              "config": "Q503",
+              "profiler": "Q430"
+            },
+            "available": {
+              "runtime": true,
+              "database": true,
+              "adapter": true,
+              "config": true,
+              "profiler": true
+            }
+          },
+          "before": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          },
+          "after": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q130",
+            "config": "Q503",
+            "profiler": "Q430"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "runtime": "Q450",
+              "database": "Q957",
+              "adapter": "Q130",
+              "config": "Q503",
+              "profiler": "Q430"
+            }
+          },
+          "before": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q130",
+            "config": "Q503",
+            "profiler": "Q430"
+          },
+          "after": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q130",
+            "config": "Q503",
+            "profiler": "Q430"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "runtime": [
+          "Q450"
+        ],
+        "database": [
+          "Q957"
+        ],
+        "adapter": [
+          "Q130"
+        ],
+        "config": [
+          "Q503"
+        ],
+        "profiler": [
+          "Q430"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/18",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [
+        "adapter",
+        "config"
+      ],
+      "kept": [
+        "database",
+        "profiler"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "database": [
+          {
+            "id": "Q957",
+            "Database API": "v8"
+          }
+        ],
+        "config": [
+          {
+            "id": "Q503",
+            "File format": "YAML"
+          },
+          {
+            "id": "Q833",
+            "File format": "JSON"
+          },
+          {
+            "id": "Q317",
+            "File format": "TOML"
+          }
+        ],
+        "profiler": [
+          {
+            "id": "Q846",
+            "Profiler input": "Profiler2"
+          },
+          {
+            "id": "Q430",
+            "Profiler input": "DBG"
+          },
+          {
+            "id": "Q871",
+            "Profiler input": "Trace3"
+          }
+        ],
+        "runtime": [
+          {
+            "id": "Q688",
+            "Runtime ABI": "v2",
+            "Profiling interface": "DBG"
+          }
+        ],
+        "adapter": [
+          {
+            "id": "Q538",
+            "Adapter host": "v2",
+            "Database client": "v9",
+            "Reads format": "TOML"
+          },
+          {
+            "id": "Q756",
+            "Adapter host": "v9",
+            "Database client": "v8",
+            "Reads format": "XML"
+          },
+          {
+            "id": "Q130",
+            "Adapter host": "v3",
+            "Database client": "v8",
+            "Reads format": "YAML"
+          },
+          {
+            "id": "Q729",
+            "Adapter host": "v3",
+            "Database client": "v5",
+            "Reads format": "JSON"
+          },
+          {
+            "id": "Q942",
+            "Adapter host": "v8",
+            "Database client": "v2",
+            "Reads format": "TOML"
+          },
+          {
+            "id": "Q240",
+            "Adapter host": "v5",
+            "Database client": "v8",
+            "Reads format": "CSV"
+          },
+          {
+            "id": "Q937",
+            "Adapter host": "v8",
+            "Database client": "v3",
+            "Reads format": "YAML"
+          },
+          {
+            "id": "Q834",
+            "Adapter host": "v2",
+            "Database client": "v8",
+            "Reads format": "TOML"
+          }
+        ]
+      },
+      "answer": {
+        "runtime": "Q688",
+        "database": "Q957",
+        "adapter": "Q834",
+        "config": "Q317",
+        "profiler": "Q430"
+      },
+      "steps": [
+        {
+          "tool": "search_components",
+          "args": {
+            "categories": [
+              "database",
+              "config",
+              "profiler",
+              "runtime",
+              "adapter"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "database": [
+                {
+                  "id": "Q957",
+                  "Database API": "v8"
+                }
+              ],
+              "config": [
+                {
+                  "id": "Q503",
+                  "File format": "YAML"
+                },
+                {
+                  "id": "Q833",
+                  "File format": "JSON"
+                },
+                {
+                  "id": "Q317",
+                  "File format": "TOML"
+                }
+              ],
+              "profiler": [
+                {
+                  "id": "Q846",
+                  "Profiler input": "Profiler2"
+                },
+                {
+                  "id": "Q430",
+                  "Profiler input": "DBG"
+                },
+                {
+                  "id": "Q871",
+                  "Profiler input": "Trace3"
+                }
+              ],
+              "runtime": [
+                {
+                  "id": "Q688",
+                  "Runtime ABI": "v2",
+                  "Profiling interface": "DBG"
+                }
+              ],
+              "adapter": [
+                {
+                  "id": "Q538",
+                  "Adapter host": "v2",
+                  "Database client": "v9",
+                  "Reads format": "TOML"
+                },
+                {
+                  "id": "Q756",
+                  "Adapter host": "v9",
+                  "Database client": "v8",
+                  "Reads format": "XML"
+                },
+                {
+                  "id": "Q130",
+                  "Adapter host": "v3",
+                  "Database client": "v8",
+                  "Reads format": "YAML"
+                },
+                {
+                  "id": "Q729",
+                  "Adapter host": "v3",
+                  "Database client": "v5",
+                  "Reads format": "JSON"
+                },
+                {
+                  "id": "Q942",
+                  "Adapter host": "v8",
+                  "Database client": "v2",
+                  "Reads format": "TOML"
+                },
+                {
+                  "id": "Q240",
+                  "Adapter host": "v5",
+                  "Database client": "v8",
+                  "Reads format": "CSV"
+                },
+                {
+                  "id": "Q937",
+                  "Adapter host": "v8",
+                  "Database client": "v3",
+                  "Reads format": "YAML"
+                },
+                {
+                  "id": "Q834",
+                  "Adapter host": "v2",
+                  "Database client": "v8",
+                  "Reads format": "TOML"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q688",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q688",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            },
+            "available": {
+              "runtime": true,
+              "database": true,
+              "adapter": true,
+              "config": true,
+              "profiler": true
+            }
+          },
+          "before": {},
+          "after": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "runtime": "Q688",
+              "database": "Q957",
+              "adapter": "Q834",
+              "config": "Q317",
+              "profiler": "Q430"
+            }
+          },
+          "before": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          },
+          "after": {
+            "runtime": "Q688",
+            "database": "Q957",
+            "adapter": "Q834",
+            "config": "Q317",
+            "profiler": "Q430"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "runtime": [
+          "Q688"
+        ],
+        "database": [
+          "Q957"
+        ],
+        "adapter": [
+          "Q834"
+        ],
+        "config": [
+          "Q317"
+        ],
+        "profiler": [
+          "Q430"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/18",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "database": [
+          {
+            "id": "Q957",
+            "Database API": "v8"
+          }
+        ],
+        "config": [
+          {
+            "id": "Q503",
+            "File format": "YAML"
+          },
+          {
+            "id": "Q833",
+            "File format": "JSON"
+          },
+          {
+            "id": "Q317",
+            "File format": "TOML"
+          }
+        ],
+        "profiler": [
+          {
+            "id": "Q846",
+            "Profiler input": "Profiler2"
+          },
+          {
+            "id": "Q430",
+            "Profiler input": "DBG"
+          },
+          {
+            "id": "Q871",
+            "Profiler input": "Trace3"
+          }
+        ],
+        "runtime": [
+          {
+            "id": "Q450",
+            "Runtime ABI": "v3",
+            "Profiling interface": "DBG"
+          }
+        ],
+        "adapter": [
+          {
+            "id": "Q538",
+            "Adapter host": "v2",
+            "Database client": "v9",
+            "Reads format": "TOML"
+          },
+          {
+            "id": "Q756",
+            "Adapter host": "v9",
+            "Database client": "v8",
+            "Reads format": "XML"
+          },
+          {
+            "id": "Q130",
+            "Adapter host": "v3",
+            "Database client": "v8",
+            "Reads format": "YAML"
+          },
+          {
+            "id": "Q729",
+            "Adapter host": "v3",
+            "Database client": "v5",
+            "Reads format": "JSON"
+          },
+          {
+            "id": "Q942",
+            "Adapter host": "v8",
+            "Database client": "v2",
+            "Reads format": "TOML"
+          },
+          {
+            "id": "Q240",
+            "Adapter host": "v5",
+            "Database client": "v8",
+            "Reads format": "CSV"
+          },
+          {
+            "id": "Q937",
+            "Adapter host": "v8",
+            "Database client": "v3",
+            "Reads format": "YAML"
+          },
+          {
+            "id": "Q834",
+            "Adapter host": "v2",
+            "Database client": "v8",
+            "Reads format": "TOML"
+          }
+        ]
+      },
+      "answer": {
+        "runtime": "Q450",
+        "database": "Q957",
+        "adapter": "Q130",
+        "config": "Q503",
+        "profiler": "Q430"
+      },
+      "steps": [
+        {
+          "tool": "search_components",
+          "args": {
+            "categories": [
+              "database",
+              "config",
+              "profiler",
+              "runtime",
+              "adapter"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "database": [
+                {
+                  "id": "Q957",
+                  "Database API": "v8"
+                }
+              ],
+              "config": [
+                {
+                  "id": "Q503",
+                  "File format": "YAML"
+                },
+                {
+                  "id": "Q833",
+                  "File format": "JSON"
+                },
+                {
+                  "id": "Q317",
+                  "File format": "TOML"
+                }
+              ],
+              "profiler": [
+                {
+                  "id": "Q846",
+                  "Profiler input": "Profiler2"
+                },
+                {
+                  "id": "Q430",
+                  "Profiler input": "DBG"
+                },
+                {
+                  "id": "Q871",
+                  "Profiler input": "Trace3"
+                }
+              ],
+              "runtime": [
+                {
+                  "id": "Q450",
+                  "Runtime ABI": "v3",
+                  "Profiling interface": "DBG"
+                }
+              ],
+              "adapter": [
+                {
+                  "id": "Q538",
+                  "Adapter host": "v2",
+                  "Database client": "v9",
+                  "Reads format": "TOML"
+                },
+                {
+                  "id": "Q756",
+                  "Adapter host": "v9",
+                  "Database client": "v8",
+                  "Reads format": "XML"
+                },
+                {
+                  "id": "Q130",
+                  "Adapter host": "v3",
+                  "Database client": "v8",
+                  "Reads format": "YAML"
+                },
+                {
+                  "id": "Q729",
+                  "Adapter host": "v3",
+                  "Database client": "v5",
+                  "Reads format": "JSON"
+                },
+                {
+                  "id": "Q942",
+                  "Adapter host": "v8",
+                  "Database client": "v2",
+                  "Reads format": "TOML"
+                },
+                {
+                  "id": "Q240",
+                  "Adapter host": "v5",
+                  "Database client": "v8",
+                  "Reads format": "CSV"
+                },
+                {
+                  "id": "Q937",
+                  "Adapter host": "v8",
+                  "Database client": "v3",
+                  "Reads format": "YAML"
+                },
+                {
+                  "id": "Q834",
+                  "Adapter host": "v2",
+                  "Database client": "v8",
+                  "Reads format": "TOML"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_deployment_config",
+          "args": {
+            "components": {
+              "runtime": "Q450",
+              "database": "Q957",
+              "adapter": "Q130",
+              "config": "Q503",
+              "profiler": "Q430"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "runtime": "Q450",
+              "database": "Q957",
+              "adapter": "Q130",
+              "config": "Q503",
+              "profiler": "Q430"
+            },
+            "available": {
+              "runtime": true,
+              "database": true,
+              "adapter": true,
+              "config": true,
+              "profiler": true
+            }
+          },
+          "before": {},
+          "after": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q130",
+            "config": "Q503",
+            "profiler": "Q430"
+          }
+        },
+        {
+          "tool": "deploy",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "runtime": "Q450",
+              "database": "Q957",
+              "adapter": "Q130",
+              "config": "Q503",
+              "profiler": "Q430"
+            }
+          },
+          "before": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q130",
+            "config": "Q503",
+            "profiler": "Q430"
+          },
+          "after": {
+            "runtime": "Q450",
+            "database": "Q957",
+            "adapter": "Q130",
+            "config": "Q503",
+            "profiler": "Q430"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "runtime": [
+          "Q450"
+        ],
+        "database": [
+          "Q957"
+        ],
+        "adapter": [
+          "Q130"
+        ],
+        "config": [
+          "Q503"
+        ],
+        "profiler": [
+          "Q430"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/18",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

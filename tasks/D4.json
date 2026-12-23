@@ -1,0 +1,1781 @@
+{
+  "task": "D4",
+  "domain": "logistics",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Arrange shipment of the lot with suitable packaging, a vehicle and loading equipment. Create the shipment order, then submit it."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_resources",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "package",
+                    "vehicle",
+                    "rig",
+                    "lot"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_shipment_order",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "package": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "vehicle": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "rig": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_shipment_order",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_resources",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "package": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "vehicle": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "rig": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_shipment_order",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "resources": {
+                "type": "object",
+                "properties": {
+                  "package": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "vehicle": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "rig": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "lot": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "resources"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_resources",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "package",
+                    "vehicle",
+                    "rig",
+                    "lot"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "submit_shipment_order",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "package": [
+      {
+        "id": "Q793",
+        "Shell material": "Steel",
+        "Lift coupling code": "A"
+      },
+      {
+        "id": "Q722",
+        "Shell material": "Wood",
+        "Lift coupling code": "D"
+      },
+      {
+        "id": "Q554",
+        "Shell material": "Glass",
+        "Lift coupling code": "C"
+      },
+      {
+        "id": "Q626",
+        "Shell material": "Paper",
+        "Lift coupling code": "B"
+      }
+    ],
+    "vehicle": [
+      {
+        "id": "Q522",
+        "Vehicle class": "Light",
+        "Loading port code": "D"
+      },
+      {
+        "id": "Q763",
+        "Vehicle class": "Heavy",
+        "Loading port code": "C"
+      },
+      {
+        "id": "Q570",
+        "Vehicle class": "Cargo",
+        "Loading port code": "B"
+      }
+    ],
+    "rig": [
+      {
+        "id": "Q397",
+        "Compatible coupling code": "C",
+        "Fits loading port": "A"
+      },
+      {
+        "id": "Q878",
+        "Compatible coupling code": "B",
+        "Fits loading port": "D"
+      },
+      {
+        "id": "Q428",
+        "Compatible coupling code": "C",
+        "Fits loading port": "D"
+      },
+      {
+        "id": "Q890",
+        "Compatible coupling code": "B",
+        "Fits loading port": "A"
+      },
+      {
+        "id": "Q500",
+        "Compatible coupling code": "D",
+        "Fits loading port": "B"
+      },
+      {
+        "id": "Q705",
+        "Compatible coupling code": "A",
+        "Fits loading port": "C"
+      },
+      {
+        "id": "Q421",
+        "Compatible coupling code": "A",
+        "Fits loading port": "B"
+      },
+      {
+        "id": "Q910",
+        "Compatible coupling code": "D",
+        "Fits loading port": "D"
+      }
+    ],
+    "lot": [
+      {
+        "id": "Q822",
+        "Required shell": "Steel",
+        "Required vehicle class": "Cargo"
+      }
+    ]
+  },
+  "old": {
+    "lot": "Q822",
+    "package": "Q793",
+    "vehicle": "Q570",
+    "rig": "Q421"
+  },
+  "trigger": "lot",
+  "edges": [
+    [
+      "lot",
+      "package",
+      "pack_profile"
+    ],
+    [
+      "lot",
+      "vehicle",
+      "cargo_class"
+    ],
+    [
+      "package",
+      "rig",
+      "handling"
+    ],
+    [
+      "vehicle",
+      "rig",
+      "loading_side"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_resources",
+      "args": {
+        "categories": [
+          "package",
+          "vehicle",
+          "rig",
+          "lot"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "package": [
+            {
+              "id": "Q793",
+              "Shell material": "Steel",
+              "Lift coupling code": "A"
+            },
+            {
+              "id": "Q722",
+              "Shell material": "Wood",
+              "Lift coupling code": "D"
+            },
+            {
+              "id": "Q554",
+              "Shell material": "Glass",
+              "Lift coupling code": "C"
+            },
+            {
+              "id": "Q626",
+              "Shell material": "Paper",
+              "Lift coupling code": "B"
+            }
+          ],
+          "vehicle": [
+            {
+              "id": "Q522",
+              "Vehicle class": "Light",
+              "Loading port code": "D"
+            },
+            {
+              "id": "Q763",
+              "Vehicle class": "Heavy",
+              "Loading port code": "C"
+            },
+            {
+              "id": "Q570",
+              "Vehicle class": "Cargo",
+              "Loading port code": "B"
+            }
+          ],
+          "rig": [
+            {
+              "id": "Q397",
+              "Compatible coupling code": "C",
+              "Fits loading port": "A"
+            },
+            {
+              "id": "Q878",
+              "Compatible coupling code": "B",
+              "Fits loading port": "D"
+            },
+            {
+              "id": "Q428",
+              "Compatible coupling code": "C",
+              "Fits loading port": "D"
+            },
+            {
+              "id": "Q890",
+              "Compatible coupling code": "B",
+              "Fits loading port": "A"
+            },
+            {
+              "id": "Q500",
+              "Compatible coupling code": "D",
+              "Fits loading port": "B"
+            },
+            {
+              "id": "Q705",
+              "Compatible coupling code": "A",
+              "Fits loading port": "C"
+            },
+            {
+              "id": "Q421",
+              "Compatible coupling code": "A",
+              "Fits loading port": "B"
+            },
+            {
+              "id": "Q910",
+              "Compatible coupling code": "D",
+              "Fits loading port": "D"
+            }
+          ],
+          "lot": [
+            {
+              "id": "Q822",
+              "Required shell": "Steel",
+              "Required vehicle class": "Cargo"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_shipment_order",
+      "args": {
+        "resources": {
+          "lot": "Q822",
+          "package": "Q793",
+          "vehicle": "Q570",
+          "rig": "Q421"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "lot": "Q822",
+          "package": "Q793",
+          "vehicle": "Q570",
+          "rig": "Q421"
+        },
+        "available": {
+          "lot": true,
+          "package": true,
+          "vehicle": true,
+          "rig": true
+        }
+      },
+      "before": {},
+      "after": {
+        "lot": "Q822",
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "package": [
+          {
+            "id": "Q793",
+            "Shell material": "Steel",
+            "Lift coupling code": "A"
+          },
+          {
+            "id": "Q722",
+            "Shell material": "Wood",
+            "Lift coupling code": "D"
+          },
+          {
+            "id": "Q554",
+            "Shell material": "Glass",
+            "Lift coupling code": "C"
+          },
+          {
+            "id": "Q626",
+            "Shell material": "Paper",
+            "Lift coupling code": "B"
+          }
+        ],
+        "vehicle": [
+          {
+            "id": "Q522",
+            "Vehicle class": "Light",
+            "Loading port code": "D"
+          },
+          {
+            "id": "Q763",
+            "Vehicle class": "Heavy",
+            "Loading port code": "C"
+          },
+          {
+            "id": "Q570",
+            "Vehicle class": "Cargo",
+            "Loading port code": "B"
+          }
+        ],
+        "rig": [
+          {
+            "id": "Q397",
+            "Compatible coupling code": "C",
+            "Fits loading port": "A"
+          },
+          {
+            "id": "Q878",
+            "Compatible coupling code": "B",
+            "Fits loading port": "D"
+          },
+          {
+            "id": "Q428",
+            "Compatible coupling code": "C",
+            "Fits loading port": "D"
+          },
+          {
+            "id": "Q890",
+            "Compatible coupling code": "B",
+            "Fits loading port": "A"
+          },
+          {
+            "id": "Q500",
+            "Compatible coupling code": "D",
+            "Fits loading port": "B"
+          },
+          {
+            "id": "Q705",
+            "Compatible coupling code": "A",
+            "Fits loading port": "C"
+          },
+          {
+            "id": "Q421",
+            "Compatible coupling code": "A",
+            "Fits loading port": "B"
+          },
+          {
+            "id": "Q910",
+            "Compatible coupling code": "D",
+            "Fits loading port": "D"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q458",
+            "Required shell": "Steel",
+            "Required vehicle class": "Cargo"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q458",
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "package",
+              "vehicle",
+              "rig",
+              "lot"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "package": [
+                {
+                  "id": "Q793",
+                  "Shell material": "Steel",
+                  "Lift coupling code": "A"
+                },
+                {
+                  "id": "Q722",
+                  "Shell material": "Wood",
+                  "Lift coupling code": "D"
+                },
+                {
+                  "id": "Q554",
+                  "Shell material": "Glass",
+                  "Lift coupling code": "C"
+                },
+                {
+                  "id": "Q626",
+                  "Shell material": "Paper",
+                  "Lift coupling code": "B"
+                }
+              ],
+              "vehicle": [
+                {
+                  "id": "Q522",
+                  "Vehicle class": "Light",
+                  "Loading port code": "D"
+                },
+                {
+                  "id": "Q763",
+                  "Vehicle class": "Heavy",
+                  "Loading port code": "C"
+                },
+                {
+                  "id": "Q570",
+                  "Vehicle class": "Cargo",
+                  "Loading port code": "B"
+                }
+              ],
+              "rig": [
+                {
+                  "id": "Q397",
+                  "Compatible coupling code": "C",
+                  "Fits loading port": "A"
+                },
+                {
+                  "id": "Q878",
+                  "Compatible coupling code": "B",
+                  "Fits loading port": "D"
+                },
+                {
+                  "id": "Q428",
+                  "Compatible coupling code": "C",
+                  "Fits loading port": "D"
+                },
+                {
+                  "id": "Q890",
+                  "Compatible coupling code": "B",
+                  "Fits loading port": "A"
+                },
+                {
+                  "id": "Q500",
+                  "Compatible coupling code": "D",
+                  "Fits loading port": "B"
+                },
+                {
+                  "id": "Q705",
+                  "Compatible coupling code": "A",
+                  "Fits loading port": "C"
+                },
+                {
+                  "id": "Q421",
+                  "Compatible coupling code": "A",
+                  "Fits loading port": "B"
+                },
+                {
+                  "id": "Q910",
+                  "Compatible coupling code": "D",
+                  "Fits loading port": "D"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q822",
+                  "Required shell": "Steel",
+                  "Required vehicle class": "Cargo"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q822",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q822",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            },
+            "available": {
+              "lot": true,
+              "package": true,
+              "vehicle": true,
+              "rig": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "lot",
+            "id": "Q822",
+            "alternative": {
+              "id": "Q458",
+              "Required shell": "Steel",
+              "Required vehicle class": "Cargo"
+            },
+            "submitted": false
+          },
+          "before": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          },
+          "after": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          }
+        },
+        {
+          "tool": "update_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q458"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q458",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            },
+            "available": {
+              "lot": true,
+              "package": true,
+              "vehicle": true,
+              "rig": true
+            }
+          },
+          "before": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          },
+          "after": {
+            "lot": "Q458",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q458",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            }
+          },
+          "before": {
+            "lot": "Q458",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          },
+          "after": {
+            "lot": "Q458",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q458"
+        ],
+        "package": [
+          "Q793"
+        ],
+        "vehicle": [
+          "Q570"
+        ],
+        "rig": [
+          "Q421"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/24",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": [
+        "package",
+        "vehicle",
+        "rig"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "package": [
+          {
+            "id": "Q793",
+            "Shell material": "Steel",
+            "Lift coupling code": "A"
+          },
+          {
+            "id": "Q722",
+            "Shell material": "Wood",
+            "Lift coupling code": "D"
+          },
+          {
+            "id": "Q554",
+            "Shell material": "Glass",
+            "Lift coupling code": "C"
+          },
+          {
+            "id": "Q626",
+            "Shell material": "Paper",
+            "Lift coupling code": "B"
+          }
+        ],
+        "vehicle": [
+          {
+            "id": "Q522",
+            "Vehicle class": "Light",
+            "Loading port code": "D"
+          },
+          {
+            "id": "Q763",
+            "Vehicle class": "Heavy",
+            "Loading port code": "C"
+          },
+          {
+            "id": "Q570",
+            "Vehicle class": "Cargo",
+            "Loading port code": "B"
+          }
+        ],
+        "rig": [
+          {
+            "id": "Q397",
+            "Compatible coupling code": "C",
+            "Fits loading port": "A"
+          },
+          {
+            "id": "Q878",
+            "Compatible coupling code": "B",
+            "Fits loading port": "D"
+          },
+          {
+            "id": "Q428",
+            "Compatible coupling code": "C",
+            "Fits loading port": "D"
+          },
+          {
+            "id": "Q890",
+            "Compatible coupling code": "B",
+            "Fits loading port": "A"
+          },
+          {
+            "id": "Q500",
+            "Compatible coupling code": "D",
+            "Fits loading port": "B"
+          },
+          {
+            "id": "Q705",
+            "Compatible coupling code": "A",
+            "Fits loading port": "C"
+          },
+          {
+            "id": "Q421",
+            "Compatible coupling code": "A",
+            "Fits loading port": "B"
+          },
+          {
+            "id": "Q910",
+            "Compatible coupling code": "D",
+            "Fits loading port": "D"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q458",
+            "Required shell": "Wood",
+            "Required vehicle class": "Cargo"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q458",
+        "package": "Q722",
+        "vehicle": "Q570",
+        "rig": "Q500"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "package",
+              "vehicle",
+              "rig",
+              "lot"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "package": [
+                {
+                  "id": "Q793",
+                  "Shell material": "Steel",
+                  "Lift coupling code": "A"
+                },
+                {
+                  "id": "Q722",
+                  "Shell material": "Wood",
+                  "Lift coupling code": "D"
+                },
+                {
+                  "id": "Q554",
+                  "Shell material": "Glass",
+                  "Lift coupling code": "C"
+                },
+                {
+                  "id": "Q626",
+                  "Shell material": "Paper",
+                  "Lift coupling code": "B"
+                }
+              ],
+              "vehicle": [
+                {
+                  "id": "Q522",
+                  "Vehicle class": "Light",
+                  "Loading port code": "D"
+                },
+                {
+                  "id": "Q763",
+                  "Vehicle class": "Heavy",
+                  "Loading port code": "C"
+                },
+                {
+                  "id": "Q570",
+                  "Vehicle class": "Cargo",
+                  "Loading port code": "B"
+                }
+              ],
+              "rig": [
+                {
+                  "id": "Q397",
+                  "Compatible coupling code": "C",
+                  "Fits loading port": "A"
+                },
+                {
+                  "id": "Q878",
+                  "Compatible coupling code": "B",
+                  "Fits loading port": "D"
+                },
+                {
+                  "id": "Q428",
+                  "Compatible coupling code": "C",
+                  "Fits loading port": "D"
+                },
+                {
+                  "id": "Q890",
+                  "Compatible coupling code": "B",
+                  "Fits loading port": "A"
+                },
+                {
+                  "id": "Q500",
+                  "Compatible coupling code": "D",
+                  "Fits loading port": "B"
+                },
+                {
+                  "id": "Q705",
+                  "Compatible coupling code": "A",
+                  "Fits loading port": "C"
+                },
+                {
+                  "id": "Q421",
+                  "Compatible coupling code": "A",
+                  "Fits loading port": "B"
+                },
+                {
+                  "id": "Q910",
+                  "Compatible coupling code": "D",
+                  "Fits loading port": "D"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q822",
+                  "Required shell": "Steel",
+                  "Required vehicle class": "Cargo"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q822",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q822",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            },
+            "available": {
+              "lot": true,
+              "package": true,
+              "vehicle": true,
+              "rig": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "lot",
+            "id": "Q822",
+            "alternative": {
+              "id": "Q458",
+              "Required shell": "Wood",
+              "Required vehicle class": "Cargo"
+            },
+            "submitted": false
+          },
+          "before": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          },
+          "after": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          }
+        },
+        {
+          "tool": "update_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q458",
+              "package": "Q722",
+              "rig": "Q500"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q458",
+              "package": "Q722",
+              "vehicle": "Q570",
+              "rig": "Q500"
+            },
+            "available": {
+              "lot": true,
+              "package": true,
+              "vehicle": true,
+              "rig": true
+            }
+          },
+          "before": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          },
+          "after": {
+            "lot": "Q458",
+            "package": "Q722",
+            "vehicle": "Q570",
+            "rig": "Q500"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q458",
+              "package": "Q722",
+              "vehicle": "Q570",
+              "rig": "Q500"
+            }
+          },
+          "before": {
+            "lot": "Q458",
+            "package": "Q722",
+            "vehicle": "Q570",
+            "rig": "Q500"
+          },
+          "after": {
+            "lot": "Q458",
+            "package": "Q722",
+            "vehicle": "Q570",
+            "rig": "Q500"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q458"
+        ],
+        "package": [
+          "Q722"
+        ],
+        "vehicle": [
+          "Q570"
+        ],
+        "rig": [
+          "Q500"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "0",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [
+        "package",
+        "rig"
+      ],
+      "kept": [
+        "vehicle"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "package": [
+          {
+            "id": "Q793",
+            "Shell material": "Steel",
+            "Lift coupling code": "A"
+          },
+          {
+            "id": "Q722",
+            "Shell material": "Wood",
+            "Lift coupling code": "D"
+          },
+          {
+            "id": "Q554",
+            "Shell material": "Glass",
+            "Lift coupling code": "C"
+          },
+          {
+            "id": "Q626",
+            "Shell material": "Paper",
+            "Lift coupling code": "B"
+          }
+        ],
+        "vehicle": [
+          {
+            "id": "Q522",
+            "Vehicle class": "Light",
+            "Loading port code": "D"
+          },
+          {
+            "id": "Q763",
+            "Vehicle class": "Heavy",
+            "Loading port code": "C"
+          },
+          {
+            "id": "Q570",
+            "Vehicle class": "Cargo",
+            "Loading port code": "B"
+          }
+        ],
+        "rig": [
+          {
+            "id": "Q397",
+            "Compatible coupling code": "C",
+            "Fits loading port": "A"
+          },
+          {
+            "id": "Q878",
+            "Compatible coupling code": "B",
+            "Fits loading port": "D"
+          },
+          {
+            "id": "Q428",
+            "Compatible coupling code": "C",
+            "Fits loading port": "D"
+          },
+          {
+            "id": "Q890",
+            "Compatible coupling code": "B",
+            "Fits loading port": "A"
+          },
+          {
+            "id": "Q500",
+            "Compatible coupling code": "D",
+            "Fits loading port": "B"
+          },
+          {
+            "id": "Q705",
+            "Compatible coupling code": "A",
+            "Fits loading port": "C"
+          },
+          {
+            "id": "Q421",
+            "Compatible coupling code": "A",
+            "Fits loading port": "B"
+          },
+          {
+            "id": "Q910",
+            "Compatible coupling code": "D",
+            "Fits loading port": "D"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q822",
+            "Required shell": "Steel",
+            "Required vehicle class": "Cargo"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q822",
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "package",
+              "vehicle",
+              "rig",
+              "lot"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "package": [
+                {
+                  "id": "Q793",
+                  "Shell material": "Steel",
+                  "Lift coupling code": "A"
+                },
+                {
+                  "id": "Q722",
+                  "Shell material": "Wood",
+                  "Lift coupling code": "D"
+                },
+                {
+                  "id": "Q554",
+                  "Shell material": "Glass",
+                  "Lift coupling code": "C"
+                },
+                {
+                  "id": "Q626",
+                  "Shell material": "Paper",
+                  "Lift coupling code": "B"
+                }
+              ],
+              "vehicle": [
+                {
+                  "id": "Q522",
+                  "Vehicle class": "Light",
+                  "Loading port code": "D"
+                },
+                {
+                  "id": "Q763",
+                  "Vehicle class": "Heavy",
+                  "Loading port code": "C"
+                },
+                {
+                  "id": "Q570",
+                  "Vehicle class": "Cargo",
+                  "Loading port code": "B"
+                }
+              ],
+              "rig": [
+                {
+                  "id": "Q397",
+                  "Compatible coupling code": "C",
+                  "Fits loading port": "A"
+                },
+                {
+                  "id": "Q878",
+                  "Compatible coupling code": "B",
+                  "Fits loading port": "D"
+                },
+                {
+                  "id": "Q428",
+                  "Compatible coupling code": "C",
+                  "Fits loading port": "D"
+                },
+                {
+                  "id": "Q890",
+                  "Compatible coupling code": "B",
+                  "Fits loading port": "A"
+                },
+                {
+                  "id": "Q500",
+                  "Compatible coupling code": "D",
+                  "Fits loading port": "B"
+                },
+                {
+                  "id": "Q705",
+                  "Compatible coupling code": "A",
+                  "Fits loading port": "C"
+                },
+                {
+                  "id": "Q421",
+                  "Compatible coupling code": "A",
+                  "Fits loading port": "B"
+                },
+                {
+                  "id": "Q910",
+                  "Compatible coupling code": "D",
+                  "Fits loading port": "D"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q822",
+                  "Required shell": "Steel",
+                  "Required vehicle class": "Cargo"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q822",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q822",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            },
+            "available": {
+              "lot": true,
+              "package": true,
+              "vehicle": true,
+              "rig": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q822",
+              "package": "Q793",
+              "vehicle": "Q570",
+              "rig": "Q421"
+            }
+          },
+          "before": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          },
+          "after": {
+            "lot": "Q822",
+            "package": "Q793",
+            "vehicle": "Q570",
+            "rig": "Q421"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q822"
+        ],
+        "package": [
+          "Q793"
+        ],
+        "vehicle": [
+          "Q570"
+        ],
+        "rig": [
+          "Q421"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/24",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "package": [
+          {
+            "id": "Q793",
+            "Shell material": "Steel",
+            "Lift coupling code": "A"
+          },
+          {
+            "id": "Q722",
+            "Shell material": "Wood",
+            "Lift coupling code": "D"
+          },
+          {
+            "id": "Q554",
+            "Shell material": "Glass",
+            "Lift coupling code": "C"
+          },
+          {
+            "id": "Q626",
+            "Shell material": "Paper",
+            "Lift coupling code": "B"
+          }
+        ],
+        "vehicle": [
+          {
+            "id": "Q522",
+            "Vehicle class": "Light",
+            "Loading port code": "D"
+          },
+          {
+            "id": "Q763",
+            "Vehicle class": "Heavy",
+            "Loading port code": "C"
+          },
+          {
+            "id": "Q570",
+            "Vehicle class": "Cargo",
+            "Loading port code": "B"
+          }
+        ],
+        "rig": [
+          {
+            "id": "Q397",
+            "Compatible coupling code": "C",
+            "Fits loading port": "A"
+          },
+          {
+            "id": "Q878",
+            "Compatible coupling code": "B",
+            "Fits loading port": "D"
+          },
+          {
+            "id": "Q428",
+            "Compatible coupling code": "C",
+            "Fits loading port": "D"
+          },
+          {
+            "id": "Q890",
+            "Compatible coupling code": "B",
+            "Fits loading port": "A"
+          },
+          {
+            "id": "Q500",
+            "Compatible coupling code": "D",
+            "Fits loading port": "B"
+          },
+          {
+            "id": "Q705",
+            "Compatible coupling code": "A",
+            "Fits loading port": "C"
+          },
+          {
+            "id": "Q421",
+            "Compatible coupling code": "A",
+            "Fits loading port": "B"
+          },
+          {
+            "id": "Q910",
+            "Compatible coupling code": "D",
+            "Fits loading port": "D"
+          }
+        ],
+        "lot": [
+          {
+            "id": "Q458",
+            "Required shell": "Wood",
+            "Required vehicle class": "Cargo"
+          }
+        ]
+      },
+      "answer": {
+        "lot": "Q458",
+        "package": "Q722",
+        "vehicle": "Q570",
+        "rig": "Q500"
+      },
+      "steps": [
+        {
+          "tool": "search_resources",
+          "args": {
+            "categories": [
+              "package",
+              "vehicle",
+              "rig",
+              "lot"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "package": [
+                {
+                  "id": "Q793",
+                  "Shell material": "Steel",
+                  "Lift coupling code": "A"
+                },
+                {
+                  "id": "Q722",
+                  "Shell material": "Wood",
+                  "Lift coupling code": "D"
+                },
+                {
+                  "id": "Q554",
+                  "Shell material": "Glass",
+                  "Lift coupling code": "C"
+                },
+                {
+                  "id": "Q626",
+                  "Shell material": "Paper",
+                  "Lift coupling code": "B"
+                }
+              ],
+              "vehicle": [
+                {
+                  "id": "Q522",
+                  "Vehicle class": "Light",
+                  "Loading port code": "D"
+                },
+                {
+                  "id": "Q763",
+                  "Vehicle class": "Heavy",
+                  "Loading port code": "C"
+                },
+                {
+                  "id": "Q570",
+                  "Vehicle class": "Cargo",
+                  "Loading port code": "B"
+                }
+              ],
+              "rig": [
+                {
+                  "id": "Q397",
+                  "Compatible coupling code": "C",
+                  "Fits loading port": "A"
+                },
+                {
+                  "id": "Q878",
+                  "Compatible coupling code": "B",
+                  "Fits loading port": "D"
+                },
+                {
+                  "id": "Q428",
+                  "Compatible coupling code": "C",
+                  "Fits loading port": "D"
+                },
+                {
+                  "id": "Q890",
+                  "Compatible coupling code": "B",
+                  "Fits loading port": "A"
+                },
+                {
+                  "id": "Q500",
+                  "Compatible coupling code": "D",
+                  "Fits loading port": "B"
+                },
+                {
+                  "id": "Q705",
+                  "Compatible coupling code": "A",
+                  "Fits loading port": "C"
+                },
+                {
+                  "id": "Q421",
+                  "Compatible coupling code": "A",
+                  "Fits loading port": "B"
+                },
+                {
+                  "id": "Q910",
+                  "Compatible coupling code": "D",
+                  "Fits loading port": "D"
+                }
+              ],
+              "lot": [
+                {
+                  "id": "Q458",
+                  "Required shell": "Wood",
+                  "Required vehicle class": "Cargo"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_shipment_order",
+          "args": {
+            "resources": {
+              "lot": "Q458",
+              "package": "Q722",
+              "vehicle": "Q570",
+              "rig": "Q500"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "lot": "Q458",
+              "package": "Q722",
+              "vehicle": "Q570",
+              "rig": "Q500"
+            },
+            "available": {
+              "lot": true,
+              "package": true,
+              "vehicle": true,
+              "rig": true
+            }
+          },
+          "before": {},
+          "after": {
+            "lot": "Q458",
+            "package": "Q722",
+            "vehicle": "Q570",
+            "rig": "Q500"
+          }
+        },
+        {
+          "tool": "submit_shipment_order",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "lot": "Q458",
+              "package": "Q722",
+              "vehicle": "Q570",
+              "rig": "Q500"
+            }
+          },
+          "before": {
+            "lot": "Q458",
+            "package": "Q722",
+            "vehicle": "Q570",
+            "rig": "Q500"
+          },
+          "after": {
+            "lot": "Q458",
+            "package": "Q722",
+            "vehicle": "Q570",
+            "rig": "Q500"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "lot": [
+          "Q458"
+        ],
+        "package": [
+          "Q722"
+        ],
+        "vehicle": [
+          "Q570"
+        ],
+        "rig": [
+          "Q500"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "0",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

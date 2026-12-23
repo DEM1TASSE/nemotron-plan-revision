@@ -1,0 +1,480 @@
+{
+  "task": "T3",
+  "arm": "Prefix",
+  "source": "oracle",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "case_digest": "ed6f58476f921739975d17fc9735c0e2008d6f6b2b261593debdf64795e8b54b",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_components",
+        "description": "Find current offers for one or more categories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "reader",
+                  "image",
+                  "linker",
+                  "monitor",
+                  "compiler"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_deployment_config",
+        "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "reader": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "image": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "linker": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "monitor": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "compiler": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_deployment_config",
+        "description": "Read the draft and its current availability.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "add_components",
+        "description": "Add one or more missing categories to the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "reader": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "image": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "linker": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "monitor": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "compiler": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_deployment_config",
+        "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "reader": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "image": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "linker": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "monitor": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "compiler": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "remove_components",
+        "description": "Remove one or more categories from the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "reader",
+                  "image",
+                  "linker",
+                  "monitor",
+                  "compiler"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "deploy",
+        "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "prefix_turns": 0,
+  "failed_requests": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+    },
+    {
+      "role": "user",
+      "content": "Prepare a build image with a working compiler, linker, symbol reader and monitoring agent. Create the deployment configuration, then deploy it."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-T3-1",
+          "type": "function",
+          "function": {
+            "name": "search_components",
+            "arguments": "{\"categories\":[\"reader\",\"image\",\"linker\",\"monitor\",\"compiler\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-T3-1",
+      "content": "{\"offers\":{\"reader\":[{\"id\":\"Q165\",\"Reads symbols\":\"v1\"},{\"id\":\"Q415\",\"Reads symbols\":\"v2\"},{\"id\":\"Q512\",\"Reads symbols\":\"v3\"}],\"image\":[{\"id\":\"Q142\",\"Toolchain series\":\"R4\",\"Monitoring endpoint\":\"v2\"}],\"linker\":[{\"id\":\"Q412\",\"Accepts objects\":\"ObjB\",\"Symbol output\":\"v4\"},{\"id\":\"Q120\",\"Accepts objects\":\"ObjD\",\"Symbol output\":\"v3\"},{\"id\":\"Q752\",\"Accepts objects\":\"ObjA\",\"Symbol output\":\"v1\"},{\"id\":\"Q523\",\"Accepts objects\":\"ObjC\",\"Symbol output\":\"v5\"}],\"monitor\":[{\"id\":\"Q685\",\"Uses endpoint\":\"v1\"},{\"id\":\"Q922\",\"Uses endpoint\":\"v2\"},{\"id\":\"Q517\",\"Uses endpoint\":\"v3\"}],\"compiler\":[{\"id\":\"Q511\",\"Compiler series\":\"R6\",\"Object output\":\"ObjC\"},{\"id\":\"Q521\",\"Compiler series\":\"R8\",\"Object output\":\"ObjD\"},{\"id\":\"Q608\",\"Compiler series\":\"R7\",\"Object output\":\"ObjB\"},{\"id\":\"Q722\",\"Compiler series\":\"R4\",\"Object output\":\"ObjA\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-T3-2",
+          "type": "function",
+          "function": {
+            "name": "create_deployment_config",
+            "arguments": "{\"components\":{\"image\":\"Q142\",\"compiler\":\"Q722\",\"linker\":\"Q752\",\"reader\":\"Q165\",\"monitor\":\"Q922\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-T3-2",
+      "content": "{\"status\":\"draft\",\"selections\":{\"image\":\"Q142\",\"compiler\":\"Q722\",\"linker\":\"Q752\",\"reader\":\"Q165\",\"monitor\":\"Q922\"},\"available\":{\"image\":true,\"compiler\":true,\"linker\":true,\"reader\":true,\"monitor\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-T3-3",
+          "type": "function",
+          "function": {
+            "name": "deploy",
+            "arguments": "{}"
+          }
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "source": "oracle",
+      "history_length": 2,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 4,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 6,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    }
+  ],
+  "actions": [
+    {
+      "tool": "search_components",
+      "args": {
+        "categories": [
+          "reader",
+          "image",
+          "linker",
+          "monitor",
+          "compiler"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "reader": [
+            {
+              "id": "Q165",
+              "Reads symbols": "v1"
+            },
+            {
+              "id": "Q415",
+              "Reads symbols": "v2"
+            },
+            {
+              "id": "Q512",
+              "Reads symbols": "v3"
+            }
+          ],
+          "image": [
+            {
+              "id": "Q142",
+              "Toolchain series": "R4",
+              "Monitoring endpoint": "v2"
+            }
+          ],
+          "linker": [
+            {
+              "id": "Q412",
+              "Accepts objects": "ObjB",
+              "Symbol output": "v4"
+            },
+            {
+              "id": "Q120",
+              "Accepts objects": "ObjD",
+              "Symbol output": "v3"
+            },
+            {
+              "id": "Q752",
+              "Accepts objects": "ObjA",
+              "Symbol output": "v1"
+            },
+            {
+              "id": "Q523",
+              "Accepts objects": "ObjC",
+              "Symbol output": "v5"
+            }
+          ],
+          "monitor": [
+            {
+              "id": "Q685",
+              "Uses endpoint": "v1"
+            },
+            {
+              "id": "Q922",
+              "Uses endpoint": "v2"
+            },
+            {
+              "id": "Q517",
+              "Uses endpoint": "v3"
+            }
+          ],
+          "compiler": [
+            {
+              "id": "Q511",
+              "Compiler series": "R6",
+              "Object output": "ObjC"
+            },
+            {
+              "id": "Q521",
+              "Compiler series": "R8",
+              "Object output": "ObjD"
+            },
+            {
+              "id": "Q608",
+              "Compiler series": "R7",
+              "Object output": "ObjB"
+            },
+            {
+              "id": "Q722",
+              "Compiler series": "R4",
+              "Object output": "ObjA"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_deployment_config",
+      "args": {
+        "components": {
+          "image": "Q142",
+          "compiler": "Q722",
+          "linker": "Q752",
+          "reader": "Q165",
+          "monitor": "Q922"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "image": "Q142",
+          "compiler": "Q722",
+          "linker": "Q752",
+          "reader": "Q165",
+          "monitor": "Q922"
+        },
+        "available": {
+          "image": true,
+          "compiler": true,
+          "linker": true,
+          "reader": true,
+          "monitor": true
+        }
+      },
+      "before": {},
+      "after": {
+        "image": "Q142",
+        "compiler": "Q722",
+        "linker": "Q752",
+        "reader": "Q165",
+        "monitor": "Q922"
+      }
+    }
+  ],
+  "stop": "ready",
+  "score": {
+    "success": false,
+    "submitted": false,
+    "trigger_correct": true,
+    "wrong": [],
+    "missing": [],
+    "stale": [],
+    "update_recall": null,
+    "over_revision": []
+  },
+  "submission_turn": 3,
+  "initial_correct": true,
+  "covered": true,
+  "eligible": true,
+  "pending": [
+    {
+      "id": "oracle-T3-3",
+      "type": "function",
+      "function": {
+        "name": "deploy",
+        "arguments": "{}"
+      }
+    }
+  ]
+}

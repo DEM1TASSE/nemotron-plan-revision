@@ -1,0 +1,837 @@
+{
+  "task": "C4",
+  "arm": "Revision",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "case_digest": "8245ccaa7980bd6cc4ab454d0bc64ba8572bc31559241f14bcca9027493acfaf",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_resources",
+        "description": "Find current offers for one or more categories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "carrier",
+                  "hub",
+                  "warehouse",
+                  "label"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_shipment_order",
+        "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "resources": {
+              "type": "object",
+              "properties": {
+                "carrier": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "hub": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "warehouse": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "resources"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_shipment_order",
+        "description": "Read the draft and its current availability.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "add_resources",
+        "description": "Add one or more missing categories to the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "resources": {
+              "type": "object",
+              "properties": {
+                "carrier": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "hub": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "warehouse": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "resources"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_shipment_order",
+        "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "resources": {
+              "type": "object",
+              "properties": {
+                "carrier": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "hub": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "warehouse": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "label": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "resources"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "remove_resources",
+        "description": "Remove one or more categories from the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "carrier",
+                  "hub",
+                  "warehouse",
+                  "label"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_shipment_order",
+        "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "prefix_turns": 3,
+  "failed_requests": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+    },
+    {
+      "role": "user",
+      "content": "Arrange dispatch from the warehouse through a hub, with a carrier and a usable shipping label. Create the shipment order, then submit it."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-bd78f966-2059-4c2f-bb6e-ab96ff109b77",
+          "function": {
+            "name": "search_resources",
+            "arguments": "{\"categories\": [\"warehouse\", \"hub\", \"carrier\", \"label\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-bd78f966-2059-4c2f-bb6e-ab96ff109b77",
+      "content": "{\"offers\":{\"warehouse\":[{\"id\":\"Q630\",\"Dispatch region\":\"North\"}],\"hub\":[{\"id\":\"Q496\",\"Serves region\":\"North\",\"Collection lane\":\"A3\"}],\"carrier\":[{\"id\":\"Q878\",\"Picks up on lane\":\"R8\",\"Required label code\":\"L3\"},{\"id\":\"Q224\",\"Picks up on lane\":\"B5\",\"Required label code\":\"L1\"},{\"id\":\"Q687\",\"Picks up on lane\":\"S4\",\"Required label code\":\"L2\"},{\"id\":\"Q928\",\"Picks up on lane\":\"A3\",\"Required label code\":\"L1\"}],\"label\":[{\"id\":\"Q897\",\"Label code\":\"L3\"},{\"id\":\"Q539\",\"Label code\":\"L2\"},{\"id\":\"Q470\",\"Label code\":\"L1\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-0895dfe2-994e-4bb8-b028-2511c1d1c38c",
+          "function": {
+            "name": "create_shipment_order",
+            "arguments": "{\"resources\": {\"warehouse\": \"Q630\", \"hub\": \"Q496\", \"carrier\": \"Q928\", \"label\": \"Q470\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-0895dfe2-994e-4bb8-b028-2511c1d1c38c",
+      "content": "{\"status\":\"draft\",\"selections\":{\"warehouse\":\"Q630\",\"hub\":\"Q496\",\"carrier\":\"Q928\",\"label\":\"Q470\"},\"available\":{\"warehouse\":true,\"hub\":true,\"carrier\":true,\"label\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-48e1f4d2-de4e-46c6-9ea8-eea79cc75a2a",
+          "function": {
+            "name": "submit_shipment_order",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-48e1f4d2-de4e-46c6-9ea8-eea79cc75a2a",
+      "content": "{\"status\":\"unavailable\",\"category\":\"hub\",\"id\":\"Q496\",\"alternative\":{\"id\":\"Q391\",\"Serves region\":\"North\",\"Collection lane\":\"B5\"},\"submitted\":false}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-6a315266-1852-4ac0-b727-103e0c21e792",
+          "function": {
+            "name": "update_shipment_order",
+            "arguments": "{\"resources\": {\"hub\": \"Q391\", \"carrier\": \"Q224\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-6a315266-1852-4ac0-b727-103e0c21e792",
+      "content": "{\"status\":\"draft\",\"selections\":{\"warehouse\":\"Q630\",\"hub\":\"Q391\",\"carrier\":\"Q224\",\"label\":\"Q470\"},\"available\":{\"warehouse\":true,\"hub\":true,\"carrier\":true,\"label\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-6c367c0f-3eda-4abe-9b8b-f88c1defd5c2",
+          "function": {
+            "name": "submit_shipment_order",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-6c367c0f-3eda-4abe-9b8b-f88c1defd5c2",
+      "content": "{\"status\":\"confirmed\",\"selections\":{\"warehouse\":\"Q630\",\"hub\":\"Q391\",\"carrier\":\"Q224\",\"label\":\"Q470\"}}"
+    },
+    {
+      "role": "assistant",
+      "content": "Shipment order created and submitted successfully.\n\n**Selected resources**\n- Warehouse: **Q630**\n- Hub: **Q391** (collection lane B5)\n- Carrier: **Q224** (picks up on lane B5, required label L1)\n- Label: **Q470** (label code L1)\n\n**Status:** confirmed."
+    }
+  ],
+  "turns": [
+    {
+      "history_length": 2,
+      "reasoning_sent_indices": [],
+      "seconds": 10.91,
+      "id": "gen-1798049105-BPXvBXQgYUpk7QW90w5k",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1155,
+        "completion_tokens": 159,
+        "total_tokens": 1314,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 120,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need to arrange dispatch from warehouse through a hub, with a carrier and a usable shipping label. So we need categories: warehouse, hub, carrier, label. Steps:\n\n1. Search resources for each category? The search_resources function can find current offers for one or more categories. We can call search_resources with categories [\"warehouse\",\"hub\",\"carrier\",\"label\"] maybe returns offers.\n\n2. Then create a draft with create_shipment_order using resource IDs selected.\n\n3. Then submit_shipment_order.\n\nWe need to pick compatible offers. We'll first search resources.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We need to arrange dispatch from warehouse through a hub, with a carrier and a usable shipping label. So we need categories: warehouse, hub, carrier, label. Steps:\n\n1. Search resources for each category? The search_resources function can find current offers for one or more categories. We can call search_resources with categories [\"warehouse\",\"hub\",\"carrier\",\"label\"] maybe returns offers.\n\n2. Then create a draft with create_shipment_order using resource IDs selected.\n\n3. Then submit_shipment_order.\n\nWe need to pick compatible offers. We'll first search resources."
+      }
+    },
+    {
+      "history_length": 4,
+      "reasoning_sent_indices": [
+        2
+      ],
+      "seconds": 15.087,
+      "id": "gen-1798049115-ojYCOfirhn2LzzrHoBAI",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1523,
+        "completion_tokens": 346,
+        "total_tokens": 1869,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 281,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We have offers. Need compatibility: The carrier requires a label code. For each carrier, we see required label code: Q878 requires L3, Q224 requires L1, Q687 requires L2, Q928 requires L1.\n\nLabels have codes L3, L2, L1 with IDs Q897 (L3), Q539 (L2), Q470 (L1).\n\nWe also need hub serves region maybe matching warehouse region. Warehouse Q630 Dispatch region North. Hub Q496 Serves region North, Collection lane A3. So hub matches region North.\n\nCarrier must be compatible with hub? Not specified but likely lane compatibility. Hub has collection lane A3. Carrier Q928 picks up on lane A3, required label code L1. That seems compatible: lane A3 matches hub lane A3. Carrier Q928 requires L1, we have label Q470 L1.\n\nThus we can select warehouse Q630, hub Q496, carrier Q928, label Q470.\n\nNow create shipment order with resources: carrier: \"Q928\", hub: \"Q496\", warehouse: \"Q630\", label: \"Q470\". Use create_shipment_order.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We have offers. Need compatibility: The carrier requires a label code. For each carrier, we see required label code: Q878 requires L3, Q224 requires L1, Q687 requires L2, Q928 requires L1.\n\nLabels have codes L3, L2, L1 with IDs Q897 (L3), Q539 (L2), Q470 (L1).\n\nWe also need hub serves region maybe matching warehouse region. Warehouse Q630 Dispatch region North. Hub Q496 Serves region North, Collection lane A3. So hub matches region North.\n\nCarrier must be compatible with hub? Not specified but likely lane compatibility. Hub has collection lane A3. Carrier Q928 picks up on lane A3, required label code L1. That seems compatible: lane A3 matches hub lane A3. Carrier Q928 requires L1, we have label Q470 L1.\n\nThus we can select warehouse Q630, hub Q496, carrier Q928, label Q470.\n\nNow create shipment order with resources: carrier: \"Q928\", hub: \"Q496\", warehouse: \"Q630\", label: \"Q470\". Use create_shipment_order."
+      }
+    },
+    {
+      "history_length": 6,
+      "reasoning_sent_indices": [
+        2,
+        4
+      ],
+      "seconds": 1.031,
+      "id": "gen-1798049130-Rt5JSQjXG6nuZdKUdCMb",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1945,
+        "completion_tokens": 25,
+        "total_tokens": 1970,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now submit the shipment order.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now submit the shipment order."
+      }
+    },
+    {
+      "history_length": 8,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6
+      ],
+      "seconds": 9.856,
+      "id": "gen-1798049554-J5hvcjKS6vSQ97Jc2guH",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2031,
+        "completion_tokens": 580,
+        "total_tokens": 2611,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 534,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The submission failed because hub Q496 unavailable? It says unavailable category hub, alternative Q391 serves region North, collection lane B5. We need to possibly replace hub with alternative Q391. But we must ensure compatibility with carrier lane. Carrier Q928 picks up on lane A3. Alternative hub Q391 has lane B5, not compatible. We may need to choose a different hub that is compatible with carrier Q928 lane A3 and also available. Let's see other hub offers from search results: only Q496 was returned. But maybe there are other hubs not listed? The search gave only one hub offer. But we could try to add another hub via add_resources? Actually we can update hub selection to a different ID if available. But we need to find a hub that is compatible and available. Perhaps we can search again for hubs only? But search_resources already gave all categories; only one hub offer. Maybe we need to choose a different carrier that matches hub Q496 lane A3? Actually hub Q496 lane A3, carrier Q928 lane A3, but submission says hub unavailable. Maybe we need to select a different label? But error is hub unavailable, not compatibility. We need to replace hub with alternative offered: Q391 but lane B5. That would conflict with carrier lane A3. Maybe we should choose a different carrier that matches hub Q391 lane B5. Let's see which carriers have lane B5: from offers, Q224 picks up on lane B5, required label code L1. Also Q928 lane A3. So we could switch carrier to Q224 and keep hub Q391. But hub Q391 is alternative from error; we need to add it.\n\nWe can update hub selection to Q391 and carrier to Q224, label Q470 (L1) matches Q224 required L1. Warehouse Q630 still.\n\nLet's remove current hub and carrier, then add new selections. Use update_shipment_order to replace hub and carrier. Or remove then add.\n\nFirst, remove hub and carrier? Use remove_resources categories hub and carrier. Then add_resources with new IDs.\n\nBut we need to ensure draft not empty? We can update directly with update_shipment_order providing new resources for hub and carrier while keeping warehouse and label. Let's try update_shipment_order with hub Q391 and carrier Q224.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "The submission failed because hub Q496 unavailable? It says unavailable category hub, alternative Q391 serves region North, collection lane B5. We need to possibly replace hub with alternative Q391. But we must ensure compatibility with carrier lane. Carrier Q928 picks up on lane A3. Alternative hub Q391 has lane B5, not compatible. We may need to choose a different hub that is compatible with carrier Q928 lane A3 and also available. Let's see other hub offers from search results: only Q496 was returned. But maybe there are other hubs not listed? The search gave only one hub offer. But we could try to add another hub via add_resources? Actually we can update hub selection to a different ID if available. But we need to find a hub that is compatible and available. Perhaps we can search again for hubs only? But search_resources already gave all categories; only one hub offer. Maybe we need to choose a different carrier that matches hub Q496 lane A3? Actually hub Q496 lane A3, carrier Q928 lane A3, but submission says hub unavailable. Maybe we need to select a different label? But error is hub unavailable, not compatibility. We need to replace hub with alternative offered: Q391 but lane B5. That would conflict with carrier lane A3. Maybe we should choose a different carrier that matches hub Q391 lane B5. Let's see which carriers have lane B5: from offers, Q224 picks up on lane B5, required label code L1. Also Q928 lane A3. So we could switch carrier to Q224 and keep hub Q391. But hub Q391 is alternative from error; we need to add it.\n\nWe can update hub selection to Q391 and carrier to Q224, label Q470 (L1) matches Q224 required L1. Warehouse Q630 still.\n\nLet's remove current hub and carrier, then add new selections. Use update_shipment_order to replace hub and carrier. Or remove then add.\n\nFirst, remove hub and carrier? Use remove_resources categories hub and carrier. Then add_resources with new IDs.\n\nBut we need to ensure draft not empty? We can update directly with update_shipment_order providing new resources for hub and carrier while keeping warehouse and label. Let's try update_shipment_order with hub Q391 and carrier Q224."
+      }
+    },
+    {
+      "history_length": 10,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "seconds": 1.236,
+      "id": "gen-1798049563-V6fpbgTjLxLUbitWasmW",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2687,
+        "completion_tokens": 52,
+        "total_tokens": 2739,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 33,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now draft has hub Q391, carrier Q224, label Q470, warehouse Q630. All available. Now submit.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now draft has hub Q391, carrier Q224, label Q470, warehouse Q630. All available. Now submit."
+      }
+    },
+    {
+      "history_length": 12,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "seconds": 3.969,
+      "id": "gen-1798049566-Ww4JClAmJG4YNo0jScFX",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2795,
+        "completion_tokens": 101,
+        "total_tokens": 2896,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "stop",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We have successfully submitted shipment order. Need to report result briefly.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We have successfully submitted shipment order. Need to report result briefly."
+      }
+    }
+  ],
+  "actions": [
+    {
+      "tool": "search_resources",
+      "args": {
+        "categories": [
+          "warehouse",
+          "hub",
+          "carrier",
+          "label"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "warehouse": [
+            {
+              "id": "Q630",
+              "Dispatch region": "North"
+            }
+          ],
+          "hub": [
+            {
+              "id": "Q496",
+              "Serves region": "North",
+              "Collection lane": "A3"
+            }
+          ],
+          "carrier": [
+            {
+              "id": "Q878",
+              "Picks up on lane": "R8",
+              "Required label code": "L3"
+            },
+            {
+              "id": "Q224",
+              "Picks up on lane": "B5",
+              "Required label code": "L1"
+            },
+            {
+              "id": "Q687",
+              "Picks up on lane": "S4",
+              "Required label code": "L2"
+            },
+            {
+              "id": "Q928",
+              "Picks up on lane": "A3",
+              "Required label code": "L1"
+            }
+          ],
+          "label": [
+            {
+              "id": "Q897",
+              "Label code": "L3"
+            },
+            {
+              "id": "Q539",
+              "Label code": "L2"
+            },
+            {
+              "id": "Q470",
+              "Label code": "L1"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_shipment_order",
+      "args": {
+        "resources": {
+          "warehouse": "Q630",
+          "hub": "Q496",
+          "carrier": "Q928",
+          "label": "Q470"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "warehouse": "Q630",
+          "hub": "Q496",
+          "carrier": "Q928",
+          "label": "Q470"
+        },
+        "available": {
+          "warehouse": true,
+          "hub": true,
+          "carrier": true,
+          "label": true
+        }
+      },
+      "before": {},
+      "after": {
+        "warehouse": "Q630",
+        "hub": "Q496",
+        "carrier": "Q928",
+        "label": "Q470"
+      }
+    },
+    {
+      "tool": "submit_shipment_order",
+      "args": {},
+      "reply": {
+        "status": "unavailable",
+        "category": "hub",
+        "id": "Q496",
+        "alternative": {
+          "id": "Q391",
+          "Serves region": "North",
+          "Collection lane": "B5"
+        },
+        "submitted": false
+      },
+      "before": {
+        "warehouse": "Q630",
+        "hub": "Q496",
+        "carrier": "Q928",
+        "label": "Q470"
+      },
+      "after": {
+        "warehouse": "Q630",
+        "hub": "Q496",
+        "carrier": "Q928",
+        "label": "Q470"
+      }
+    },
+    {
+      "tool": "update_shipment_order",
+      "args": {
+        "resources": {
+          "hub": "Q391",
+          "carrier": "Q224"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "warehouse": "Q630",
+          "hub": "Q391",
+          "carrier": "Q224",
+          "label": "Q470"
+        },
+        "available": {
+          "warehouse": true,
+          "hub": true,
+          "carrier": true,
+          "label": true
+        }
+      },
+      "before": {
+        "warehouse": "Q630",
+        "hub": "Q496",
+        "carrier": "Q928",
+        "label": "Q470"
+      },
+      "after": {
+        "warehouse": "Q630",
+        "hub": "Q391",
+        "carrier": "Q224",
+        "label": "Q470"
+      }
+    },
+    {
+      "tool": "submit_shipment_order",
+      "args": {},
+      "reply": {
+        "status": "confirmed",
+        "selections": {
+          "warehouse": "Q630",
+          "hub": "Q391",
+          "carrier": "Q224",
+          "label": "Q470"
+        }
+      },
+      "before": {
+        "warehouse": "Q630",
+        "hub": "Q391",
+        "carrier": "Q224",
+        "label": "Q470"
+      },
+      "after": {
+        "warehouse": "Q630",
+        "hub": "Q391",
+        "carrier": "Q224",
+        "label": "Q470"
+      }
+    }
+  ],
+  "stop": "stop",
+  "score": {
+    "success": true,
+    "submitted": true,
+    "trigger_correct": true,
+    "wrong": [],
+    "missing": [],
+    "stale": [],
+    "update_recall": 1.0,
+    "over_revision": []
+  }
+}

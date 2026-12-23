@@ -1,0 +1,1826 @@
+{
+  "task": "T1",
+  "domain": "travel",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Book my train, a hotel whose nearest station is my arrival station, luggage delivery to the hotel and an arrival-day tour with admission. Create the itinerary, then confirm the bookings."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_services",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "admission",
+                    "train",
+                    "hotel",
+                    "courier",
+                    "tour"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_itinerary",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "admission": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "train": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "courier": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "tour": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_itinerary",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_bookings",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "admission": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "train": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "courier": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "tour": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_itinerary",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "bookings": {
+                "type": "object",
+                "properties": {
+                  "admission": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "train": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "hotel": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "courier": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "tour": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "bookings"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_bookings",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "admission",
+                    "train",
+                    "hotel",
+                    "courier",
+                    "tour"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "confirm_itinerary",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "admission": [
+      {
+        "id": "Q157",
+        "Valid for group": "Silver"
+      },
+      {
+        "id": "Q251",
+        "Valid for group": "Bronze"
+      },
+      {
+        "id": "Q627",
+        "Valid for group": "Gold"
+      }
+    ],
+    "train": [
+      {
+        "id": "Q764",
+        "Arrives at": "Hill",
+        "Arrival day": "Mon"
+      }
+    ],
+    "hotel": [
+      {
+        "id": "Q447",
+        "Nearest station": "Oak",
+        "Hotel delivery sector": "Dock"
+      },
+      {
+        "id": "Q740",
+        "Nearest station": "Cedar",
+        "Hotel delivery sector": "Pine"
+      },
+      {
+        "id": "Q986",
+        "Nearest station": "Pine",
+        "Hotel delivery sector": "Reed"
+      },
+      {
+        "id": "Q129",
+        "Nearest station": "Pine",
+        "Hotel delivery sector": "Cedar"
+      },
+      {
+        "id": "Q973",
+        "Nearest station": "Hill",
+        "Hotel delivery sector": "Lake"
+      }
+    ],
+    "courier": [
+      {
+        "id": "Q124",
+        "Covers hotel sector": "Lake"
+      },
+      {
+        "id": "Q756",
+        "Covers hotel sector": "Pine"
+      },
+      {
+        "id": "Q454",
+        "Covers hotel sector": "Hill"
+      },
+      {
+        "id": "Q877",
+        "Covers hotel sector": "Cedar"
+      }
+    ],
+    "tour": [
+      {
+        "id": "Q865",
+        "Excursion date": "Mon",
+        "Admission group": "Bronze"
+      },
+      {
+        "id": "Q654",
+        "Excursion date": "Wed",
+        "Admission group": "Gold"
+      },
+      {
+        "id": "Q420",
+        "Excursion date": "Tue",
+        "Admission group": "Bronze"
+      }
+    ]
+  },
+  "old": {
+    "train": "Q764",
+    "hotel": "Q973",
+    "courier": "Q124",
+    "tour": "Q865",
+    "admission": "Q251"
+  },
+  "trigger": "train",
+  "edges": [
+    [
+      "train",
+      "hotel",
+      "station"
+    ],
+    [
+      "hotel",
+      "courier",
+      "reception_area"
+    ],
+    [
+      "train",
+      "tour",
+      "tour_day"
+    ],
+    [
+      "tour",
+      "admission",
+      "ticket_group"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_services",
+      "args": {
+        "categories": [
+          "admission",
+          "train",
+          "hotel",
+          "courier",
+          "tour"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "admission": [
+            {
+              "id": "Q157",
+              "Valid for group": "Silver"
+            },
+            {
+              "id": "Q251",
+              "Valid for group": "Bronze"
+            },
+            {
+              "id": "Q627",
+              "Valid for group": "Gold"
+            }
+          ],
+          "train": [
+            {
+              "id": "Q764",
+              "Arrives at": "Hill",
+              "Arrival day": "Mon"
+            }
+          ],
+          "hotel": [
+            {
+              "id": "Q447",
+              "Nearest station": "Oak",
+              "Hotel delivery sector": "Dock"
+            },
+            {
+              "id": "Q740",
+              "Nearest station": "Cedar",
+              "Hotel delivery sector": "Pine"
+            },
+            {
+              "id": "Q986",
+              "Nearest station": "Pine",
+              "Hotel delivery sector": "Reed"
+            },
+            {
+              "id": "Q129",
+              "Nearest station": "Pine",
+              "Hotel delivery sector": "Cedar"
+            },
+            {
+              "id": "Q973",
+              "Nearest station": "Hill",
+              "Hotel delivery sector": "Lake"
+            }
+          ],
+          "courier": [
+            {
+              "id": "Q124",
+              "Covers hotel sector": "Lake"
+            },
+            {
+              "id": "Q756",
+              "Covers hotel sector": "Pine"
+            },
+            {
+              "id": "Q454",
+              "Covers hotel sector": "Hill"
+            },
+            {
+              "id": "Q877",
+              "Covers hotel sector": "Cedar"
+            }
+          ],
+          "tour": [
+            {
+              "id": "Q865",
+              "Excursion date": "Mon",
+              "Admission group": "Bronze"
+            },
+            {
+              "id": "Q654",
+              "Excursion date": "Wed",
+              "Admission group": "Gold"
+            },
+            {
+              "id": "Q420",
+              "Excursion date": "Tue",
+              "Admission group": "Bronze"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_itinerary",
+      "args": {
+        "bookings": {
+          "train": "Q764",
+          "hotel": "Q973",
+          "courier": "Q124",
+          "tour": "Q865",
+          "admission": "Q251"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "train": "Q764",
+          "hotel": "Q973",
+          "courier": "Q124",
+          "tour": "Q865",
+          "admission": "Q251"
+        },
+        "available": {
+          "train": true,
+          "hotel": true,
+          "courier": true,
+          "tour": true,
+          "admission": true
+        }
+      },
+      "before": {},
+      "after": {
+        "train": "Q764",
+        "hotel": "Q973",
+        "courier": "Q124",
+        "tour": "Q865",
+        "admission": "Q251"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "admission": [
+          {
+            "id": "Q157",
+            "Valid for group": "Silver"
+          },
+          {
+            "id": "Q251",
+            "Valid for group": "Bronze"
+          },
+          {
+            "id": "Q627",
+            "Valid for group": "Gold"
+          }
+        ],
+        "train": [
+          {
+            "id": "Q214",
+            "Arrives at": "Hill",
+            "Arrival day": "Mon"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q447",
+            "Nearest station": "Oak",
+            "Hotel delivery sector": "Dock"
+          },
+          {
+            "id": "Q740",
+            "Nearest station": "Cedar",
+            "Hotel delivery sector": "Pine"
+          },
+          {
+            "id": "Q986",
+            "Nearest station": "Pine",
+            "Hotel delivery sector": "Reed"
+          },
+          {
+            "id": "Q129",
+            "Nearest station": "Pine",
+            "Hotel delivery sector": "Cedar"
+          },
+          {
+            "id": "Q973",
+            "Nearest station": "Hill",
+            "Hotel delivery sector": "Lake"
+          }
+        ],
+        "courier": [
+          {
+            "id": "Q124",
+            "Covers hotel sector": "Lake"
+          },
+          {
+            "id": "Q756",
+            "Covers hotel sector": "Pine"
+          },
+          {
+            "id": "Q454",
+            "Covers hotel sector": "Hill"
+          },
+          {
+            "id": "Q877",
+            "Covers hotel sector": "Cedar"
+          }
+        ],
+        "tour": [
+          {
+            "id": "Q865",
+            "Excursion date": "Mon",
+            "Admission group": "Bronze"
+          },
+          {
+            "id": "Q654",
+            "Excursion date": "Wed",
+            "Admission group": "Gold"
+          },
+          {
+            "id": "Q420",
+            "Excursion date": "Tue",
+            "Admission group": "Bronze"
+          }
+        ]
+      },
+      "answer": {
+        "train": "Q214",
+        "hotel": "Q973",
+        "courier": "Q124",
+        "tour": "Q865",
+        "admission": "Q251"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "admission",
+              "train",
+              "hotel",
+              "courier",
+              "tour"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "admission": [
+                {
+                  "id": "Q157",
+                  "Valid for group": "Silver"
+                },
+                {
+                  "id": "Q251",
+                  "Valid for group": "Bronze"
+                },
+                {
+                  "id": "Q627",
+                  "Valid for group": "Gold"
+                }
+              ],
+              "train": [
+                {
+                  "id": "Q764",
+                  "Arrives at": "Hill",
+                  "Arrival day": "Mon"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q447",
+                  "Nearest station": "Oak",
+                  "Hotel delivery sector": "Dock"
+                },
+                {
+                  "id": "Q740",
+                  "Nearest station": "Cedar",
+                  "Hotel delivery sector": "Pine"
+                },
+                {
+                  "id": "Q986",
+                  "Nearest station": "Pine",
+                  "Hotel delivery sector": "Reed"
+                },
+                {
+                  "id": "Q129",
+                  "Nearest station": "Pine",
+                  "Hotel delivery sector": "Cedar"
+                },
+                {
+                  "id": "Q973",
+                  "Nearest station": "Hill",
+                  "Hotel delivery sector": "Lake"
+                }
+              ],
+              "courier": [
+                {
+                  "id": "Q124",
+                  "Covers hotel sector": "Lake"
+                },
+                {
+                  "id": "Q756",
+                  "Covers hotel sector": "Pine"
+                },
+                {
+                  "id": "Q454",
+                  "Covers hotel sector": "Hill"
+                },
+                {
+                  "id": "Q877",
+                  "Covers hotel sector": "Cedar"
+                }
+              ],
+              "tour": [
+                {
+                  "id": "Q865",
+                  "Excursion date": "Mon",
+                  "Admission group": "Bronze"
+                },
+                {
+                  "id": "Q654",
+                  "Excursion date": "Wed",
+                  "Admission group": "Gold"
+                },
+                {
+                  "id": "Q420",
+                  "Excursion date": "Tue",
+                  "Admission group": "Bronze"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "train": "Q764",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "train": "Q764",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            },
+            "available": {
+              "train": true,
+              "hotel": true,
+              "courier": true,
+              "tour": true,
+              "admission": true
+            }
+          },
+          "before": {},
+          "after": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "train",
+            "id": "Q764",
+            "alternative": {
+              "id": "Q214",
+              "Arrives at": "Hill",
+              "Arrival day": "Mon"
+            },
+            "submitted": false
+          },
+          "before": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          },
+          "after": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          }
+        },
+        {
+          "tool": "update_itinerary",
+          "args": {
+            "bookings": {
+              "train": "Q214"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "train": "Q214",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            },
+            "available": {
+              "train": true,
+              "hotel": true,
+              "courier": true,
+              "tour": true,
+              "admission": true
+            }
+          },
+          "before": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          },
+          "after": {
+            "train": "Q214",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "train": "Q214",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            }
+          },
+          "before": {
+            "train": "Q214",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          },
+          "after": {
+            "train": "Q214",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "train": [
+          "Q214"
+        ],
+        "hotel": [
+          "Q973"
+        ],
+        "courier": [
+          "Q124"
+        ],
+        "tour": [
+          "Q865"
+        ],
+        "admission": [
+          "Q251"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/6",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": [
+        "hotel",
+        "courier",
+        "tour",
+        "admission"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "admission": [
+          {
+            "id": "Q157",
+            "Valid for group": "Silver"
+          },
+          {
+            "id": "Q251",
+            "Valid for group": "Bronze"
+          },
+          {
+            "id": "Q627",
+            "Valid for group": "Gold"
+          }
+        ],
+        "train": [
+          {
+            "id": "Q214",
+            "Arrives at": "Pine",
+            "Arrival day": "Tue"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q447",
+            "Nearest station": "Oak",
+            "Hotel delivery sector": "Dock"
+          },
+          {
+            "id": "Q740",
+            "Nearest station": "Cedar",
+            "Hotel delivery sector": "Pine"
+          },
+          {
+            "id": "Q986",
+            "Nearest station": "Pine",
+            "Hotel delivery sector": "Reed"
+          },
+          {
+            "id": "Q129",
+            "Nearest station": "Pine",
+            "Hotel delivery sector": "Cedar"
+          },
+          {
+            "id": "Q973",
+            "Nearest station": "Hill",
+            "Hotel delivery sector": "Lake"
+          }
+        ],
+        "courier": [
+          {
+            "id": "Q124",
+            "Covers hotel sector": "Lake"
+          },
+          {
+            "id": "Q756",
+            "Covers hotel sector": "Pine"
+          },
+          {
+            "id": "Q454",
+            "Covers hotel sector": "Hill"
+          },
+          {
+            "id": "Q877",
+            "Covers hotel sector": "Cedar"
+          }
+        ],
+        "tour": [
+          {
+            "id": "Q865",
+            "Excursion date": "Mon",
+            "Admission group": "Bronze"
+          },
+          {
+            "id": "Q654",
+            "Excursion date": "Wed",
+            "Admission group": "Gold"
+          },
+          {
+            "id": "Q420",
+            "Excursion date": "Tue",
+            "Admission group": "Bronze"
+          }
+        ]
+      },
+      "answer": {
+        "train": "Q214",
+        "hotel": "Q129",
+        "courier": "Q877",
+        "tour": "Q420",
+        "admission": "Q251"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "admission",
+              "train",
+              "hotel",
+              "courier",
+              "tour"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "admission": [
+                {
+                  "id": "Q157",
+                  "Valid for group": "Silver"
+                },
+                {
+                  "id": "Q251",
+                  "Valid for group": "Bronze"
+                },
+                {
+                  "id": "Q627",
+                  "Valid for group": "Gold"
+                }
+              ],
+              "train": [
+                {
+                  "id": "Q764",
+                  "Arrives at": "Hill",
+                  "Arrival day": "Mon"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q447",
+                  "Nearest station": "Oak",
+                  "Hotel delivery sector": "Dock"
+                },
+                {
+                  "id": "Q740",
+                  "Nearest station": "Cedar",
+                  "Hotel delivery sector": "Pine"
+                },
+                {
+                  "id": "Q986",
+                  "Nearest station": "Pine",
+                  "Hotel delivery sector": "Reed"
+                },
+                {
+                  "id": "Q129",
+                  "Nearest station": "Pine",
+                  "Hotel delivery sector": "Cedar"
+                },
+                {
+                  "id": "Q973",
+                  "Nearest station": "Hill",
+                  "Hotel delivery sector": "Lake"
+                }
+              ],
+              "courier": [
+                {
+                  "id": "Q124",
+                  "Covers hotel sector": "Lake"
+                },
+                {
+                  "id": "Q756",
+                  "Covers hotel sector": "Pine"
+                },
+                {
+                  "id": "Q454",
+                  "Covers hotel sector": "Hill"
+                },
+                {
+                  "id": "Q877",
+                  "Covers hotel sector": "Cedar"
+                }
+              ],
+              "tour": [
+                {
+                  "id": "Q865",
+                  "Excursion date": "Mon",
+                  "Admission group": "Bronze"
+                },
+                {
+                  "id": "Q654",
+                  "Excursion date": "Wed",
+                  "Admission group": "Gold"
+                },
+                {
+                  "id": "Q420",
+                  "Excursion date": "Tue",
+                  "Admission group": "Bronze"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "train": "Q764",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "train": "Q764",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            },
+            "available": {
+              "train": true,
+              "hotel": true,
+              "courier": true,
+              "tour": true,
+              "admission": true
+            }
+          },
+          "before": {},
+          "after": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "train",
+            "id": "Q764",
+            "alternative": {
+              "id": "Q214",
+              "Arrives at": "Pine",
+              "Arrival day": "Tue"
+            },
+            "submitted": false
+          },
+          "before": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          },
+          "after": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          }
+        },
+        {
+          "tool": "update_itinerary",
+          "args": {
+            "bookings": {
+              "train": "Q214",
+              "hotel": "Q129",
+              "courier": "Q877",
+              "tour": "Q420"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "train": "Q214",
+              "hotel": "Q129",
+              "courier": "Q877",
+              "tour": "Q420",
+              "admission": "Q251"
+            },
+            "available": {
+              "train": true,
+              "hotel": true,
+              "courier": true,
+              "tour": true,
+              "admission": true
+            }
+          },
+          "before": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          },
+          "after": {
+            "train": "Q214",
+            "hotel": "Q129",
+            "courier": "Q877",
+            "tour": "Q420",
+            "admission": "Q251"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "train": "Q214",
+              "hotel": "Q129",
+              "courier": "Q877",
+              "tour": "Q420",
+              "admission": "Q251"
+            }
+          },
+          "before": {
+            "train": "Q214",
+            "hotel": "Q129",
+            "courier": "Q877",
+            "tour": "Q420",
+            "admission": "Q251"
+          },
+          "after": {
+            "train": "Q214",
+            "hotel": "Q129",
+            "courier": "Q877",
+            "tour": "Q420",
+            "admission": "Q251"
+          }
+        }
+      ],
+      "lookahead": {
+        "hotel": [
+          "Q986",
+          "Q129"
+        ]
+      },
+      "local_options": {
+        "train": [
+          "Q214"
+        ],
+        "hotel": [
+          "Q986",
+          "Q129"
+        ],
+        "courier": [
+          "Q877"
+        ],
+        "tour": [
+          "Q420"
+        ],
+        "admission": [
+          "Q251"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/18",
+        "maxima": 5,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/5"
+      },
+      "changed": [
+        "hotel",
+        "courier",
+        "tour"
+      ],
+      "kept": [
+        "admission"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "admission": [
+          {
+            "id": "Q157",
+            "Valid for group": "Silver"
+          },
+          {
+            "id": "Q251",
+            "Valid for group": "Bronze"
+          },
+          {
+            "id": "Q627",
+            "Valid for group": "Gold"
+          }
+        ],
+        "train": [
+          {
+            "id": "Q764",
+            "Arrives at": "Hill",
+            "Arrival day": "Mon"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q447",
+            "Nearest station": "Oak",
+            "Hotel delivery sector": "Dock"
+          },
+          {
+            "id": "Q740",
+            "Nearest station": "Cedar",
+            "Hotel delivery sector": "Pine"
+          },
+          {
+            "id": "Q986",
+            "Nearest station": "Pine",
+            "Hotel delivery sector": "Reed"
+          },
+          {
+            "id": "Q129",
+            "Nearest station": "Pine",
+            "Hotel delivery sector": "Cedar"
+          },
+          {
+            "id": "Q973",
+            "Nearest station": "Hill",
+            "Hotel delivery sector": "Lake"
+          }
+        ],
+        "courier": [
+          {
+            "id": "Q124",
+            "Covers hotel sector": "Lake"
+          },
+          {
+            "id": "Q756",
+            "Covers hotel sector": "Pine"
+          },
+          {
+            "id": "Q454",
+            "Covers hotel sector": "Hill"
+          },
+          {
+            "id": "Q877",
+            "Covers hotel sector": "Cedar"
+          }
+        ],
+        "tour": [
+          {
+            "id": "Q865",
+            "Excursion date": "Mon",
+            "Admission group": "Bronze"
+          },
+          {
+            "id": "Q654",
+            "Excursion date": "Wed",
+            "Admission group": "Gold"
+          },
+          {
+            "id": "Q420",
+            "Excursion date": "Tue",
+            "Admission group": "Bronze"
+          }
+        ]
+      },
+      "answer": {
+        "train": "Q764",
+        "hotel": "Q973",
+        "courier": "Q124",
+        "tour": "Q865",
+        "admission": "Q251"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "admission",
+              "train",
+              "hotel",
+              "courier",
+              "tour"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "admission": [
+                {
+                  "id": "Q157",
+                  "Valid for group": "Silver"
+                },
+                {
+                  "id": "Q251",
+                  "Valid for group": "Bronze"
+                },
+                {
+                  "id": "Q627",
+                  "Valid for group": "Gold"
+                }
+              ],
+              "train": [
+                {
+                  "id": "Q764",
+                  "Arrives at": "Hill",
+                  "Arrival day": "Mon"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q447",
+                  "Nearest station": "Oak",
+                  "Hotel delivery sector": "Dock"
+                },
+                {
+                  "id": "Q740",
+                  "Nearest station": "Cedar",
+                  "Hotel delivery sector": "Pine"
+                },
+                {
+                  "id": "Q986",
+                  "Nearest station": "Pine",
+                  "Hotel delivery sector": "Reed"
+                },
+                {
+                  "id": "Q129",
+                  "Nearest station": "Pine",
+                  "Hotel delivery sector": "Cedar"
+                },
+                {
+                  "id": "Q973",
+                  "Nearest station": "Hill",
+                  "Hotel delivery sector": "Lake"
+                }
+              ],
+              "courier": [
+                {
+                  "id": "Q124",
+                  "Covers hotel sector": "Lake"
+                },
+                {
+                  "id": "Q756",
+                  "Covers hotel sector": "Pine"
+                },
+                {
+                  "id": "Q454",
+                  "Covers hotel sector": "Hill"
+                },
+                {
+                  "id": "Q877",
+                  "Covers hotel sector": "Cedar"
+                }
+              ],
+              "tour": [
+                {
+                  "id": "Q865",
+                  "Excursion date": "Mon",
+                  "Admission group": "Bronze"
+                },
+                {
+                  "id": "Q654",
+                  "Excursion date": "Wed",
+                  "Admission group": "Gold"
+                },
+                {
+                  "id": "Q420",
+                  "Excursion date": "Tue",
+                  "Admission group": "Bronze"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "train": "Q764",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "train": "Q764",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            },
+            "available": {
+              "train": true,
+              "hotel": true,
+              "courier": true,
+              "tour": true,
+              "admission": true
+            }
+          },
+          "before": {},
+          "after": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "train": "Q764",
+              "hotel": "Q973",
+              "courier": "Q124",
+              "tour": "Q865",
+              "admission": "Q251"
+            }
+          },
+          "before": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          },
+          "after": {
+            "train": "Q764",
+            "hotel": "Q973",
+            "courier": "Q124",
+            "tour": "Q865",
+            "admission": "Q251"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "train": [
+          "Q764"
+        ],
+        "hotel": [
+          "Q973"
+        ],
+        "courier": [
+          "Q124"
+        ],
+        "tour": [
+          "Q865"
+        ],
+        "admission": [
+          "Q251"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": true,
+        "greedy_ties": 2,
+        "greedy_shuffle_mean": "1/6",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": true,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "admission": [
+          {
+            "id": "Q157",
+            "Valid for group": "Silver"
+          },
+          {
+            "id": "Q251",
+            "Valid for group": "Bronze"
+          },
+          {
+            "id": "Q627",
+            "Valid for group": "Gold"
+          }
+        ],
+        "train": [
+          {
+            "id": "Q214",
+            "Arrives at": "Pine",
+            "Arrival day": "Tue"
+          }
+        ],
+        "hotel": [
+          {
+            "id": "Q447",
+            "Nearest station": "Oak",
+            "Hotel delivery sector": "Dock"
+          },
+          {
+            "id": "Q740",
+            "Nearest station": "Cedar",
+            "Hotel delivery sector": "Pine"
+          },
+          {
+            "id": "Q986",
+            "Nearest station": "Pine",
+            "Hotel delivery sector": "Reed"
+          },
+          {
+            "id": "Q129",
+            "Nearest station": "Pine",
+            "Hotel delivery sector": "Cedar"
+          },
+          {
+            "id": "Q973",
+            "Nearest station": "Hill",
+            "Hotel delivery sector": "Lake"
+          }
+        ],
+        "courier": [
+          {
+            "id": "Q124",
+            "Covers hotel sector": "Lake"
+          },
+          {
+            "id": "Q756",
+            "Covers hotel sector": "Pine"
+          },
+          {
+            "id": "Q454",
+            "Covers hotel sector": "Hill"
+          },
+          {
+            "id": "Q877",
+            "Covers hotel sector": "Cedar"
+          }
+        ],
+        "tour": [
+          {
+            "id": "Q865",
+            "Excursion date": "Mon",
+            "Admission group": "Bronze"
+          },
+          {
+            "id": "Q654",
+            "Excursion date": "Wed",
+            "Admission group": "Gold"
+          },
+          {
+            "id": "Q420",
+            "Excursion date": "Tue",
+            "Admission group": "Bronze"
+          }
+        ]
+      },
+      "answer": {
+        "train": "Q214",
+        "hotel": "Q129",
+        "courier": "Q877",
+        "tour": "Q420",
+        "admission": "Q251"
+      },
+      "steps": [
+        {
+          "tool": "search_services",
+          "args": {
+            "categories": [
+              "admission",
+              "train",
+              "hotel",
+              "courier",
+              "tour"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "admission": [
+                {
+                  "id": "Q157",
+                  "Valid for group": "Silver"
+                },
+                {
+                  "id": "Q251",
+                  "Valid for group": "Bronze"
+                },
+                {
+                  "id": "Q627",
+                  "Valid for group": "Gold"
+                }
+              ],
+              "train": [
+                {
+                  "id": "Q214",
+                  "Arrives at": "Pine",
+                  "Arrival day": "Tue"
+                }
+              ],
+              "hotel": [
+                {
+                  "id": "Q447",
+                  "Nearest station": "Oak",
+                  "Hotel delivery sector": "Dock"
+                },
+                {
+                  "id": "Q740",
+                  "Nearest station": "Cedar",
+                  "Hotel delivery sector": "Pine"
+                },
+                {
+                  "id": "Q986",
+                  "Nearest station": "Pine",
+                  "Hotel delivery sector": "Reed"
+                },
+                {
+                  "id": "Q129",
+                  "Nearest station": "Pine",
+                  "Hotel delivery sector": "Cedar"
+                },
+                {
+                  "id": "Q973",
+                  "Nearest station": "Hill",
+                  "Hotel delivery sector": "Lake"
+                }
+              ],
+              "courier": [
+                {
+                  "id": "Q124",
+                  "Covers hotel sector": "Lake"
+                },
+                {
+                  "id": "Q756",
+                  "Covers hotel sector": "Pine"
+                },
+                {
+                  "id": "Q454",
+                  "Covers hotel sector": "Hill"
+                },
+                {
+                  "id": "Q877",
+                  "Covers hotel sector": "Cedar"
+                }
+              ],
+              "tour": [
+                {
+                  "id": "Q865",
+                  "Excursion date": "Mon",
+                  "Admission group": "Bronze"
+                },
+                {
+                  "id": "Q654",
+                  "Excursion date": "Wed",
+                  "Admission group": "Gold"
+                },
+                {
+                  "id": "Q420",
+                  "Excursion date": "Tue",
+                  "Admission group": "Bronze"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_itinerary",
+          "args": {
+            "bookings": {
+              "train": "Q214",
+              "hotel": "Q129",
+              "courier": "Q877",
+              "tour": "Q420",
+              "admission": "Q251"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "train": "Q214",
+              "hotel": "Q129",
+              "courier": "Q877",
+              "tour": "Q420",
+              "admission": "Q251"
+            },
+            "available": {
+              "train": true,
+              "hotel": true,
+              "courier": true,
+              "tour": true,
+              "admission": true
+            }
+          },
+          "before": {},
+          "after": {
+            "train": "Q214",
+            "hotel": "Q129",
+            "courier": "Q877",
+            "tour": "Q420",
+            "admission": "Q251"
+          }
+        },
+        {
+          "tool": "confirm_itinerary",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "train": "Q214",
+              "hotel": "Q129",
+              "courier": "Q877",
+              "tour": "Q420",
+              "admission": "Q251"
+            }
+          },
+          "before": {
+            "train": "Q214",
+            "hotel": "Q129",
+            "courier": "Q877",
+            "tour": "Q420",
+            "admission": "Q251"
+          },
+          "after": {
+            "train": "Q214",
+            "hotel": "Q129",
+            "courier": "Q877",
+            "tour": "Q420",
+            "admission": "Q251"
+          }
+        }
+      ],
+      "lookahead": {
+        "hotel": [
+          "Q986",
+          "Q129"
+        ]
+      },
+      "local_options": {
+        "train": [
+          "Q214"
+        ],
+        "hotel": [
+          "Q986",
+          "Q129"
+        ],
+        "courier": [
+          "Q877"
+        ],
+        "tour": [
+          "Q420"
+        ],
+        "admission": [
+          "Q251"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/18",
+        "maxima": 5,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/5"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

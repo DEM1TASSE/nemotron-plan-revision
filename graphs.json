@@ -1,0 +1,813 @@
+[
+  {
+    "code": "C1",
+    "domain": "travel",
+    "slots": [
+      "flight",
+      "hotel",
+      "shuttle",
+      "pass"
+    ],
+    "zhslots": [
+      "航班",
+      "酒店",
+      "接驳车",
+      "车票"
+    ],
+    "edges": [
+      [
+        "flight",
+        "hotel",
+        "arrival_zone"
+      ],
+      [
+        "hotel",
+        "shuttle",
+        "boarding_stop"
+      ],
+      [
+        "shuttle",
+        "pass",
+        "fare_system"
+      ]
+    ],
+    "trigger": "flight"
+  },
+  {
+    "code": "C2",
+    "domain": "shopping",
+    "slots": [
+      "camera",
+      "lens",
+      "filter",
+      "cap"
+    ],
+    "zhslots": [
+      "相机",
+      "镜头",
+      "滤镜",
+      "滤镜盖"
+    ],
+    "edges": [
+      [
+        "camera",
+        "lens",
+        "lens_mount"
+      ],
+      [
+        "lens",
+        "filter",
+        "thread_mm"
+      ],
+      [
+        "filter",
+        "cap",
+        "front_rim_mm"
+      ]
+    ],
+    "trigger": "camera"
+  },
+  {
+    "code": "C3",
+    "domain": "deployment",
+    "slots": [
+      "app",
+      "runtime",
+      "library",
+      "plugin",
+      "config"
+    ],
+    "zhslots": [
+      "应用",
+      "运行时",
+      "库",
+      "插件",
+      "配置"
+    ],
+    "edges": [
+      [
+        "app",
+        "runtime",
+        "runtime_line"
+      ],
+      [
+        "runtime",
+        "library",
+        "binary_abi"
+      ],
+      [
+        "library",
+        "plugin",
+        "plugin_api"
+      ],
+      [
+        "plugin",
+        "config",
+        "schema"
+      ]
+    ],
+    "trigger": "app"
+  },
+  {
+    "code": "C4",
+    "domain": "logistics",
+    "slots": [
+      "warehouse",
+      "hub",
+      "carrier",
+      "label"
+    ],
+    "zhslots": [
+      "仓库",
+      "转运中心",
+      "承运商",
+      "面单"
+    ],
+    "edges": [
+      [
+        "warehouse",
+        "hub",
+        "outbound_region"
+      ],
+      [
+        "hub",
+        "carrier",
+        "collection_lane"
+      ],
+      [
+        "carrier",
+        "label",
+        "label_format"
+      ]
+    ],
+    "trigger": "hub"
+  },
+  {
+    "code": "F1",
+    "domain": "travel",
+    "slots": [
+      "flight",
+      "hotel",
+      "pickup",
+      "dinner"
+    ],
+    "zhslots": [
+      "航班",
+      "酒店",
+      "接机",
+      "晚餐"
+    ],
+    "edges": [
+      [
+        "flight",
+        "hotel",
+        "arrival_night"
+      ],
+      [
+        "flight",
+        "pickup",
+        "terminal"
+      ],
+      [
+        "flight",
+        "dinner",
+        "dinner_window"
+      ]
+    ],
+    "trigger": "flight"
+  },
+  {
+    "code": "F2",
+    "domain": "shopping",
+    "slots": [
+      "laptop",
+      "sleeve",
+      "dock",
+      "adapter"
+    ],
+    "zhslots": [
+      "电脑",
+      "保护套",
+      "扩展坞",
+      "电源"
+    ],
+    "edges": [
+      [
+        "laptop",
+        "sleeve",
+        "chassis_inches"
+      ],
+      [
+        "laptop",
+        "dock",
+        "data_port"
+      ],
+      [
+        "laptop",
+        "adapter",
+        "power_profile"
+      ]
+    ],
+    "trigger": "laptop"
+  },
+  {
+    "code": "F3",
+    "domain": "deployment",
+    "slots": [
+      "runtime",
+      "debugger",
+      "metrics",
+      "tests",
+      "package"
+    ],
+    "zhslots": [
+      "运行时",
+      "调试器",
+      "监控",
+      "测试工具",
+      "二进制包"
+    ],
+    "edges": [
+      [
+        "runtime",
+        "debugger",
+        "debug_protocol"
+      ],
+      [
+        "runtime",
+        "metrics",
+        "telemetry_api"
+      ],
+      [
+        "runtime",
+        "tests",
+        "runner_api"
+      ],
+      [
+        "runtime",
+        "package",
+        "architecture"
+      ]
+    ],
+    "trigger": "runtime"
+  },
+  {
+    "code": "F4",
+    "domain": "logistics",
+    "slots": [
+      "lot",
+      "packaging",
+      "storage",
+      "transport"
+    ],
+    "zhslots": [
+      "批次",
+      "包装",
+      "仓储",
+      "运输"
+    ],
+    "edges": [
+      [
+        "lot",
+        "packaging",
+        "pack_class"
+      ],
+      [
+        "lot",
+        "storage",
+        "storage_class"
+      ],
+      [
+        "lot",
+        "transport",
+        "lane_class"
+      ]
+    ],
+    "trigger": "lot"
+  },
+  {
+    "code": "T1",
+    "domain": "travel",
+    "slots": [
+      "train",
+      "hotel",
+      "courier",
+      "tour",
+      "admission"
+    ],
+    "zhslots": [
+      "列车",
+      "酒店",
+      "行李配送",
+      "游览",
+      "门票"
+    ],
+    "edges": [
+      [
+        "train",
+        "hotel",
+        "station"
+      ],
+      [
+        "hotel",
+        "courier",
+        "reception_area"
+      ],
+      [
+        "train",
+        "tour",
+        "tour_day"
+      ],
+      [
+        "tour",
+        "admission",
+        "ticket_group"
+      ]
+    ],
+    "trigger": "train"
+  },
+  {
+    "code": "T2",
+    "domain": "shopping",
+    "slots": [
+      "body",
+      "lens",
+      "hood",
+      "battery",
+      "charger"
+    ],
+    "zhslots": [
+      "机身",
+      "镜头",
+      "遮光罩",
+      "电池",
+      "充电器"
+    ],
+    "edges": [
+      [
+        "body",
+        "lens",
+        "mount"
+      ],
+      [
+        "lens",
+        "hood",
+        "hood_fit"
+      ],
+      [
+        "body",
+        "battery",
+        "battery_family"
+      ],
+      [
+        "battery",
+        "charger",
+        "charger_slot"
+      ]
+    ],
+    "trigger": "body"
+  },
+  {
+    "code": "T3",
+    "domain": "deployment",
+    "slots": [
+      "image",
+      "compiler",
+      "linker",
+      "reader",
+      "monitor"
+    ],
+    "zhslots": [
+      "镜像",
+      "编译器",
+      "链接器",
+      "符号读取器",
+      "监控"
+    ],
+    "edges": [
+      [
+        "image",
+        "compiler",
+        "toolchain"
+      ],
+      [
+        "compiler",
+        "linker",
+        "object_format"
+      ],
+      [
+        "linker",
+        "reader",
+        "symbols"
+      ],
+      [
+        "image",
+        "monitor",
+        "telemetry"
+      ]
+    ],
+    "trigger": "image"
+  },
+  {
+    "code": "T4",
+    "domain": "logistics",
+    "slots": [
+      "factory",
+      "warehouse",
+      "pickup",
+      "carrier",
+      "label"
+    ],
+    "zhslots": [
+      "生产点",
+      "仓库",
+      "取货时段",
+      "承运商",
+      "面单"
+    ],
+    "edges": [
+      [
+        "factory",
+        "warehouse",
+        "region"
+      ],
+      [
+        "warehouse",
+        "pickup",
+        "gate_slot"
+      ],
+      [
+        "warehouse",
+        "carrier",
+        "service_area"
+      ],
+      [
+        "carrier",
+        "label",
+        "form_code"
+      ]
+    ],
+    "trigger": "warehouse"
+  },
+  {
+    "code": "D1",
+    "domain": "travel",
+    "slots": [
+      "flight",
+      "hotel",
+      "car",
+      "voucher"
+    ],
+    "zhslots": [
+      "航班",
+      "酒店",
+      "机场用车",
+      "接送券"
+    ],
+    "edges": [
+      [
+        "flight",
+        "hotel",
+        "zone"
+      ],
+      [
+        "flight",
+        "car",
+        "terminal"
+      ],
+      [
+        "hotel",
+        "voucher",
+        "district"
+      ],
+      [
+        "car",
+        "voucher",
+        "operator"
+      ]
+    ],
+    "trigger": "flight"
+  },
+  {
+    "code": "D2",
+    "domain": "shopping",
+    "slots": [
+      "bundle",
+      "cpu",
+      "gpu",
+      "psu"
+    ],
+    "zhslots": [
+      "机箱",
+      "处理器套件",
+      "显卡",
+      "电源"
+    ],
+    "edges": [
+      [
+        "bundle",
+        "cpu",
+        "socket"
+      ],
+      [
+        "bundle",
+        "gpu",
+        "bay_width"
+      ],
+      [
+        "cpu",
+        "psu",
+        "cpu_plug"
+      ],
+      [
+        "gpu",
+        "psu",
+        "gpu_plug"
+      ]
+    ],
+    "trigger": "bundle"
+  },
+  {
+    "code": "D3",
+    "domain": "deployment",
+    "slots": [
+      "app",
+      "runtime",
+      "database",
+      "connector",
+      "settings"
+    ],
+    "zhslots": [
+      "应用",
+      "运行时",
+      "数据库",
+      "连接器",
+      "设置"
+    ],
+    "edges": [
+      [
+        "app",
+        "runtime",
+        "runtime_family"
+      ],
+      [
+        "app",
+        "database",
+        "engine"
+      ],
+      [
+        "runtime",
+        "connector",
+        "vm_api"
+      ],
+      [
+        "database",
+        "connector",
+        "driver_protocol"
+      ],
+      [
+        "connector",
+        "settings",
+        "file_schema"
+      ]
+    ],
+    "trigger": "app"
+  },
+  {
+    "code": "D4",
+    "domain": "logistics",
+    "slots": [
+      "lot",
+      "package",
+      "vehicle",
+      "rig"
+    ],
+    "zhslots": [
+      "货批",
+      "包装",
+      "车辆",
+      "装卸设备"
+    ],
+    "edges": [
+      [
+        "lot",
+        "package",
+        "pack_profile"
+      ],
+      [
+        "lot",
+        "vehicle",
+        "cargo_class"
+      ],
+      [
+        "package",
+        "rig",
+        "handling"
+      ],
+      [
+        "vehicle",
+        "rig",
+        "loading_side"
+      ]
+    ],
+    "trigger": "lot"
+  },
+  {
+    "code": "M1",
+    "domain": "travel",
+    "slots": [
+      "flight",
+      "hotel",
+      "car",
+      "permit",
+      "breakfast"
+    ],
+    "zhslots": [
+      "航班",
+      "酒店",
+      "租车",
+      "停车证",
+      "早餐"
+    ],
+    "edges": [
+      [
+        "flight",
+        "hotel",
+        "arrival_zone"
+      ],
+      [
+        "flight",
+        "car",
+        "rental_desk"
+      ],
+      [
+        "hotel",
+        "permit",
+        "garage"
+      ],
+      [
+        "car",
+        "permit",
+        "vehicle_class"
+      ],
+      [
+        "hotel",
+        "breakfast",
+        "meal_plan"
+      ]
+    ],
+    "trigger": "flight"
+  },
+  {
+    "code": "M2",
+    "domain": "shopping",
+    "slots": [
+      "board",
+      "cpu",
+      "gpu",
+      "cooler",
+      "bracket",
+      "memory"
+    ],
+    "zhslots": [
+      "主板",
+      "处理器",
+      "显卡",
+      "散热器",
+      "安装套件",
+      "内存"
+    ],
+    "edges": [
+      [
+        "board",
+        "cpu",
+        "cpu_socket"
+      ],
+      [
+        "board",
+        "gpu",
+        "card_slot"
+      ],
+      [
+        "cpu",
+        "cooler",
+        "heat_class"
+      ],
+      [
+        "gpu",
+        "cooler",
+        "clearance"
+      ],
+      [
+        "cooler",
+        "bracket",
+        "bracket_fit"
+      ],
+      [
+        "cpu",
+        "memory",
+        "memory_class"
+      ]
+    ],
+    "trigger": "board"
+  },
+  {
+    "code": "M3",
+    "domain": "deployment",
+    "slots": [
+      "runtime",
+      "database",
+      "adapter",
+      "config",
+      "profiler"
+    ],
+    "zhslots": [
+      "运行时",
+      "数据库",
+      "适配器",
+      "配置",
+      "分析器"
+    ],
+    "edges": [
+      [
+        "runtime",
+        "adapter",
+        "host_abi"
+      ],
+      [
+        "database",
+        "adapter",
+        "db_api"
+      ],
+      [
+        "adapter",
+        "config",
+        "schema"
+      ],
+      [
+        "runtime",
+        "profiler",
+        "debug_api"
+      ]
+    ],
+    "trigger": "runtime"
+  },
+  {
+    "code": "M4",
+    "domain": "logistics",
+    "slots": [
+      "lot",
+      "carton",
+      "truck",
+      "team",
+      "slot",
+      "pass"
+    ],
+    "zhslots": [
+      "货批",
+      "包装箱",
+      "车辆",
+      "团队",
+      "装卸时段",
+      "通行证"
+    ],
+    "edges": [
+      [
+        "lot",
+        "carton",
+        "carton_kind"
+      ],
+      [
+        "lot",
+        "truck",
+        "vehicle_type"
+      ],
+      [
+        "lot",
+        "team",
+        "handling_grade"
+      ],
+      [
+        "carton",
+        "slot",
+        "dock_type"
+      ],
+      [
+        "truck",
+        "slot",
+        "truck_bay"
+      ],
+      [
+        "team",
+        "slot",
+        "shift"
+      ],
+      [
+        "slot",
+        "pass",
+        "gate"
+      ]
+    ],
+    "trigger": "lot"
+  }
+]

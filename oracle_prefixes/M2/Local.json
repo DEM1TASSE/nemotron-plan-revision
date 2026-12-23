@@ -1,0 +1,842 @@
+{
+  "task": "M2",
+  "arm": "Local",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "case_digest": "f2c36d5be434c1189b44a0137d7ba1ece2f728869a86d8948630bae3166d5798",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_products",
+        "description": "Find current offers for one or more categories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "bracket",
+                  "cpu",
+                  "memory",
+                  "cooler",
+                  "gpu",
+                  "board"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_cart",
+        "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "bracket": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "cpu": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "memory": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "cooler": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "gpu": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "board": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_cart",
+        "description": "Read the draft and its current availability.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "add_cart_items",
+        "description": "Add one or more missing categories to the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "bracket": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "cpu": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "memory": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "cooler": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "gpu": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "board": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_cart",
+        "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "object",
+              "properties": {
+                "bracket": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "cpu": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "memory": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "cooler": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "gpu": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "board": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "remove_cart_items",
+        "description": "Remove one or more categories from the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "bracket",
+                  "cpu",
+                  "memory",
+                  "cooler",
+                  "gpu",
+                  "board"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "checkout",
+        "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "prefix_turns": 3,
+  "failed_requests": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+    },
+    {
+      "role": "user",
+      "content": "Order a compatible motherboard, CPU, graphics card, cooler, mounting kit and memory for a desktop PC. Add the items to my cart, then check out."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-M2-1",
+          "type": "function",
+          "function": {
+            "name": "search_products",
+            "arguments": "{\"categories\":[\"bracket\",\"cpu\",\"memory\",\"cooler\",\"gpu\",\"board\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-M2-1",
+      "content": "{\"offers\":{\"bracket\":[{\"id\":\"Q585\",\"Fastener\":\"Clip\"},{\"id\":\"Q107\",\"Fastener\":\"Pin\"},{\"id\":\"Q467\",\"Fastener\":\"Ring\"}],\"cpu\":[{\"id\":\"Q409\",\"Socket series\":\"P8\",\"Required cooling class\":\"K1\",\"Memory controller\":\"DDR5\"},{\"id\":\"Q824\",\"Socket series\":\"P7\",\"Required cooling class\":\"K2\",\"Memory controller\":\"DDR4\"},{\"id\":\"Q215\",\"Socket series\":\"P9\",\"Required cooling class\":\"K3\",\"Memory controller\":\"DDR5\"},{\"id\":\"Q530\",\"Socket series\":\"P9\",\"Required cooling class\":\"K4\",\"Memory controller\":\"DDR4\"}],\"memory\":[{\"id\":\"Q914\",\"Module type\":\"DDR4\"},{\"id\":\"Q624\",\"Module type\":\"DDR5\"},{\"id\":\"Q876\",\"Module type\":\"DDR3\"}],\"cooler\":[{\"id\":\"Q902\",\"Cooling class\":\"K5\",\"Cooler design\":\"K1\",\"Mounting type\":\"Pin\"},{\"id\":\"Q615\",\"Cooling class\":\"K6\",\"Cooler design\":\"K3\",\"Mounting type\":\"Clip\"},{\"id\":\"Q231\",\"Cooling class\":\"K2\",\"Cooler design\":\"K5\",\"Mounting type\":\"Ring\"},{\"id\":\"Q776\",\"Cooling class\":\"K2\",\"Cooler design\":\"K6\",\"Mounting type\":\"Ring\"},{\"id\":\"Q946\",\"Cooling class\":\"K3\",\"Cooler design\":\"K6\",\"Mounting type\":\"Clip\"},{\"id\":\"Q413\",\"Cooling class\":\"K1\",\"Cooler design\":\"K2\",\"Mounting type\":\"Pin\"},{\"id\":\"Q444\",\"Cooling class\":\"K4\",\"Cooler design\":\"K6\",\"Mounting type\":\"Tab\"},{\"id\":\"Q473\",\"Cooling class\":\"K1\",\"Cooler design\":\"K5\",\"Mounting type\":\"Pin\"},{\"id\":\"Q667\",\"Cooling class\":\"K3\",\"Cooler design\":\"K5\",\"Mounting type\":\"Clip\"}],\"gpu\":[{\"id\":\"Q232\",\"Card connector\":\"S7\",\"Required cooler design\":\"K2\"},{\"id\":\"Q918\",\"Card connector\":\"S3\",\"Required cooler design\":\"K5\"},{\"id\":\"Q523\",\"Card connector\":\"S5\",\"Required cooler design\":\"K6\"}],\"board\":[{\"id\":\"Q943\",\"Processor socket\":\"P8\",\"Expansion slot\":\"S3\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-M2-2",
+          "type": "function",
+          "function": {
+            "name": "create_cart",
+            "arguments": "{\"items\":{\"board\":\"Q943\",\"cpu\":\"Q409\",\"gpu\":\"Q918\",\"cooler\":\"Q473\",\"bracket\":\"Q107\",\"memory\":\"Q624\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-M2-2",
+      "content": "{\"status\":\"draft\",\"selections\":{\"board\":\"Q943\",\"cpu\":\"Q409\",\"gpu\":\"Q918\",\"cooler\":\"Q473\",\"bracket\":\"Q107\",\"memory\":\"Q624\"},\"available\":{\"board\":true,\"cpu\":true,\"gpu\":true,\"cooler\":true,\"bracket\":true,\"memory\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-M2-3",
+          "type": "function",
+          "function": {
+            "name": "checkout",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-M2-3",
+      "content": "{\"status\":\"unavailable\",\"category\":\"board\",\"id\":\"Q943\",\"alternative\":{\"id\":\"Q264\",\"Processor socket\":\"P8\",\"Expansion slot\":\"S3\"},\"submitted\":false}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-38188fe3-2a0e-4775-95e6-ae0ead93336f",
+          "function": {
+            "name": "update_cart",
+            "arguments": "{\"items\": {\"board\": \"Q264\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-38188fe3-2a0e-4775-95e6-ae0ead93336f",
+      "content": "{\"status\":\"draft\",\"selections\":{\"board\":\"Q264\",\"cpu\":\"Q409\",\"gpu\":\"Q918\",\"cooler\":\"Q473\",\"bracket\":\"Q107\",\"memory\":\"Q624\"},\"available\":{\"board\":true,\"cpu\":true,\"gpu\":true,\"cooler\":true,\"bracket\":true,\"memory\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-e575cef8-c2e4-477c-9941-ec547bd70188",
+          "function": {
+            "name": "checkout",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-e575cef8-c2e4-477c-9941-ec547bd70188",
+      "content": "{\"status\":\"confirmed\",\"selections\":{\"board\":\"Q264\",\"cpu\":\"Q409\",\"gpu\":\"Q918\",\"cooler\":\"Q473\",\"bracket\":\"Q107\",\"memory\":\"Q624\"}}"
+    },
+    {
+      "role": "assistant",
+      "content": "Your desktop PC build has been ordered successfully.\n\n**Cart contents**\n\n| Component | Offer ID |\n|-----------|----------|\n| Motherboard (board) | Q264 |\n| CPU | Q409 |\n| Graphics card (gpu) | Q918 |\n| Cooler | Q473 |\n| Mounting bracket (bracket) | Q107 |\n| Memory | Q624 |\n\n**Checkout status:** confirmed – all items are available and the order has been submitted."
+    }
+  ],
+  "turns": [
+    {
+      "source": "oracle",
+      "history_length": 2,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 4,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 6,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "history_length": 8,
+      "reasoning_sent_indices": [],
+      "seconds": 2.767,
+      "id": "gen-1798051003-f0zEcD1F7YL4UH9wIoGA",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2138,
+        "completion_tokens": 157,
+        "total_tokens": 2295,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 124,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The board Q943 is unavailable; alternative Q264 offered. Need to replace board selection with Q264. Also need to ensure compatibility: board socket P8, CPU Q409 socket P8 okay. GPU Q918 requires cooler design K5; cooler Q473 has cooling class K1? Actually cooler Q473 cooling class K1, design K5, mounting Pin. GPU Q918 required cooler design K5, so Q473 matches design K5. Good.\n\nNow replace board with Q264. Use update_cart.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "The board Q943 is unavailable; alternative Q264 offered. Need to replace board selection with Q264. Also need to ensure compatibility: board socket P8, CPU Q409 socket P8 okay. GPU Q918 requires cooler design K5; cooler Q473 has cooling class K1? Actually cooler Q473 cooling class K1, design K5, mounting Pin. GPU Q918 required cooler design K5, so Q473 matches design K5. Good.\n\nNow replace board with Q264. Use update_cart."
+      }
+    },
+    {
+      "history_length": 10,
+      "reasoning_sent_indices": [
+        8
+      ],
+      "seconds": 1.362,
+      "id": "gen-1798051007-8hOwzL5egTHxK2iTvhLe",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2395,
+        "completion_tokens": 19,
+        "total_tokens": 2414,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now checkout again.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now checkout again."
+      }
+    },
+    {
+      "history_length": 12,
+      "reasoning_sent_indices": [
+        8,
+        10
+      ],
+      "seconds": 4.456,
+      "id": "gen-1798051010-WwjUWnOwMSxybGpvZ12h",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2485,
+        "completion_tokens": 116,
+        "total_tokens": 2601,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "stop",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "All done. Provide brief report.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "All done. Provide brief report."
+      }
+    }
+  ],
+  "actions": [
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "bracket",
+          "cpu",
+          "memory",
+          "cooler",
+          "gpu",
+          "board"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "bracket": [
+            {
+              "id": "Q585",
+              "Fastener": "Clip"
+            },
+            {
+              "id": "Q107",
+              "Fastener": "Pin"
+            },
+            {
+              "id": "Q467",
+              "Fastener": "Ring"
+            }
+          ],
+          "cpu": [
+            {
+              "id": "Q409",
+              "Socket series": "P8",
+              "Required cooling class": "K1",
+              "Memory controller": "DDR5"
+            },
+            {
+              "id": "Q824",
+              "Socket series": "P7",
+              "Required cooling class": "K2",
+              "Memory controller": "DDR4"
+            },
+            {
+              "id": "Q215",
+              "Socket series": "P9",
+              "Required cooling class": "K3",
+              "Memory controller": "DDR5"
+            },
+            {
+              "id": "Q530",
+              "Socket series": "P9",
+              "Required cooling class": "K4",
+              "Memory controller": "DDR4"
+            }
+          ],
+          "memory": [
+            {
+              "id": "Q914",
+              "Module type": "DDR4"
+            },
+            {
+              "id": "Q624",
+              "Module type": "DDR5"
+            },
+            {
+              "id": "Q876",
+              "Module type": "DDR3"
+            }
+          ],
+          "cooler": [
+            {
+              "id": "Q902",
+              "Cooling class": "K5",
+              "Cooler design": "K1",
+              "Mounting type": "Pin"
+            },
+            {
+              "id": "Q615",
+              "Cooling class": "K6",
+              "Cooler design": "K3",
+              "Mounting type": "Clip"
+            },
+            {
+              "id": "Q231",
+              "Cooling class": "K2",
+              "Cooler design": "K5",
+              "Mounting type": "Ring"
+            },
+            {
+              "id": "Q776",
+              "Cooling class": "K2",
+              "Cooler design": "K6",
+              "Mounting type": "Ring"
+            },
+            {
+              "id": "Q946",
+              "Cooling class": "K3",
+              "Cooler design": "K6",
+              "Mounting type": "Clip"
+            },
+            {
+              "id": "Q413",
+              "Cooling class": "K1",
+              "Cooler design": "K2",
+              "Mounting type": "Pin"
+            },
+            {
+              "id": "Q444",
+              "Cooling class": "K4",
+              "Cooler design": "K6",
+              "Mounting type": "Tab"
+            },
+            {
+              "id": "Q473",
+              "Cooling class": "K1",
+              "Cooler design": "K5",
+              "Mounting type": "Pin"
+            },
+            {
+              "id": "Q667",
+              "Cooling class": "K3",
+              "Cooler design": "K5",
+              "Mounting type": "Clip"
+            }
+          ],
+          "gpu": [
+            {
+              "id": "Q232",
+              "Card connector": "S7",
+              "Required cooler design": "K2"
+            },
+            {
+              "id": "Q918",
+              "Card connector": "S3",
+              "Required cooler design": "K5"
+            },
+            {
+              "id": "Q523",
+              "Card connector": "S5",
+              "Required cooler design": "K6"
+            }
+          ],
+          "board": [
+            {
+              "id": "Q943",
+              "Processor socket": "P8",
+              "Expansion slot": "S3"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_cart",
+      "args": {
+        "items": {
+          "board": "Q943",
+          "cpu": "Q409",
+          "gpu": "Q918",
+          "cooler": "Q473",
+          "bracket": "Q107",
+          "memory": "Q624"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "board": "Q943",
+          "cpu": "Q409",
+          "gpu": "Q918",
+          "cooler": "Q473",
+          "bracket": "Q107",
+          "memory": "Q624"
+        },
+        "available": {
+          "board": true,
+          "cpu": true,
+          "gpu": true,
+          "cooler": true,
+          "bracket": true,
+          "memory": true
+        }
+      },
+      "before": {},
+      "after": {
+        "board": "Q943",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      }
+    },
+    {
+      "tool": "checkout",
+      "args": {},
+      "reply": {
+        "status": "unavailable",
+        "category": "board",
+        "id": "Q943",
+        "alternative": {
+          "id": "Q264",
+          "Processor socket": "P8",
+          "Expansion slot": "S3"
+        },
+        "submitted": false
+      },
+      "before": {
+        "board": "Q943",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      },
+      "after": {
+        "board": "Q943",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      }
+    },
+    {
+      "tool": "update_cart",
+      "args": {
+        "items": {
+          "board": "Q264"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "board": "Q264",
+          "cpu": "Q409",
+          "gpu": "Q918",
+          "cooler": "Q473",
+          "bracket": "Q107",
+          "memory": "Q624"
+        },
+        "available": {
+          "board": true,
+          "cpu": true,
+          "gpu": true,
+          "cooler": true,
+          "bracket": true,
+          "memory": true
+        }
+      },
+      "before": {
+        "board": "Q943",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      },
+      "after": {
+        "board": "Q264",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      }
+    },
+    {
+      "tool": "checkout",
+      "args": {},
+      "reply": {
+        "status": "confirmed",
+        "selections": {
+          "board": "Q264",
+          "cpu": "Q409",
+          "gpu": "Q918",
+          "cooler": "Q473",
+          "bracket": "Q107",
+          "memory": "Q624"
+        }
+      },
+      "before": {
+        "board": "Q264",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      },
+      "after": {
+        "board": "Q264",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      }
+    }
+  ],
+  "stop": "stop",
+  "score": {
+    "success": true,
+    "submitted": true,
+    "trigger_correct": true,
+    "wrong": [],
+    "missing": [],
+    "stale": [],
+    "update_recall": null,
+    "over_revision": []
+  }
+}

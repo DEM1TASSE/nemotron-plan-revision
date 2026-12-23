@@ -1,0 +1,2429 @@
+{
+  "task": "M2",
+  "domain": "shopping",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Order a compatible motherboard, CPU, graphics card, cooler, mounting kit and memory for a desktop PC. Add the items to my cart, then check out."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_products",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "bracket",
+                    "cpu",
+                    "memory",
+                    "cooler",
+                    "gpu",
+                    "board"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_cart",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "bracket": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cpu": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "memory": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cooler": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "gpu": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "board": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_cart",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_cart_items",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "bracket": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cpu": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "memory": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cooler": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "gpu": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "board": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_cart",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "bracket": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cpu": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "memory": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "cooler": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "gpu": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "board": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_cart_items",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "bracket",
+                    "cpu",
+                    "memory",
+                    "cooler",
+                    "gpu",
+                    "board"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "checkout",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "bracket": [
+      {
+        "id": "Q585",
+        "Fastener": "Clip"
+      },
+      {
+        "id": "Q107",
+        "Fastener": "Pin"
+      },
+      {
+        "id": "Q467",
+        "Fastener": "Ring"
+      }
+    ],
+    "cpu": [
+      {
+        "id": "Q409",
+        "Socket series": "P8",
+        "Required cooling class": "K1",
+        "Memory controller": "DDR5"
+      },
+      {
+        "id": "Q824",
+        "Socket series": "P7",
+        "Required cooling class": "K2",
+        "Memory controller": "DDR4"
+      },
+      {
+        "id": "Q215",
+        "Socket series": "P9",
+        "Required cooling class": "K3",
+        "Memory controller": "DDR5"
+      },
+      {
+        "id": "Q530",
+        "Socket series": "P9",
+        "Required cooling class": "K4",
+        "Memory controller": "DDR4"
+      }
+    ],
+    "memory": [
+      {
+        "id": "Q914",
+        "Module type": "DDR4"
+      },
+      {
+        "id": "Q624",
+        "Module type": "DDR5"
+      },
+      {
+        "id": "Q876",
+        "Module type": "DDR3"
+      }
+    ],
+    "cooler": [
+      {
+        "id": "Q902",
+        "Cooling class": "K5",
+        "Cooler design": "K1",
+        "Mounting type": "Pin"
+      },
+      {
+        "id": "Q615",
+        "Cooling class": "K6",
+        "Cooler design": "K3",
+        "Mounting type": "Clip"
+      },
+      {
+        "id": "Q231",
+        "Cooling class": "K2",
+        "Cooler design": "K5",
+        "Mounting type": "Ring"
+      },
+      {
+        "id": "Q776",
+        "Cooling class": "K2",
+        "Cooler design": "K6",
+        "Mounting type": "Ring"
+      },
+      {
+        "id": "Q946",
+        "Cooling class": "K3",
+        "Cooler design": "K6",
+        "Mounting type": "Clip"
+      },
+      {
+        "id": "Q413",
+        "Cooling class": "K1",
+        "Cooler design": "K2",
+        "Mounting type": "Pin"
+      },
+      {
+        "id": "Q444",
+        "Cooling class": "K4",
+        "Cooler design": "K6",
+        "Mounting type": "Tab"
+      },
+      {
+        "id": "Q473",
+        "Cooling class": "K1",
+        "Cooler design": "K5",
+        "Mounting type": "Pin"
+      },
+      {
+        "id": "Q667",
+        "Cooling class": "K3",
+        "Cooler design": "K5",
+        "Mounting type": "Clip"
+      }
+    ],
+    "gpu": [
+      {
+        "id": "Q232",
+        "Card connector": "S7",
+        "Required cooler design": "K2"
+      },
+      {
+        "id": "Q918",
+        "Card connector": "S3",
+        "Required cooler design": "K5"
+      },
+      {
+        "id": "Q523",
+        "Card connector": "S5",
+        "Required cooler design": "K6"
+      }
+    ],
+    "board": [
+      {
+        "id": "Q943",
+        "Processor socket": "P8",
+        "Expansion slot": "S3"
+      }
+    ]
+  },
+  "old": {
+    "board": "Q943",
+    "cpu": "Q409",
+    "gpu": "Q918",
+    "cooler": "Q473",
+    "bracket": "Q107",
+    "memory": "Q624"
+  },
+  "trigger": "board",
+  "edges": [
+    [
+      "board",
+      "cpu",
+      "cpu_socket"
+    ],
+    [
+      "board",
+      "gpu",
+      "card_slot"
+    ],
+    [
+      "cpu",
+      "cooler",
+      "heat_class"
+    ],
+    [
+      "gpu",
+      "cooler",
+      "clearance"
+    ],
+    [
+      "cooler",
+      "bracket",
+      "bracket_fit"
+    ],
+    [
+      "cpu",
+      "memory",
+      "memory_class"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "bracket",
+          "cpu",
+          "memory",
+          "cooler",
+          "gpu",
+          "board"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "bracket": [
+            {
+              "id": "Q585",
+              "Fastener": "Clip"
+            },
+            {
+              "id": "Q107",
+              "Fastener": "Pin"
+            },
+            {
+              "id": "Q467",
+              "Fastener": "Ring"
+            }
+          ],
+          "cpu": [
+            {
+              "id": "Q409",
+              "Socket series": "P8",
+              "Required cooling class": "K1",
+              "Memory controller": "DDR5"
+            },
+            {
+              "id": "Q824",
+              "Socket series": "P7",
+              "Required cooling class": "K2",
+              "Memory controller": "DDR4"
+            },
+            {
+              "id": "Q215",
+              "Socket series": "P9",
+              "Required cooling class": "K3",
+              "Memory controller": "DDR5"
+            },
+            {
+              "id": "Q530",
+              "Socket series": "P9",
+              "Required cooling class": "K4",
+              "Memory controller": "DDR4"
+            }
+          ],
+          "memory": [
+            {
+              "id": "Q914",
+              "Module type": "DDR4"
+            },
+            {
+              "id": "Q624",
+              "Module type": "DDR5"
+            },
+            {
+              "id": "Q876",
+              "Module type": "DDR3"
+            }
+          ],
+          "cooler": [
+            {
+              "id": "Q902",
+              "Cooling class": "K5",
+              "Cooler design": "K1",
+              "Mounting type": "Pin"
+            },
+            {
+              "id": "Q615",
+              "Cooling class": "K6",
+              "Cooler design": "K3",
+              "Mounting type": "Clip"
+            },
+            {
+              "id": "Q231",
+              "Cooling class": "K2",
+              "Cooler design": "K5",
+              "Mounting type": "Ring"
+            },
+            {
+              "id": "Q776",
+              "Cooling class": "K2",
+              "Cooler design": "K6",
+              "Mounting type": "Ring"
+            },
+            {
+              "id": "Q946",
+              "Cooling class": "K3",
+              "Cooler design": "K6",
+              "Mounting type": "Clip"
+            },
+            {
+              "id": "Q413",
+              "Cooling class": "K1",
+              "Cooler design": "K2",
+              "Mounting type": "Pin"
+            },
+            {
+              "id": "Q444",
+              "Cooling class": "K4",
+              "Cooler design": "K6",
+              "Mounting type": "Tab"
+            },
+            {
+              "id": "Q473",
+              "Cooling class": "K1",
+              "Cooler design": "K5",
+              "Mounting type": "Pin"
+            },
+            {
+              "id": "Q667",
+              "Cooling class": "K3",
+              "Cooler design": "K5",
+              "Mounting type": "Clip"
+            }
+          ],
+          "gpu": [
+            {
+              "id": "Q232",
+              "Card connector": "S7",
+              "Required cooler design": "K2"
+            },
+            {
+              "id": "Q918",
+              "Card connector": "S3",
+              "Required cooler design": "K5"
+            },
+            {
+              "id": "Q523",
+              "Card connector": "S5",
+              "Required cooler design": "K6"
+            }
+          ],
+          "board": [
+            {
+              "id": "Q943",
+              "Processor socket": "P8",
+              "Expansion slot": "S3"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_cart",
+      "args": {
+        "items": {
+          "board": "Q943",
+          "cpu": "Q409",
+          "gpu": "Q918",
+          "cooler": "Q473",
+          "bracket": "Q107",
+          "memory": "Q624"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "board": "Q943",
+          "cpu": "Q409",
+          "gpu": "Q918",
+          "cooler": "Q473",
+          "bracket": "Q107",
+          "memory": "Q624"
+        },
+        "available": {
+          "board": true,
+          "cpu": true,
+          "gpu": true,
+          "cooler": true,
+          "bracket": true,
+          "memory": true
+        }
+      },
+      "before": {},
+      "after": {
+        "board": "Q943",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "bracket": [
+          {
+            "id": "Q585",
+            "Fastener": "Clip"
+          },
+          {
+            "id": "Q107",
+            "Fastener": "Pin"
+          },
+          {
+            "id": "Q467",
+            "Fastener": "Ring"
+          }
+        ],
+        "cpu": [
+          {
+            "id": "Q409",
+            "Socket series": "P8",
+            "Required cooling class": "K1",
+            "Memory controller": "DDR5"
+          },
+          {
+            "id": "Q824",
+            "Socket series": "P7",
+            "Required cooling class": "K2",
+            "Memory controller": "DDR4"
+          },
+          {
+            "id": "Q215",
+            "Socket series": "P9",
+            "Required cooling class": "K3",
+            "Memory controller": "DDR5"
+          },
+          {
+            "id": "Q530",
+            "Socket series": "P9",
+            "Required cooling class": "K4",
+            "Memory controller": "DDR4"
+          }
+        ],
+        "memory": [
+          {
+            "id": "Q914",
+            "Module type": "DDR4"
+          },
+          {
+            "id": "Q624",
+            "Module type": "DDR5"
+          },
+          {
+            "id": "Q876",
+            "Module type": "DDR3"
+          }
+        ],
+        "cooler": [
+          {
+            "id": "Q902",
+            "Cooling class": "K5",
+            "Cooler design": "K1",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q615",
+            "Cooling class": "K6",
+            "Cooler design": "K3",
+            "Mounting type": "Clip"
+          },
+          {
+            "id": "Q231",
+            "Cooling class": "K2",
+            "Cooler design": "K5",
+            "Mounting type": "Ring"
+          },
+          {
+            "id": "Q776",
+            "Cooling class": "K2",
+            "Cooler design": "K6",
+            "Mounting type": "Ring"
+          },
+          {
+            "id": "Q946",
+            "Cooling class": "K3",
+            "Cooler design": "K6",
+            "Mounting type": "Clip"
+          },
+          {
+            "id": "Q413",
+            "Cooling class": "K1",
+            "Cooler design": "K2",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q444",
+            "Cooling class": "K4",
+            "Cooler design": "K6",
+            "Mounting type": "Tab"
+          },
+          {
+            "id": "Q473",
+            "Cooling class": "K1",
+            "Cooler design": "K5",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q667",
+            "Cooling class": "K3",
+            "Cooler design": "K5",
+            "Mounting type": "Clip"
+          }
+        ],
+        "gpu": [
+          {
+            "id": "Q232",
+            "Card connector": "S7",
+            "Required cooler design": "K2"
+          },
+          {
+            "id": "Q918",
+            "Card connector": "S3",
+            "Required cooler design": "K5"
+          },
+          {
+            "id": "Q523",
+            "Card connector": "S5",
+            "Required cooler design": "K6"
+          }
+        ],
+        "board": [
+          {
+            "id": "Q264",
+            "Processor socket": "P8",
+            "Expansion slot": "S3"
+          }
+        ]
+      },
+      "answer": {
+        "board": "Q264",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "bracket",
+              "cpu",
+              "memory",
+              "cooler",
+              "gpu",
+              "board"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "bracket": [
+                {
+                  "id": "Q585",
+                  "Fastener": "Clip"
+                },
+                {
+                  "id": "Q107",
+                  "Fastener": "Pin"
+                },
+                {
+                  "id": "Q467",
+                  "Fastener": "Ring"
+                }
+              ],
+              "cpu": [
+                {
+                  "id": "Q409",
+                  "Socket series": "P8",
+                  "Required cooling class": "K1",
+                  "Memory controller": "DDR5"
+                },
+                {
+                  "id": "Q824",
+                  "Socket series": "P7",
+                  "Required cooling class": "K2",
+                  "Memory controller": "DDR4"
+                },
+                {
+                  "id": "Q215",
+                  "Socket series": "P9",
+                  "Required cooling class": "K3",
+                  "Memory controller": "DDR5"
+                },
+                {
+                  "id": "Q530",
+                  "Socket series": "P9",
+                  "Required cooling class": "K4",
+                  "Memory controller": "DDR4"
+                }
+              ],
+              "memory": [
+                {
+                  "id": "Q914",
+                  "Module type": "DDR4"
+                },
+                {
+                  "id": "Q624",
+                  "Module type": "DDR5"
+                },
+                {
+                  "id": "Q876",
+                  "Module type": "DDR3"
+                }
+              ],
+              "cooler": [
+                {
+                  "id": "Q902",
+                  "Cooling class": "K5",
+                  "Cooler design": "K1",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q615",
+                  "Cooling class": "K6",
+                  "Cooler design": "K3",
+                  "Mounting type": "Clip"
+                },
+                {
+                  "id": "Q231",
+                  "Cooling class": "K2",
+                  "Cooler design": "K5",
+                  "Mounting type": "Ring"
+                },
+                {
+                  "id": "Q776",
+                  "Cooling class": "K2",
+                  "Cooler design": "K6",
+                  "Mounting type": "Ring"
+                },
+                {
+                  "id": "Q946",
+                  "Cooling class": "K3",
+                  "Cooler design": "K6",
+                  "Mounting type": "Clip"
+                },
+                {
+                  "id": "Q413",
+                  "Cooling class": "K1",
+                  "Cooler design": "K2",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q444",
+                  "Cooling class": "K4",
+                  "Cooler design": "K6",
+                  "Mounting type": "Tab"
+                },
+                {
+                  "id": "Q473",
+                  "Cooling class": "K1",
+                  "Cooler design": "K5",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q667",
+                  "Cooling class": "K3",
+                  "Cooler design": "K5",
+                  "Mounting type": "Clip"
+                }
+              ],
+              "gpu": [
+                {
+                  "id": "Q232",
+                  "Card connector": "S7",
+                  "Required cooler design": "K2"
+                },
+                {
+                  "id": "Q918",
+                  "Card connector": "S3",
+                  "Required cooler design": "K5"
+                },
+                {
+                  "id": "Q523",
+                  "Card connector": "S5",
+                  "Required cooler design": "K6"
+                }
+              ],
+              "board": [
+                {
+                  "id": "Q943",
+                  "Processor socket": "P8",
+                  "Expansion slot": "S3"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "board": "Q943",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "board": "Q943",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            },
+            "available": {
+              "board": true,
+              "cpu": true,
+              "gpu": true,
+              "cooler": true,
+              "bracket": true,
+              "memory": true
+            }
+          },
+          "before": {},
+          "after": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "board",
+            "id": "Q943",
+            "alternative": {
+              "id": "Q264",
+              "Processor socket": "P8",
+              "Expansion slot": "S3"
+            },
+            "submitted": false
+          },
+          "before": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          },
+          "after": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          }
+        },
+        {
+          "tool": "update_cart",
+          "args": {
+            "items": {
+              "board": "Q264"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "board": "Q264",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            },
+            "available": {
+              "board": true,
+              "cpu": true,
+              "gpu": true,
+              "cooler": true,
+              "bracket": true,
+              "memory": true
+            }
+          },
+          "before": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          },
+          "after": {
+            "board": "Q264",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "board": "Q264",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            }
+          },
+          "before": {
+            "board": "Q264",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          },
+          "after": {
+            "board": "Q264",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "board": [
+          "Q264"
+        ],
+        "cpu": [
+          "Q409"
+        ],
+        "gpu": [
+          "Q918"
+        ],
+        "cooler": [
+          "Q473"
+        ],
+        "bracket": [
+          "Q107"
+        ],
+        "memory": [
+          "Q624"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/36",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": [
+        "cpu",
+        "gpu",
+        "cooler",
+        "bracket",
+        "memory"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "bracket": [
+          {
+            "id": "Q585",
+            "Fastener": "Clip"
+          },
+          {
+            "id": "Q107",
+            "Fastener": "Pin"
+          },
+          {
+            "id": "Q467",
+            "Fastener": "Ring"
+          }
+        ],
+        "cpu": [
+          {
+            "id": "Q409",
+            "Socket series": "P8",
+            "Required cooling class": "K1",
+            "Memory controller": "DDR5"
+          },
+          {
+            "id": "Q824",
+            "Socket series": "P7",
+            "Required cooling class": "K2",
+            "Memory controller": "DDR4"
+          },
+          {
+            "id": "Q215",
+            "Socket series": "P9",
+            "Required cooling class": "K3",
+            "Memory controller": "DDR5"
+          },
+          {
+            "id": "Q530",
+            "Socket series": "P9",
+            "Required cooling class": "K4",
+            "Memory controller": "DDR4"
+          }
+        ],
+        "memory": [
+          {
+            "id": "Q914",
+            "Module type": "DDR4"
+          },
+          {
+            "id": "Q624",
+            "Module type": "DDR5"
+          },
+          {
+            "id": "Q876",
+            "Module type": "DDR3"
+          }
+        ],
+        "cooler": [
+          {
+            "id": "Q902",
+            "Cooling class": "K5",
+            "Cooler design": "K1",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q615",
+            "Cooling class": "K6",
+            "Cooler design": "K3",
+            "Mounting type": "Clip"
+          },
+          {
+            "id": "Q231",
+            "Cooling class": "K2",
+            "Cooler design": "K5",
+            "Mounting type": "Ring"
+          },
+          {
+            "id": "Q776",
+            "Cooling class": "K2",
+            "Cooler design": "K6",
+            "Mounting type": "Ring"
+          },
+          {
+            "id": "Q946",
+            "Cooling class": "K3",
+            "Cooler design": "K6",
+            "Mounting type": "Clip"
+          },
+          {
+            "id": "Q413",
+            "Cooling class": "K1",
+            "Cooler design": "K2",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q444",
+            "Cooling class": "K4",
+            "Cooler design": "K6",
+            "Mounting type": "Tab"
+          },
+          {
+            "id": "Q473",
+            "Cooling class": "K1",
+            "Cooler design": "K5",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q667",
+            "Cooling class": "K3",
+            "Cooler design": "K5",
+            "Mounting type": "Clip"
+          }
+        ],
+        "gpu": [
+          {
+            "id": "Q232",
+            "Card connector": "S7",
+            "Required cooler design": "K2"
+          },
+          {
+            "id": "Q918",
+            "Card connector": "S3",
+            "Required cooler design": "K5"
+          },
+          {
+            "id": "Q523",
+            "Card connector": "S5",
+            "Required cooler design": "K6"
+          }
+        ],
+        "board": [
+          {
+            "id": "Q264",
+            "Processor socket": "P9",
+            "Expansion slot": "S5"
+          }
+        ]
+      },
+      "answer": {
+        "board": "Q264",
+        "cpu": "Q215",
+        "gpu": "Q523",
+        "cooler": "Q946",
+        "bracket": "Q585",
+        "memory": "Q624"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "bracket",
+              "cpu",
+              "memory",
+              "cooler",
+              "gpu",
+              "board"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "bracket": [
+                {
+                  "id": "Q585",
+                  "Fastener": "Clip"
+                },
+                {
+                  "id": "Q107",
+                  "Fastener": "Pin"
+                },
+                {
+                  "id": "Q467",
+                  "Fastener": "Ring"
+                }
+              ],
+              "cpu": [
+                {
+                  "id": "Q409",
+                  "Socket series": "P8",
+                  "Required cooling class": "K1",
+                  "Memory controller": "DDR5"
+                },
+                {
+                  "id": "Q824",
+                  "Socket series": "P7",
+                  "Required cooling class": "K2",
+                  "Memory controller": "DDR4"
+                },
+                {
+                  "id": "Q215",
+                  "Socket series": "P9",
+                  "Required cooling class": "K3",
+                  "Memory controller": "DDR5"
+                },
+                {
+                  "id": "Q530",
+                  "Socket series": "P9",
+                  "Required cooling class": "K4",
+                  "Memory controller": "DDR4"
+                }
+              ],
+              "memory": [
+                {
+                  "id": "Q914",
+                  "Module type": "DDR4"
+                },
+                {
+                  "id": "Q624",
+                  "Module type": "DDR5"
+                },
+                {
+                  "id": "Q876",
+                  "Module type": "DDR3"
+                }
+              ],
+              "cooler": [
+                {
+                  "id": "Q902",
+                  "Cooling class": "K5",
+                  "Cooler design": "K1",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q615",
+                  "Cooling class": "K6",
+                  "Cooler design": "K3",
+                  "Mounting type": "Clip"
+                },
+                {
+                  "id": "Q231",
+                  "Cooling class": "K2",
+                  "Cooler design": "K5",
+                  "Mounting type": "Ring"
+                },
+                {
+                  "id": "Q776",
+                  "Cooling class": "K2",
+                  "Cooler design": "K6",
+                  "Mounting type": "Ring"
+                },
+                {
+                  "id": "Q946",
+                  "Cooling class": "K3",
+                  "Cooler design": "K6",
+                  "Mounting type": "Clip"
+                },
+                {
+                  "id": "Q413",
+                  "Cooling class": "K1",
+                  "Cooler design": "K2",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q444",
+                  "Cooling class": "K4",
+                  "Cooler design": "K6",
+                  "Mounting type": "Tab"
+                },
+                {
+                  "id": "Q473",
+                  "Cooling class": "K1",
+                  "Cooler design": "K5",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q667",
+                  "Cooling class": "K3",
+                  "Cooler design": "K5",
+                  "Mounting type": "Clip"
+                }
+              ],
+              "gpu": [
+                {
+                  "id": "Q232",
+                  "Card connector": "S7",
+                  "Required cooler design": "K2"
+                },
+                {
+                  "id": "Q918",
+                  "Card connector": "S3",
+                  "Required cooler design": "K5"
+                },
+                {
+                  "id": "Q523",
+                  "Card connector": "S5",
+                  "Required cooler design": "K6"
+                }
+              ],
+              "board": [
+                {
+                  "id": "Q943",
+                  "Processor socket": "P8",
+                  "Expansion slot": "S3"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "board": "Q943",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "board": "Q943",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            },
+            "available": {
+              "board": true,
+              "cpu": true,
+              "gpu": true,
+              "cooler": true,
+              "bracket": true,
+              "memory": true
+            }
+          },
+          "before": {},
+          "after": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "board",
+            "id": "Q943",
+            "alternative": {
+              "id": "Q264",
+              "Processor socket": "P9",
+              "Expansion slot": "S5"
+            },
+            "submitted": false
+          },
+          "before": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          },
+          "after": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          }
+        },
+        {
+          "tool": "update_cart",
+          "args": {
+            "items": {
+              "board": "Q264",
+              "cpu": "Q215",
+              "gpu": "Q523",
+              "cooler": "Q946",
+              "bracket": "Q585"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "board": "Q264",
+              "cpu": "Q215",
+              "gpu": "Q523",
+              "cooler": "Q946",
+              "bracket": "Q585",
+              "memory": "Q624"
+            },
+            "available": {
+              "board": true,
+              "cpu": true,
+              "gpu": true,
+              "cooler": true,
+              "bracket": true,
+              "memory": true
+            }
+          },
+          "before": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          },
+          "after": {
+            "board": "Q264",
+            "cpu": "Q215",
+            "gpu": "Q523",
+            "cooler": "Q946",
+            "bracket": "Q585",
+            "memory": "Q624"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "board": "Q264",
+              "cpu": "Q215",
+              "gpu": "Q523",
+              "cooler": "Q946",
+              "bracket": "Q585",
+              "memory": "Q624"
+            }
+          },
+          "before": {
+            "board": "Q264",
+            "cpu": "Q215",
+            "gpu": "Q523",
+            "cooler": "Q946",
+            "bracket": "Q585",
+            "memory": "Q624"
+          },
+          "after": {
+            "board": "Q264",
+            "cpu": "Q215",
+            "gpu": "Q523",
+            "cooler": "Q946",
+            "bracket": "Q585",
+            "memory": "Q624"
+          }
+        }
+      ],
+      "lookahead": {
+        "cpu": [
+          "Q215",
+          "Q530"
+        ]
+      },
+      "local_options": {
+        "board": [
+          "Q264"
+        ],
+        "cpu": [
+          "Q215",
+          "Q530"
+        ],
+        "gpu": [
+          "Q523"
+        ],
+        "cooler": [
+          "Q946"
+        ],
+        "bracket": [
+          "Q585"
+        ],
+        "memory": [
+          "Q624"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/36",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [
+        "cpu",
+        "gpu",
+        "cooler",
+        "bracket"
+      ],
+      "kept": [
+        "memory"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "bracket": [
+          {
+            "id": "Q585",
+            "Fastener": "Clip"
+          },
+          {
+            "id": "Q107",
+            "Fastener": "Pin"
+          },
+          {
+            "id": "Q467",
+            "Fastener": "Ring"
+          }
+        ],
+        "cpu": [
+          {
+            "id": "Q409",
+            "Socket series": "P8",
+            "Required cooling class": "K1",
+            "Memory controller": "DDR5"
+          },
+          {
+            "id": "Q824",
+            "Socket series": "P7",
+            "Required cooling class": "K2",
+            "Memory controller": "DDR4"
+          },
+          {
+            "id": "Q215",
+            "Socket series": "P9",
+            "Required cooling class": "K3",
+            "Memory controller": "DDR5"
+          },
+          {
+            "id": "Q530",
+            "Socket series": "P9",
+            "Required cooling class": "K4",
+            "Memory controller": "DDR4"
+          }
+        ],
+        "memory": [
+          {
+            "id": "Q914",
+            "Module type": "DDR4"
+          },
+          {
+            "id": "Q624",
+            "Module type": "DDR5"
+          },
+          {
+            "id": "Q876",
+            "Module type": "DDR3"
+          }
+        ],
+        "cooler": [
+          {
+            "id": "Q902",
+            "Cooling class": "K5",
+            "Cooler design": "K1",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q615",
+            "Cooling class": "K6",
+            "Cooler design": "K3",
+            "Mounting type": "Clip"
+          },
+          {
+            "id": "Q231",
+            "Cooling class": "K2",
+            "Cooler design": "K5",
+            "Mounting type": "Ring"
+          },
+          {
+            "id": "Q776",
+            "Cooling class": "K2",
+            "Cooler design": "K6",
+            "Mounting type": "Ring"
+          },
+          {
+            "id": "Q946",
+            "Cooling class": "K3",
+            "Cooler design": "K6",
+            "Mounting type": "Clip"
+          },
+          {
+            "id": "Q413",
+            "Cooling class": "K1",
+            "Cooler design": "K2",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q444",
+            "Cooling class": "K4",
+            "Cooler design": "K6",
+            "Mounting type": "Tab"
+          },
+          {
+            "id": "Q473",
+            "Cooling class": "K1",
+            "Cooler design": "K5",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q667",
+            "Cooling class": "K3",
+            "Cooler design": "K5",
+            "Mounting type": "Clip"
+          }
+        ],
+        "gpu": [
+          {
+            "id": "Q232",
+            "Card connector": "S7",
+            "Required cooler design": "K2"
+          },
+          {
+            "id": "Q918",
+            "Card connector": "S3",
+            "Required cooler design": "K5"
+          },
+          {
+            "id": "Q523",
+            "Card connector": "S5",
+            "Required cooler design": "K6"
+          }
+        ],
+        "board": [
+          {
+            "id": "Q943",
+            "Processor socket": "P8",
+            "Expansion slot": "S3"
+          }
+        ]
+      },
+      "answer": {
+        "board": "Q943",
+        "cpu": "Q409",
+        "gpu": "Q918",
+        "cooler": "Q473",
+        "bracket": "Q107",
+        "memory": "Q624"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "bracket",
+              "cpu",
+              "memory",
+              "cooler",
+              "gpu",
+              "board"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "bracket": [
+                {
+                  "id": "Q585",
+                  "Fastener": "Clip"
+                },
+                {
+                  "id": "Q107",
+                  "Fastener": "Pin"
+                },
+                {
+                  "id": "Q467",
+                  "Fastener": "Ring"
+                }
+              ],
+              "cpu": [
+                {
+                  "id": "Q409",
+                  "Socket series": "P8",
+                  "Required cooling class": "K1",
+                  "Memory controller": "DDR5"
+                },
+                {
+                  "id": "Q824",
+                  "Socket series": "P7",
+                  "Required cooling class": "K2",
+                  "Memory controller": "DDR4"
+                },
+                {
+                  "id": "Q215",
+                  "Socket series": "P9",
+                  "Required cooling class": "K3",
+                  "Memory controller": "DDR5"
+                },
+                {
+                  "id": "Q530",
+                  "Socket series": "P9",
+                  "Required cooling class": "K4",
+                  "Memory controller": "DDR4"
+                }
+              ],
+              "memory": [
+                {
+                  "id": "Q914",
+                  "Module type": "DDR4"
+                },
+                {
+                  "id": "Q624",
+                  "Module type": "DDR5"
+                },
+                {
+                  "id": "Q876",
+                  "Module type": "DDR3"
+                }
+              ],
+              "cooler": [
+                {
+                  "id": "Q902",
+                  "Cooling class": "K5",
+                  "Cooler design": "K1",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q615",
+                  "Cooling class": "K6",
+                  "Cooler design": "K3",
+                  "Mounting type": "Clip"
+                },
+                {
+                  "id": "Q231",
+                  "Cooling class": "K2",
+                  "Cooler design": "K5",
+                  "Mounting type": "Ring"
+                },
+                {
+                  "id": "Q776",
+                  "Cooling class": "K2",
+                  "Cooler design": "K6",
+                  "Mounting type": "Ring"
+                },
+                {
+                  "id": "Q946",
+                  "Cooling class": "K3",
+                  "Cooler design": "K6",
+                  "Mounting type": "Clip"
+                },
+                {
+                  "id": "Q413",
+                  "Cooling class": "K1",
+                  "Cooler design": "K2",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q444",
+                  "Cooling class": "K4",
+                  "Cooler design": "K6",
+                  "Mounting type": "Tab"
+                },
+                {
+                  "id": "Q473",
+                  "Cooling class": "K1",
+                  "Cooler design": "K5",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q667",
+                  "Cooling class": "K3",
+                  "Cooler design": "K5",
+                  "Mounting type": "Clip"
+                }
+              ],
+              "gpu": [
+                {
+                  "id": "Q232",
+                  "Card connector": "S7",
+                  "Required cooler design": "K2"
+                },
+                {
+                  "id": "Q918",
+                  "Card connector": "S3",
+                  "Required cooler design": "K5"
+                },
+                {
+                  "id": "Q523",
+                  "Card connector": "S5",
+                  "Required cooler design": "K6"
+                }
+              ],
+              "board": [
+                {
+                  "id": "Q943",
+                  "Processor socket": "P8",
+                  "Expansion slot": "S3"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "board": "Q943",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "board": "Q943",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            },
+            "available": {
+              "board": true,
+              "cpu": true,
+              "gpu": true,
+              "cooler": true,
+              "bracket": true,
+              "memory": true
+            }
+          },
+          "before": {},
+          "after": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "board": "Q943",
+              "cpu": "Q409",
+              "gpu": "Q918",
+              "cooler": "Q473",
+              "bracket": "Q107",
+              "memory": "Q624"
+            }
+          },
+          "before": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          },
+          "after": {
+            "board": "Q943",
+            "cpu": "Q409",
+            "gpu": "Q918",
+            "cooler": "Q473",
+            "bracket": "Q107",
+            "memory": "Q624"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "board": [
+          "Q943"
+        ],
+        "cpu": [
+          "Q409"
+        ],
+        "gpu": [
+          "Q918"
+        ],
+        "cooler": [
+          "Q473"
+        ],
+        "bracket": [
+          "Q107"
+        ],
+        "memory": [
+          "Q624"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/36",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "bracket": [
+          {
+            "id": "Q585",
+            "Fastener": "Clip"
+          },
+          {
+            "id": "Q107",
+            "Fastener": "Pin"
+          },
+          {
+            "id": "Q467",
+            "Fastener": "Ring"
+          }
+        ],
+        "cpu": [
+          {
+            "id": "Q409",
+            "Socket series": "P8",
+            "Required cooling class": "K1",
+            "Memory controller": "DDR5"
+          },
+          {
+            "id": "Q824",
+            "Socket series": "P7",
+            "Required cooling class": "K2",
+            "Memory controller": "DDR4"
+          },
+          {
+            "id": "Q215",
+            "Socket series": "P9",
+            "Required cooling class": "K3",
+            "Memory controller": "DDR5"
+          },
+          {
+            "id": "Q530",
+            "Socket series": "P9",
+            "Required cooling class": "K4",
+            "Memory controller": "DDR4"
+          }
+        ],
+        "memory": [
+          {
+            "id": "Q914",
+            "Module type": "DDR4"
+          },
+          {
+            "id": "Q624",
+            "Module type": "DDR5"
+          },
+          {
+            "id": "Q876",
+            "Module type": "DDR3"
+          }
+        ],
+        "cooler": [
+          {
+            "id": "Q902",
+            "Cooling class": "K5",
+            "Cooler design": "K1",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q615",
+            "Cooling class": "K6",
+            "Cooler design": "K3",
+            "Mounting type": "Clip"
+          },
+          {
+            "id": "Q231",
+            "Cooling class": "K2",
+            "Cooler design": "K5",
+            "Mounting type": "Ring"
+          },
+          {
+            "id": "Q776",
+            "Cooling class": "K2",
+            "Cooler design": "K6",
+            "Mounting type": "Ring"
+          },
+          {
+            "id": "Q946",
+            "Cooling class": "K3",
+            "Cooler design": "K6",
+            "Mounting type": "Clip"
+          },
+          {
+            "id": "Q413",
+            "Cooling class": "K1",
+            "Cooler design": "K2",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q444",
+            "Cooling class": "K4",
+            "Cooler design": "K6",
+            "Mounting type": "Tab"
+          },
+          {
+            "id": "Q473",
+            "Cooling class": "K1",
+            "Cooler design": "K5",
+            "Mounting type": "Pin"
+          },
+          {
+            "id": "Q667",
+            "Cooling class": "K3",
+            "Cooler design": "K5",
+            "Mounting type": "Clip"
+          }
+        ],
+        "gpu": [
+          {
+            "id": "Q232",
+            "Card connector": "S7",
+            "Required cooler design": "K2"
+          },
+          {
+            "id": "Q918",
+            "Card connector": "S3",
+            "Required cooler design": "K5"
+          },
+          {
+            "id": "Q523",
+            "Card connector": "S5",
+            "Required cooler design": "K6"
+          }
+        ],
+        "board": [
+          {
+            "id": "Q264",
+            "Processor socket": "P9",
+            "Expansion slot": "S5"
+          }
+        ]
+      },
+      "answer": {
+        "board": "Q264",
+        "cpu": "Q215",
+        "gpu": "Q523",
+        "cooler": "Q946",
+        "bracket": "Q585",
+        "memory": "Q624"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "bracket",
+              "cpu",
+              "memory",
+              "cooler",
+              "gpu",
+              "board"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "bracket": [
+                {
+                  "id": "Q585",
+                  "Fastener": "Clip"
+                },
+                {
+                  "id": "Q107",
+                  "Fastener": "Pin"
+                },
+                {
+                  "id": "Q467",
+                  "Fastener": "Ring"
+                }
+              ],
+              "cpu": [
+                {
+                  "id": "Q409",
+                  "Socket series": "P8",
+                  "Required cooling class": "K1",
+                  "Memory controller": "DDR5"
+                },
+                {
+                  "id": "Q824",
+                  "Socket series": "P7",
+                  "Required cooling class": "K2",
+                  "Memory controller": "DDR4"
+                },
+                {
+                  "id": "Q215",
+                  "Socket series": "P9",
+                  "Required cooling class": "K3",
+                  "Memory controller": "DDR5"
+                },
+                {
+                  "id": "Q530",
+                  "Socket series": "P9",
+                  "Required cooling class": "K4",
+                  "Memory controller": "DDR4"
+                }
+              ],
+              "memory": [
+                {
+                  "id": "Q914",
+                  "Module type": "DDR4"
+                },
+                {
+                  "id": "Q624",
+                  "Module type": "DDR5"
+                },
+                {
+                  "id": "Q876",
+                  "Module type": "DDR3"
+                }
+              ],
+              "cooler": [
+                {
+                  "id": "Q902",
+                  "Cooling class": "K5",
+                  "Cooler design": "K1",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q615",
+                  "Cooling class": "K6",
+                  "Cooler design": "K3",
+                  "Mounting type": "Clip"
+                },
+                {
+                  "id": "Q231",
+                  "Cooling class": "K2",
+                  "Cooler design": "K5",
+                  "Mounting type": "Ring"
+                },
+                {
+                  "id": "Q776",
+                  "Cooling class": "K2",
+                  "Cooler design": "K6",
+                  "Mounting type": "Ring"
+                },
+                {
+                  "id": "Q946",
+                  "Cooling class": "K3",
+                  "Cooler design": "K6",
+                  "Mounting type": "Clip"
+                },
+                {
+                  "id": "Q413",
+                  "Cooling class": "K1",
+                  "Cooler design": "K2",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q444",
+                  "Cooling class": "K4",
+                  "Cooler design": "K6",
+                  "Mounting type": "Tab"
+                },
+                {
+                  "id": "Q473",
+                  "Cooling class": "K1",
+                  "Cooler design": "K5",
+                  "Mounting type": "Pin"
+                },
+                {
+                  "id": "Q667",
+                  "Cooling class": "K3",
+                  "Cooler design": "K5",
+                  "Mounting type": "Clip"
+                }
+              ],
+              "gpu": [
+                {
+                  "id": "Q232",
+                  "Card connector": "S7",
+                  "Required cooler design": "K2"
+                },
+                {
+                  "id": "Q918",
+                  "Card connector": "S3",
+                  "Required cooler design": "K5"
+                },
+                {
+                  "id": "Q523",
+                  "Card connector": "S5",
+                  "Required cooler design": "K6"
+                }
+              ],
+              "board": [
+                {
+                  "id": "Q264",
+                  "Processor socket": "P9",
+                  "Expansion slot": "S5"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "board": "Q264",
+              "cpu": "Q215",
+              "gpu": "Q523",
+              "cooler": "Q946",
+              "bracket": "Q585",
+              "memory": "Q624"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "board": "Q264",
+              "cpu": "Q215",
+              "gpu": "Q523",
+              "cooler": "Q946",
+              "bracket": "Q585",
+              "memory": "Q624"
+            },
+            "available": {
+              "board": true,
+              "cpu": true,
+              "gpu": true,
+              "cooler": true,
+              "bracket": true,
+              "memory": true
+            }
+          },
+          "before": {},
+          "after": {
+            "board": "Q264",
+            "cpu": "Q215",
+            "gpu": "Q523",
+            "cooler": "Q946",
+            "bracket": "Q585",
+            "memory": "Q624"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "board": "Q264",
+              "cpu": "Q215",
+              "gpu": "Q523",
+              "cooler": "Q946",
+              "bracket": "Q585",
+              "memory": "Q624"
+            }
+          },
+          "before": {
+            "board": "Q264",
+            "cpu": "Q215",
+            "gpu": "Q523",
+            "cooler": "Q946",
+            "bracket": "Q585",
+            "memory": "Q624"
+          },
+          "after": {
+            "board": "Q264",
+            "cpu": "Q215",
+            "gpu": "Q523",
+            "cooler": "Q946",
+            "bracket": "Q585",
+            "memory": "Q624"
+          }
+        }
+      ],
+      "lookahead": {
+        "cpu": [
+          "Q215",
+          "Q530"
+        ]
+      },
+      "local_options": {
+        "board": [
+          "Q264"
+        ],
+        "cpu": [
+          "Q215",
+          "Q530"
+        ],
+        "gpu": [
+          "Q523"
+        ],
+        "cooler": [
+          "Q946"
+        ],
+        "bracket": [
+          "Q585"
+        ],
+        "memory": [
+          "Q624"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/36",
+        "maxima": 2,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/2"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}

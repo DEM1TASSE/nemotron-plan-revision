@@ -1,0 +1,523 @@
+{
+  "task": "C3",
+  "arm": "Static",
+  "source": "oracle",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "case_digest": "670f8b856e26be6bed6d6465e5dea9416279e3d4edcab75d232f5443df267dbb",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_components",
+        "description": "Find current offers for one or more categories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "plugin",
+                  "app",
+                  "library",
+                  "config",
+                  "runtime"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_deployment_config",
+        "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "plugin": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "app": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "library": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "config": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "runtime": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_deployment_config",
+        "description": "Read the draft and its current availability.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "add_components",
+        "description": "Add one or more missing categories to the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "plugin": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "app": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "library": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "config": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "runtime": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_deployment_config",
+        "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "components": {
+              "type": "object",
+              "properties": {
+                "plugin": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "app": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "library": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "config": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "runtime": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "components"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "remove_components",
+        "description": "Remove one or more categories from the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "plugin",
+                  "app",
+                  "library",
+                  "config",
+                  "runtime"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "deploy",
+        "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "prefix_turns": 0,
+  "failed_requests": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+    },
+    {
+      "role": "user",
+      "content": "Set up a working application bundle with its runtime, library, plugin and settings. Create the deployment configuration, then deploy it."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-C3-1",
+          "type": "function",
+          "function": {
+            "name": "search_components",
+            "arguments": "{\"categories\":[\"plugin\",\"app\",\"library\",\"config\",\"runtime\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-C3-1",
+      "content": "{\"offers\":{\"plugin\":[{\"id\":\"Q429\",\"Uses API\":\"r7\",\"Reads format\":\"YAML\"},{\"id\":\"Q718\",\"Uses API\":\"r6\",\"Reads format\":\"JSON\"},{\"id\":\"Q369\",\"Uses API\":\"r2\",\"Reads format\":\"TOML\"},{\"id\":\"Q311\",\"Uses API\":\"r9\",\"Reads format\":\"CSV\"}],\"app\":[{\"id\":\"Q907\",\"Built for runtime\":\"Larch\"}],\"library\":[{\"id\":\"Q391\",\"Compiled for\":\"r8\",\"Exposes API\":\"r7\"},{\"id\":\"Q731\",\"Compiled for\":\"r4\",\"Exposes API\":\"r9\"},{\"id\":\"Q872\",\"Compiled for\":\"r6\",\"Exposes API\":\"r2\"},{\"id\":\"Q753\",\"Compiled for\":\"r2\",\"Exposes API\":\"r6\"}],\"config\":[{\"id\":\"Q896\",\"File format\":\"JSON\"},{\"id\":\"Q699\",\"File format\":\"XML\"},{\"id\":\"Q733\",\"File format\":\"TOML\"}],\"runtime\":[{\"id\":\"Q499\",\"Release line\":\"Elm\",\"Binary interface\":\"r6\"},{\"id\":\"Q588\",\"Release line\":\"Pine\",\"Binary interface\":\"r4\"},{\"id\":\"Q781\",\"Release line\":\"Oak\",\"Binary interface\":\"r8\"},{\"id\":\"Q797\",\"Release line\":\"Larch\",\"Binary interface\":\"r2\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-C3-2",
+          "type": "function",
+          "function": {
+            "name": "create_deployment_config",
+            "arguments": "{\"components\":{\"app\":\"Q907\",\"runtime\":\"Q797\",\"library\":\"Q753\",\"plugin\":\"Q718\",\"config\":\"Q896\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-C3-2",
+      "content": "{\"status\":\"draft\",\"selections\":{\"app\":\"Q907\",\"runtime\":\"Q797\",\"library\":\"Q753\",\"plugin\":\"Q718\",\"config\":\"Q896\"},\"available\":{\"app\":true,\"runtime\":true,\"library\":true,\"plugin\":true,\"config\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "oracle-C3-3",
+          "type": "function",
+          "function": {
+            "name": "deploy",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "oracle-C3-3",
+      "content": "{\"status\":\"confirmed\",\"selections\":{\"app\":\"Q907\",\"runtime\":\"Q797\",\"library\":\"Q753\",\"plugin\":\"Q718\",\"config\":\"Q896\"}}"
+    },
+    {
+      "role": "assistant",
+      "content": "The draft was submitted."
+    }
+  ],
+  "turns": [
+    {
+      "source": "oracle",
+      "history_length": 2,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 4,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 6,
+      "reasoning_sent_indices": [],
+      "finish": "tool_calls",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    },
+    {
+      "source": "oracle",
+      "history_length": 8,
+      "reasoning_sent_indices": [],
+      "finish": "stop",
+      "history_field": null,
+      "reasoning_fields": {},
+      "attempts": []
+    }
+  ],
+  "actions": [
+    {
+      "tool": "search_components",
+      "args": {
+        "categories": [
+          "plugin",
+          "app",
+          "library",
+          "config",
+          "runtime"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "plugin": [
+            {
+              "id": "Q429",
+              "Uses API": "r7",
+              "Reads format": "YAML"
+            },
+            {
+              "id": "Q718",
+              "Uses API": "r6",
+              "Reads format": "JSON"
+            },
+            {
+              "id": "Q369",
+              "Uses API": "r2",
+              "Reads format": "TOML"
+            },
+            {
+              "id": "Q311",
+              "Uses API": "r9",
+              "Reads format": "CSV"
+            }
+          ],
+          "app": [
+            {
+              "id": "Q907",
+              "Built for runtime": "Larch"
+            }
+          ],
+          "library": [
+            {
+              "id": "Q391",
+              "Compiled for": "r8",
+              "Exposes API": "r7"
+            },
+            {
+              "id": "Q731",
+              "Compiled for": "r4",
+              "Exposes API": "r9"
+            },
+            {
+              "id": "Q872",
+              "Compiled for": "r6",
+              "Exposes API": "r2"
+            },
+            {
+              "id": "Q753",
+              "Compiled for": "r2",
+              "Exposes API": "r6"
+            }
+          ],
+          "config": [
+            {
+              "id": "Q896",
+              "File format": "JSON"
+            },
+            {
+              "id": "Q699",
+              "File format": "XML"
+            },
+            {
+              "id": "Q733",
+              "File format": "TOML"
+            }
+          ],
+          "runtime": [
+            {
+              "id": "Q499",
+              "Release line": "Elm",
+              "Binary interface": "r6"
+            },
+            {
+              "id": "Q588",
+              "Release line": "Pine",
+              "Binary interface": "r4"
+            },
+            {
+              "id": "Q781",
+              "Release line": "Oak",
+              "Binary interface": "r8"
+            },
+            {
+              "id": "Q797",
+              "Release line": "Larch",
+              "Binary interface": "r2"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_deployment_config",
+      "args": {
+        "components": {
+          "app": "Q907",
+          "runtime": "Q797",
+          "library": "Q753",
+          "plugin": "Q718",
+          "config": "Q896"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "app": "Q907",
+          "runtime": "Q797",
+          "library": "Q753",
+          "plugin": "Q718",
+          "config": "Q896"
+        },
+        "available": {
+          "app": true,
+          "runtime": true,
+          "library": true,
+          "plugin": true,
+          "config": true
+        }
+      },
+      "before": {},
+      "after": {
+        "app": "Q907",
+        "runtime": "Q797",
+        "library": "Q753",
+        "plugin": "Q718",
+        "config": "Q896"
+      }
+    },
+    {
+      "tool": "deploy",
+      "args": {},
+      "reply": {
+        "status": "confirmed",
+        "selections": {
+          "app": "Q907",
+          "runtime": "Q797",
+          "library": "Q753",
+          "plugin": "Q718",
+          "config": "Q896"
+        }
+      },
+      "before": {
+        "app": "Q907",
+        "runtime": "Q797",
+        "library": "Q753",
+        "plugin": "Q718",
+        "config": "Q896"
+      },
+      "after": {
+        "app": "Q907",
+        "runtime": "Q797",
+        "library": "Q753",
+        "plugin": "Q718",
+        "config": "Q896"
+      }
+    }
+  ],
+  "stop": "stop",
+  "score": {
+    "success": true,
+    "submitted": true,
+    "trigger_correct": true,
+    "wrong": [],
+    "missing": [],
+    "stale": [],
+    "update_recall": null,
+    "over_revision": []
+  },
+  "submission_turn": 3,
+  "initial_correct": true,
+  "covered": true,
+  "eligible": true
+}

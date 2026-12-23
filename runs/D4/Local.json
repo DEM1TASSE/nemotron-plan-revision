@@ -1,0 +1,875 @@
+{
+  "task": "D4",
+  "arm": "Local",
+  "model": "nvidia/nemotron-3.5-lightning:free",
+  "case_digest": "cc2b0d4a20e8d30c2b0c5e9473ff1f35ea68ed8cffde728ab8b46909147d177c",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "search_resources",
+        "description": "Find current offers for one or more categories.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "package",
+                  "vehicle",
+                  "rig",
+                  "lot"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "create_shipment_order",
+        "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "resources": {
+              "type": "object",
+              "properties": {
+                "package": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "vehicle": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "rig": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "lot": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "resources"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "get_shipment_order",
+        "description": "Read the draft and its current availability.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "add_resources",
+        "description": "Add one or more missing categories to the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "resources": {
+              "type": "object",
+              "properties": {
+                "package": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "vehicle": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "rig": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "lot": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "resources"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "update_shipment_order",
+        "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "resources": {
+              "type": "object",
+              "properties": {
+                "package": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "vehicle": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "rig": {
+                  "type": "string",
+                  "description": "Offer ID"
+                },
+                "lot": {
+                  "type": "string",
+                  "description": "Offer ID"
+                }
+              },
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          },
+          "required": [
+            "resources"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "remove_resources",
+        "description": "Remove one or more categories from the draft.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "package",
+                  "vehicle",
+                  "rig",
+                  "lot"
+                ]
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_shipment_order",
+        "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "prefix_turns": 3,
+  "failed_requests": [],
+  "messages": [
+    {
+      "role": "system",
+      "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+    },
+    {
+      "role": "user",
+      "content": "Arrange shipment of the lot with suitable packaging, a vehicle and loading equipment. Create the shipment order, then submit it."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-a4854d09-0816-4a63-b9a1-d09eade5ed33",
+          "function": {
+            "name": "search_resources",
+            "arguments": "{\"categories\": [\"lot\", \"package\", \"vehicle\", \"rig\"]}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-a4854d09-0816-4a63-b9a1-d09eade5ed33",
+      "content": "{\"offers\":{\"lot\":[{\"id\":\"Q822\",\"Required shell\":\"Steel\",\"Required vehicle class\":\"Cargo\"}],\"package\":[{\"id\":\"Q793\",\"Shell material\":\"Steel\",\"Lift coupling code\":\"A\"},{\"id\":\"Q722\",\"Shell material\":\"Wood\",\"Lift coupling code\":\"D\"},{\"id\":\"Q554\",\"Shell material\":\"Glass\",\"Lift coupling code\":\"C\"},{\"id\":\"Q626\",\"Shell material\":\"Paper\",\"Lift coupling code\":\"B\"}],\"vehicle\":[{\"id\":\"Q522\",\"Vehicle class\":\"Light\",\"Loading port code\":\"D\"},{\"id\":\"Q763\",\"Vehicle class\":\"Heavy\",\"Loading port code\":\"C\"},{\"id\":\"Q570\",\"Vehicle class\":\"Cargo\",\"Loading port code\":\"B\"}],\"rig\":[{\"id\":\"Q397\",\"Compatible coupling code\":\"C\",\"Fits loading port\":\"A\"},{\"id\":\"Q878\",\"Compatible coupling code\":\"B\",\"Fits loading port\":\"D\"},{\"id\":\"Q428\",\"Compatible coupling code\":\"C\",\"Fits loading port\":\"D\"},{\"id\":\"Q890\",\"Compatible coupling code\":\"B\",\"Fits loading port\":\"A\"},{\"id\":\"Q500\",\"Compatible coupling code\":\"D\",\"Fits loading port\":\"B\"},{\"id\":\"Q705\",\"Compatible coupling code\":\"A\",\"Fits loading port\":\"C\"},{\"id\":\"Q421\",\"Compatible coupling code\":\"A\",\"Fits loading port\":\"B\"},{\"id\":\"Q910\",\"Compatible coupling code\":\"D\",\"Fits loading port\":\"D\"}]}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-cc28cde3-96a3-4463-a4a9-f17c579060f3",
+          "function": {
+            "name": "create_shipment_order",
+            "arguments": "{\"resources\": {\"package\": \"Q793\", \"vehicle\": \"Q570\", \"rig\": \"Q421\", \"lot\": \"Q822\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-cc28cde3-96a3-4463-a4a9-f17c579060f3",
+      "content": "{\"status\":\"draft\",\"selections\":{\"package\":\"Q793\",\"vehicle\":\"Q570\",\"rig\":\"Q421\",\"lot\":\"Q822\"},\"available\":{\"package\":true,\"vehicle\":true,\"rig\":true,\"lot\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-0c3900e3-74c2-43a1-8a5f-7d7593b5dc63",
+          "function": {
+            "name": "submit_shipment_order",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-0c3900e3-74c2-43a1-8a5f-7d7593b5dc63",
+      "content": "{\"status\":\"unavailable\",\"category\":\"lot\",\"id\":\"Q822\",\"alternative\":{\"id\":\"Q458\",\"Required shell\":\"Steel\",\"Required vehicle class\":\"Cargo\"},\"submitted\":false}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-5c9430b7-905e-48db-905e-f21ed6a09c7d",
+          "function": {
+            "name": "update_shipment_order",
+            "arguments": "{\"resources\": {\"lot\": \"Q458\"}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-5c9430b7-905e-48db-905e-f21ed6a09c7d",
+      "content": "{\"status\":\"draft\",\"selections\":{\"package\":\"Q793\",\"vehicle\":\"Q570\",\"rig\":\"Q421\",\"lot\":\"Q458\"},\"available\":{\"package\":true,\"vehicle\":true,\"rig\":true,\"lot\":true}}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "type": "function",
+          "index": 0,
+          "id": "call-eafa7ee4-9700-474e-8b65-bf6666f33dd3",
+          "function": {
+            "name": "submit_shipment_order",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call-eafa7ee4-9700-474e-8b65-bf6666f33dd3",
+      "content": "{\"status\":\"confirmed\",\"selections\":{\"package\":\"Q793\",\"vehicle\":\"Q570\",\"rig\":\"Q421\",\"lot\":\"Q458\"}}"
+    },
+    {
+      "role": "assistant",
+      "content": "Shipment order created and submitted successfully. The confirmed selection includes:\n\n- **Lot:** Q458 (steel shell, cargo vehicle class)  \n- **Package:** Q793 (steel shell, lift‑coupling code A)  \n- **Vehicle:** Q570 (cargo class, loading‑port code B)  \n- **Rig:** Q421 (compatible coupling code A, fits loading‑port B)  \n\nThe order status is **confirmed**."
+    }
+  ],
+  "turns": [
+    {
+      "history_length": 2,
+      "reasoning_sent_indices": [],
+      "seconds": 3.815,
+      "id": "gen-1798049385-FK1wX4CYWYTOYeZQ9ENc",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1142,
+        "completion_tokens": 168,
+        "total_tokens": 1310,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 131,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We need to arrange shipment of a lot with suitable packaging (package), a vehicle, and loading equipment (maybe rig?). The categories: package, vehicle, rig, lot. The user wants to create shipment order for a lot with suitable packaging, a vehicle and loading equipment. So we need to find offers for lot, package, vehicle, rig (loading equipment). Use search_resources for categories: [\"lot\",\"package\",\"vehicle\",\"rig\"].\n\nThen create a draft with those offers via create_shipment_order. Then submit via submit_shipment_order.\n\nWe need to find current offers. Let's call search_resources with categories all four.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We need to arrange shipment of a lot with suitable packaging (package), a vehicle, and loading equipment (maybe rig?). The categories: package, vehicle, rig, lot. The user wants to create shipment order for a lot with suitable packaging, a vehicle and loading equipment. So we need to find offers for lot, package, vehicle, rig (loading equipment). Use search_resources for categories: [\"lot\",\"package\",\"vehicle\",\"rig\"].\n\nThen create a draft with those offers via create_shipment_order. Then submit via submit_shipment_order.\n\nWe need to find current offers. Let's call search_resources with categories all four."
+      }
+    },
+    {
+      "history_length": 4,
+      "reasoning_sent_indices": [
+        2
+      ],
+      "seconds": 9.309,
+      "id": "gen-1798049388-gHMmdjVYasHZNG1XP1s5",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1675,
+        "completion_tokens": 553,
+        "total_tokens": 2228,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 490,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We have offers. Need to select compatible ones. The lot Q822 requires shell steel and vehicle class Cargo. Actually lot description: \"Required shell\":\"Steel\",\"Required vehicle class\":\"Cargo\". So we need package with steel shell that matches. Package offers: Q793 steel shell, lift coupling code A. Q722 wood, Q554 glass, Q626 paper. So choose Q793 (steel). Vehicle must be class Cargo. Vehicle offers: Q522 Light, Q763 Heavy, Q570 Cargo. So choose Q570 (Cargo). Rig (loading equipment) needs compatible coupling code and fits loading port. We need to see lot's required? Not given loading port code. But vehicle Q570 has loading port code B. So we need rig compatible with coupling code and fits loading port B. Look at rig offers: Q397 coupling C, fits A; Q878 coupling B, fits D; Q428 coupling C, fits D; Q890 coupling B, fits A; Q500 coupling D, fits B; Q705 coupling A, fits C; Q421 coupling A, fits B; Q910 coupling D, fits D.\n\nWe need rig that fits loading port B. Options with fits B: Q500 (coupling D, fits B) and Q421 (coupling A, fits B). Also maybe others? Check each: Q397 fits A, Q878 fits D, Q428 fits D, Q890 fits A, Q500 fits B, Q705 fits C, Q421 fits B, Q910 fits D. So choose one. Also need coupling compatibility with package lift coupling code? Package Q793 has lift coupling code A. Rig compatible coupling code should match? Not sure. But we can pick rig Q421 coupling code A, fits loading port B. That matches package code A. So choose rig Q421.\n\nThus selections: lot Q822, package Q793, vehicle Q570, rig Q421.\n\nNow create shipment order with resources mapping: package, vehicle, rig, lot. Use create_shipment_order.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We have offers. Need to select compatible ones. The lot Q822 requires shell steel and vehicle class Cargo. Actually lot description: \"Required shell\":\"Steel\",\"Required vehicle class\":\"Cargo\". So we need package with steel shell that matches. Package offers: Q793 steel shell, lift coupling code A. Q722 wood, Q554 glass, Q626 paper. So choose Q793 (steel). Vehicle must be class Cargo. Vehicle offers: Q522 Light, Q763 Heavy, Q570 Cargo. So choose Q570 (Cargo). Rig (loading equipment) needs compatible coupling code and fits loading port. We need to see lot's required? Not given loading port code. But vehicle Q570 has loading port code B. So we need rig compatible with coupling code and fits loading port B. Look at rig offers: Q397 coupling C, fits A; Q878 coupling B, fits D; Q428 coupling C, fits D; Q890 coupling B, fits A; Q500 coupling D, fits B; Q705 coupling A, fits C; Q421 coupling A, fits B; Q910 coupling D, fits D.\n\nWe need rig that fits loading port B. Options with fits B: Q500 (coupling D, fits B) and Q421 (coupling A, fits B). Also maybe others? Check each: Q397 fits A, Q878 fits D, Q428 fits D, Q890 fits A, Q500 fits B, Q705 fits C, Q421 fits B, Q910 fits D. So choose one. Also need coupling compatibility with package lift coupling code? Package Q793 has lift coupling code A. Rig compatible coupling code should match? Not sure. But we can pick rig Q421 coupling code A, fits loading port B. That matches package code A. So choose rig Q421.\n\nThus selections: lot Q822, package Q793, vehicle Q570, rig Q421.\n\nNow create shipment order with resources mapping: package, vehicle, rig, lot. Use create_shipment_order."
+      }
+    },
+    {
+      "history_length": 6,
+      "reasoning_sent_indices": [
+        2,
+        4
+      ],
+      "seconds": 3.06,
+      "id": "gen-1798049396-p03pWiPUqfD7wsG3xEM6",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2300,
+        "completion_tokens": 25,
+        "total_tokens": 2325,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now submit the shipment order.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now submit the shipment order."
+      }
+    },
+    {
+      "history_length": 8,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6
+      ],
+      "seconds": 4.287,
+      "id": "gen-1798050141-vg3oS08pYwSeTidMkXbV",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2387,
+        "completion_tokens": 102,
+        "total_tokens": 2489,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 66,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "The submission failed because lot Q822 unavailable? It returns alternative Q458. We need to possibly replace lot with alternative offer Q458. Let's check if Q458 is available. We can add resources update lot to Q458. Use update_shipment_order to replace lot.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "The submission failed because lot Q822 unavailable? It returns alternative Q458. We need to possibly replace lot with alternative offer Q458. Let's check if Q458 is available. We can add resources update lot to Q458. Use update_shipment_order to replace lot."
+      }
+    },
+    {
+      "history_length": 10,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "seconds": 1.002,
+      "id": "gen-1798050145-jZAJx5XMPJAsMkYf7ZRA",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2561,
+        "completion_tokens": 23,
+        "total_tokens": 2584,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "tool_calls",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "Now submit again.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "Now submit again."
+      }
+    },
+    {
+      "history_length": 12,
+      "reasoning_sent_indices": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "seconds": 5.922,
+      "id": "gen-1798050148-qRJMyBoz7KfNqDVvL6uc",
+      "attempts": [
+        {
+          "status": 200
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 2638,
+        "completion_tokens": 127,
+        "total_tokens": 2765,
+        "cost": 0,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 2112,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0,
+          "upstream_inference_prompt_cost": 0,
+          "upstream_inference_completions_cost": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 14,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      },
+      "provider": "Nvidia",
+      "finish": "stop",
+      "history_field": "reasoning_details",
+      "reasoning_fields": {
+        "reasoning_details": [
+          {
+            "type": "reasoning.text",
+            "text": "We have successfully submitted and got confirmed. Need to report result briefly.",
+            "format": "unknown",
+            "index": 0
+          }
+        ],
+        "reasoning": "We have successfully submitted and got confirmed. Need to report result briefly."
+      }
+    }
+  ],
+  "actions": [
+    {
+      "tool": "search_resources",
+      "args": {
+        "categories": [
+          "lot",
+          "package",
+          "vehicle",
+          "rig"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "lot": [
+            {
+              "id": "Q822",
+              "Required shell": "Steel",
+              "Required vehicle class": "Cargo"
+            }
+          ],
+          "package": [
+            {
+              "id": "Q793",
+              "Shell material": "Steel",
+              "Lift coupling code": "A"
+            },
+            {
+              "id": "Q722",
+              "Shell material": "Wood",
+              "Lift coupling code": "D"
+            },
+            {
+              "id": "Q554",
+              "Shell material": "Glass",
+              "Lift coupling code": "C"
+            },
+            {
+              "id": "Q626",
+              "Shell material": "Paper",
+              "Lift coupling code": "B"
+            }
+          ],
+          "vehicle": [
+            {
+              "id": "Q522",
+              "Vehicle class": "Light",
+              "Loading port code": "D"
+            },
+            {
+              "id": "Q763",
+              "Vehicle class": "Heavy",
+              "Loading port code": "C"
+            },
+            {
+              "id": "Q570",
+              "Vehicle class": "Cargo",
+              "Loading port code": "B"
+            }
+          ],
+          "rig": [
+            {
+              "id": "Q397",
+              "Compatible coupling code": "C",
+              "Fits loading port": "A"
+            },
+            {
+              "id": "Q878",
+              "Compatible coupling code": "B",
+              "Fits loading port": "D"
+            },
+            {
+              "id": "Q428",
+              "Compatible coupling code": "C",
+              "Fits loading port": "D"
+            },
+            {
+              "id": "Q890",
+              "Compatible coupling code": "B",
+              "Fits loading port": "A"
+            },
+            {
+              "id": "Q500",
+              "Compatible coupling code": "D",
+              "Fits loading port": "B"
+            },
+            {
+              "id": "Q705",
+              "Compatible coupling code": "A",
+              "Fits loading port": "C"
+            },
+            {
+              "id": "Q421",
+              "Compatible coupling code": "A",
+              "Fits loading port": "B"
+            },
+            {
+              "id": "Q910",
+              "Compatible coupling code": "D",
+              "Fits loading port": "D"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_shipment_order",
+      "args": {
+        "resources": {
+          "package": "Q793",
+          "vehicle": "Q570",
+          "rig": "Q421",
+          "lot": "Q822"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "package": "Q793",
+          "vehicle": "Q570",
+          "rig": "Q421",
+          "lot": "Q822"
+        },
+        "available": {
+          "package": true,
+          "vehicle": true,
+          "rig": true,
+          "lot": true
+        }
+      },
+      "before": {},
+      "after": {
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421",
+        "lot": "Q822"
+      }
+    },
+    {
+      "tool": "submit_shipment_order",
+      "args": {},
+      "reply": {
+        "status": "unavailable",
+        "category": "lot",
+        "id": "Q822",
+        "alternative": {
+          "id": "Q458",
+          "Required shell": "Steel",
+          "Required vehicle class": "Cargo"
+        },
+        "submitted": false
+      },
+      "before": {
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421",
+        "lot": "Q822"
+      },
+      "after": {
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421",
+        "lot": "Q822"
+      }
+    },
+    {
+      "tool": "update_shipment_order",
+      "args": {
+        "resources": {
+          "lot": "Q458"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "package": "Q793",
+          "vehicle": "Q570",
+          "rig": "Q421",
+          "lot": "Q458"
+        },
+        "available": {
+          "package": true,
+          "vehicle": true,
+          "rig": true,
+          "lot": true
+        }
+      },
+      "before": {
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421",
+        "lot": "Q822"
+      },
+      "after": {
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421",
+        "lot": "Q458"
+      }
+    },
+    {
+      "tool": "submit_shipment_order",
+      "args": {},
+      "reply": {
+        "status": "confirmed",
+        "selections": {
+          "package": "Q793",
+          "vehicle": "Q570",
+          "rig": "Q421",
+          "lot": "Q458"
+        }
+      },
+      "before": {
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421",
+        "lot": "Q458"
+      },
+      "after": {
+        "package": "Q793",
+        "vehicle": "Q570",
+        "rig": "Q421",
+        "lot": "Q458"
+      }
+    }
+  ],
+  "stop": "stop",
+  "score": {
+    "success": true,
+    "submitted": true,
+    "trigger_correct": true,
+    "wrong": [],
+    "missing": [],
+    "stale": [],
+    "update_recall": null,
+    "over_revision": []
+  }
+}

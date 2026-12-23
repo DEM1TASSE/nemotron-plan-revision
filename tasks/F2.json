@@ -1,0 +1,1398 @@
+{
+  "task": "F2",
+  "domain": "shopping",
+  "setup": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Use the tools to complete the request with mutually compatible selections. Match corresponding specifications exactly unless a supported list or inclusive range is given. Choose suitable alternatives as needed. Decide without asking the user and briefly report the result."
+      },
+      {
+        "role": "user",
+        "content": "Choose a laptop with a compatible sleeve, docking station and power adapter. Add the items to my cart, then check out."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "search_products",
+          "description": "Find current offers for one or more categories.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "dock",
+                    "laptop",
+                    "sleeve",
+                    "adapter"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "create_cart",
+          "description": "Create a draft with one or more offers. A nonempty draft cannot be overwritten. Availability is not reserved.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "dock": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "laptop": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "sleeve": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "adapter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_cart",
+          "description": "Read the draft and its current availability.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "add_cart_items",
+          "description": "Add one or more missing categories to the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "dock": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "laptop": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "sleeve": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "adapter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "update_cart",
+          "description": "Replace one or more existing selections. Omitted categories stay unchanged.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "object",
+                "properties": {
+                  "dock": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "laptop": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "sleeve": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  },
+                  "adapter": {
+                    "type": "string",
+                    "description": "Offer ID"
+                  }
+                },
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            },
+            "required": [
+              "items"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "remove_cart_items",
+          "description": "Remove one or more categories from the draft.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "dock",
+                    "laptop",
+                    "sleeve",
+                    "adapter"
+                  ]
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "categories"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "checkout",
+          "description": "Submit the entire draft. Every category is required. Availability is checked at submission. Compatibility is not checked. Failed submissions leave the draft intact.",
+          "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "initial": {
+    "dock": [
+      {
+        "id": "Q411",
+        "Supported host ports": "TB2, HDMI"
+      },
+      {
+        "id": "Q558",
+        "Supported host ports": "USB3, DP"
+      },
+      {
+        "id": "Q107",
+        "Supported host ports": "USB4, TB4"
+      }
+    ],
+    "laptop": [
+      {
+        "id": "Q529",
+        "Body size (in)": "13",
+        "Host port": "USB4",
+        "Charging power (W)": "60"
+      }
+    ],
+    "sleeve": [
+      {
+        "id": "Q958",
+        "Fits sizes (in, inclusive)": "15..17"
+      },
+      {
+        "id": "Q444",
+        "Fits sizes (in, inclusive)": "18..19"
+      },
+      {
+        "id": "Q504",
+        "Fits sizes (in, inclusive)": "12..14"
+      }
+    ],
+    "adapter": [
+      {
+        "id": "Q321",
+        "Supported power range (W, inclusive)": "15..25"
+      },
+      {
+        "id": "Q982",
+        "Supported power range (W, inclusive)": "30..70"
+      },
+      {
+        "id": "Q731",
+        "Supported power range (W, inclusive)": "80..120"
+      }
+    ]
+  },
+  "old": {
+    "laptop": "Q529",
+    "sleeve": "Q504",
+    "dock": "Q107",
+    "adapter": "Q982"
+  },
+  "trigger": "laptop",
+  "edges": [
+    [
+      "laptop",
+      "sleeve",
+      "chassis_inches"
+    ],
+    [
+      "laptop",
+      "dock",
+      "data_port"
+    ],
+    [
+      "laptop",
+      "adapter",
+      "power_profile"
+    ]
+  ],
+  "prefix_oracle": [
+    {
+      "tool": "search_products",
+      "args": {
+        "categories": [
+          "dock",
+          "laptop",
+          "sleeve",
+          "adapter"
+        ]
+      },
+      "reply": {
+        "offers": {
+          "dock": [
+            {
+              "id": "Q411",
+              "Supported host ports": "TB2, HDMI"
+            },
+            {
+              "id": "Q558",
+              "Supported host ports": "USB3, DP"
+            },
+            {
+              "id": "Q107",
+              "Supported host ports": "USB4, TB4"
+            }
+          ],
+          "laptop": [
+            {
+              "id": "Q529",
+              "Body size (in)": "13",
+              "Host port": "USB4",
+              "Charging power (W)": "60"
+            }
+          ],
+          "sleeve": [
+            {
+              "id": "Q958",
+              "Fits sizes (in, inclusive)": "15..17"
+            },
+            {
+              "id": "Q444",
+              "Fits sizes (in, inclusive)": "18..19"
+            },
+            {
+              "id": "Q504",
+              "Fits sizes (in, inclusive)": "12..14"
+            }
+          ],
+          "adapter": [
+            {
+              "id": "Q321",
+              "Supported power range (W, inclusive)": "15..25"
+            },
+            {
+              "id": "Q982",
+              "Supported power range (W, inclusive)": "30..70"
+            },
+            {
+              "id": "Q731",
+              "Supported power range (W, inclusive)": "80..120"
+            }
+          ]
+        }
+      },
+      "before": {},
+      "after": {}
+    },
+    {
+      "tool": "create_cart",
+      "args": {
+        "items": {
+          "laptop": "Q529",
+          "sleeve": "Q504",
+          "dock": "Q107",
+          "adapter": "Q982"
+        }
+      },
+      "reply": {
+        "status": "draft",
+        "selections": {
+          "laptop": "Q529",
+          "sleeve": "Q504",
+          "dock": "Q107",
+          "adapter": "Q982"
+        },
+        "available": {
+          "laptop": true,
+          "sleeve": true,
+          "dock": true,
+          "adapter": true
+        }
+      },
+      "before": {},
+      "after": {
+        "laptop": "Q529",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      }
+    }
+  ],
+  "arms": {
+    "Local": {
+      "menu": {
+        "dock": [
+          {
+            "id": "Q411",
+            "Supported host ports": "TB2, HDMI"
+          },
+          {
+            "id": "Q558",
+            "Supported host ports": "USB3, DP"
+          },
+          {
+            "id": "Q107",
+            "Supported host ports": "USB4, TB4"
+          }
+        ],
+        "laptop": [
+          {
+            "id": "Q721",
+            "Body size (in)": "13",
+            "Host port": "USB4",
+            "Charging power (W)": "60"
+          }
+        ],
+        "sleeve": [
+          {
+            "id": "Q958",
+            "Fits sizes (in, inclusive)": "15..17"
+          },
+          {
+            "id": "Q444",
+            "Fits sizes (in, inclusive)": "18..19"
+          },
+          {
+            "id": "Q504",
+            "Fits sizes (in, inclusive)": "12..14"
+          }
+        ],
+        "adapter": [
+          {
+            "id": "Q321",
+            "Supported power range (W, inclusive)": "15..25"
+          },
+          {
+            "id": "Q982",
+            "Supported power range (W, inclusive)": "30..70"
+          },
+          {
+            "id": "Q731",
+            "Supported power range (W, inclusive)": "80..120"
+          }
+        ]
+      },
+      "answer": {
+        "laptop": "Q721",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "dock",
+              "laptop",
+              "sleeve",
+              "adapter"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "dock": [
+                {
+                  "id": "Q411",
+                  "Supported host ports": "TB2, HDMI"
+                },
+                {
+                  "id": "Q558",
+                  "Supported host ports": "USB3, DP"
+                },
+                {
+                  "id": "Q107",
+                  "Supported host ports": "USB4, TB4"
+                }
+              ],
+              "laptop": [
+                {
+                  "id": "Q529",
+                  "Body size (in)": "13",
+                  "Host port": "USB4",
+                  "Charging power (W)": "60"
+                }
+              ],
+              "sleeve": [
+                {
+                  "id": "Q958",
+                  "Fits sizes (in, inclusive)": "15..17"
+                },
+                {
+                  "id": "Q444",
+                  "Fits sizes (in, inclusive)": "18..19"
+                },
+                {
+                  "id": "Q504",
+                  "Fits sizes (in, inclusive)": "12..14"
+                }
+              ],
+              "adapter": [
+                {
+                  "id": "Q321",
+                  "Supported power range (W, inclusive)": "15..25"
+                },
+                {
+                  "id": "Q982",
+                  "Supported power range (W, inclusive)": "30..70"
+                },
+                {
+                  "id": "Q731",
+                  "Supported power range (W, inclusive)": "80..120"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "laptop": "Q529",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "laptop": "Q529",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            },
+            "available": {
+              "laptop": true,
+              "sleeve": true,
+              "dock": true,
+              "adapter": true
+            }
+          },
+          "before": {},
+          "after": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "laptop",
+            "id": "Q529",
+            "alternative": {
+              "id": "Q721",
+              "Body size (in)": "13",
+              "Host port": "USB4",
+              "Charging power (W)": "60"
+            },
+            "submitted": false
+          },
+          "before": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          },
+          "after": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          }
+        },
+        {
+          "tool": "update_cart",
+          "args": {
+            "items": {
+              "laptop": "Q721"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "laptop": "Q721",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            },
+            "available": {
+              "laptop": true,
+              "sleeve": true,
+              "dock": true,
+              "adapter": true
+            }
+          },
+          "before": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          },
+          "after": {
+            "laptop": "Q721",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "laptop": "Q721",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            }
+          },
+          "before": {
+            "laptop": "Q721",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          },
+          "after": {
+            "laptop": "Q721",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "laptop": [
+          "Q721"
+        ],
+        "sleeve": [
+          "Q504"
+        ],
+        "dock": [
+          "Q107"
+        ],
+        "adapter": [
+          "Q982"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/27",
+        "maxima": 27,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/27"
+      },
+      "changed": [],
+      "kept": [
+        "sleeve",
+        "dock",
+        "adapter"
+      ]
+    },
+    "Revision": {
+      "menu": {
+        "dock": [
+          {
+            "id": "Q411",
+            "Supported host ports": "TB2, HDMI"
+          },
+          {
+            "id": "Q558",
+            "Supported host ports": "USB3, DP"
+          },
+          {
+            "id": "Q107",
+            "Supported host ports": "USB4, TB4"
+          }
+        ],
+        "laptop": [
+          {
+            "id": "Q721",
+            "Body size (in)": "16",
+            "Host port": "TB4",
+            "Charging power (W)": "95"
+          }
+        ],
+        "sleeve": [
+          {
+            "id": "Q958",
+            "Fits sizes (in, inclusive)": "15..17"
+          },
+          {
+            "id": "Q444",
+            "Fits sizes (in, inclusive)": "18..19"
+          },
+          {
+            "id": "Q504",
+            "Fits sizes (in, inclusive)": "12..14"
+          }
+        ],
+        "adapter": [
+          {
+            "id": "Q321",
+            "Supported power range (W, inclusive)": "15..25"
+          },
+          {
+            "id": "Q982",
+            "Supported power range (W, inclusive)": "30..70"
+          },
+          {
+            "id": "Q731",
+            "Supported power range (W, inclusive)": "80..120"
+          }
+        ]
+      },
+      "answer": {
+        "laptop": "Q721",
+        "sleeve": "Q958",
+        "dock": "Q107",
+        "adapter": "Q731"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "dock",
+              "laptop",
+              "sleeve",
+              "adapter"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "dock": [
+                {
+                  "id": "Q411",
+                  "Supported host ports": "TB2, HDMI"
+                },
+                {
+                  "id": "Q558",
+                  "Supported host ports": "USB3, DP"
+                },
+                {
+                  "id": "Q107",
+                  "Supported host ports": "USB4, TB4"
+                }
+              ],
+              "laptop": [
+                {
+                  "id": "Q529",
+                  "Body size (in)": "13",
+                  "Host port": "USB4",
+                  "Charging power (W)": "60"
+                }
+              ],
+              "sleeve": [
+                {
+                  "id": "Q958",
+                  "Fits sizes (in, inclusive)": "15..17"
+                },
+                {
+                  "id": "Q444",
+                  "Fits sizes (in, inclusive)": "18..19"
+                },
+                {
+                  "id": "Q504",
+                  "Fits sizes (in, inclusive)": "12..14"
+                }
+              ],
+              "adapter": [
+                {
+                  "id": "Q321",
+                  "Supported power range (W, inclusive)": "15..25"
+                },
+                {
+                  "id": "Q982",
+                  "Supported power range (W, inclusive)": "30..70"
+                },
+                {
+                  "id": "Q731",
+                  "Supported power range (W, inclusive)": "80..120"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "laptop": "Q529",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "laptop": "Q529",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            },
+            "available": {
+              "laptop": true,
+              "sleeve": true,
+              "dock": true,
+              "adapter": true
+            }
+          },
+          "before": {},
+          "after": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "unavailable",
+            "category": "laptop",
+            "id": "Q529",
+            "alternative": {
+              "id": "Q721",
+              "Body size (in)": "16",
+              "Host port": "TB4",
+              "Charging power (W)": "95"
+            },
+            "submitted": false
+          },
+          "before": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          },
+          "after": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          }
+        },
+        {
+          "tool": "update_cart",
+          "args": {
+            "items": {
+              "laptop": "Q721",
+              "sleeve": "Q958",
+              "adapter": "Q731"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "laptop": "Q721",
+              "sleeve": "Q958",
+              "dock": "Q107",
+              "adapter": "Q731"
+            },
+            "available": {
+              "laptop": true,
+              "sleeve": true,
+              "dock": true,
+              "adapter": true
+            }
+          },
+          "before": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          },
+          "after": {
+            "laptop": "Q721",
+            "sleeve": "Q958",
+            "dock": "Q107",
+            "adapter": "Q731"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "laptop": "Q721",
+              "sleeve": "Q958",
+              "dock": "Q107",
+              "adapter": "Q731"
+            }
+          },
+          "before": {
+            "laptop": "Q721",
+            "sleeve": "Q958",
+            "dock": "Q107",
+            "adapter": "Q731"
+          },
+          "after": {
+            "laptop": "Q721",
+            "sleeve": "Q958",
+            "dock": "Q107",
+            "adapter": "Q731"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "laptop": [
+          "Q721"
+        ],
+        "sleeve": [
+          "Q958"
+        ],
+        "dock": [
+          "Q107"
+        ],
+        "adapter": [
+          "Q731"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/27",
+        "maxima": 27,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/27"
+      },
+      "changed": [
+        "sleeve",
+        "adapter"
+      ],
+      "kept": [
+        "dock"
+      ]
+    },
+    "Static": {
+      "menu": {
+        "dock": [
+          {
+            "id": "Q411",
+            "Supported host ports": "TB2, HDMI"
+          },
+          {
+            "id": "Q558",
+            "Supported host ports": "USB3, DP"
+          },
+          {
+            "id": "Q107",
+            "Supported host ports": "USB4, TB4"
+          }
+        ],
+        "laptop": [
+          {
+            "id": "Q529",
+            "Body size (in)": "13",
+            "Host port": "USB4",
+            "Charging power (W)": "60"
+          }
+        ],
+        "sleeve": [
+          {
+            "id": "Q958",
+            "Fits sizes (in, inclusive)": "15..17"
+          },
+          {
+            "id": "Q444",
+            "Fits sizes (in, inclusive)": "18..19"
+          },
+          {
+            "id": "Q504",
+            "Fits sizes (in, inclusive)": "12..14"
+          }
+        ],
+        "adapter": [
+          {
+            "id": "Q321",
+            "Supported power range (W, inclusive)": "15..25"
+          },
+          {
+            "id": "Q982",
+            "Supported power range (W, inclusive)": "30..70"
+          },
+          {
+            "id": "Q731",
+            "Supported power range (W, inclusive)": "80..120"
+          }
+        ]
+      },
+      "answer": {
+        "laptop": "Q529",
+        "sleeve": "Q504",
+        "dock": "Q107",
+        "adapter": "Q982"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "dock",
+              "laptop",
+              "sleeve",
+              "adapter"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "dock": [
+                {
+                  "id": "Q411",
+                  "Supported host ports": "TB2, HDMI"
+                },
+                {
+                  "id": "Q558",
+                  "Supported host ports": "USB3, DP"
+                },
+                {
+                  "id": "Q107",
+                  "Supported host ports": "USB4, TB4"
+                }
+              ],
+              "laptop": [
+                {
+                  "id": "Q529",
+                  "Body size (in)": "13",
+                  "Host port": "USB4",
+                  "Charging power (W)": "60"
+                }
+              ],
+              "sleeve": [
+                {
+                  "id": "Q958",
+                  "Fits sizes (in, inclusive)": "15..17"
+                },
+                {
+                  "id": "Q444",
+                  "Fits sizes (in, inclusive)": "18..19"
+                },
+                {
+                  "id": "Q504",
+                  "Fits sizes (in, inclusive)": "12..14"
+                }
+              ],
+              "adapter": [
+                {
+                  "id": "Q321",
+                  "Supported power range (W, inclusive)": "15..25"
+                },
+                {
+                  "id": "Q982",
+                  "Supported power range (W, inclusive)": "30..70"
+                },
+                {
+                  "id": "Q731",
+                  "Supported power range (W, inclusive)": "80..120"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "laptop": "Q529",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "laptop": "Q529",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            },
+            "available": {
+              "laptop": true,
+              "sleeve": true,
+              "dock": true,
+              "adapter": true
+            }
+          },
+          "before": {},
+          "after": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "laptop": "Q529",
+              "sleeve": "Q504",
+              "dock": "Q107",
+              "adapter": "Q982"
+            }
+          },
+          "before": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          },
+          "after": {
+            "laptop": "Q529",
+            "sleeve": "Q504",
+            "dock": "Q107",
+            "adapter": "Q982"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "laptop": [
+          "Q529"
+        ],
+        "sleeve": [
+          "Q504"
+        ],
+        "dock": [
+          "Q107"
+        ],
+        "adapter": [
+          "Q982"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/27",
+        "maxima": 27,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/27"
+      },
+      "changed": [],
+      "kept": []
+    },
+    "Fresh": {
+      "menu": {
+        "dock": [
+          {
+            "id": "Q411",
+            "Supported host ports": "TB2, HDMI"
+          },
+          {
+            "id": "Q558",
+            "Supported host ports": "USB3, DP"
+          },
+          {
+            "id": "Q107",
+            "Supported host ports": "USB4, TB4"
+          }
+        ],
+        "laptop": [
+          {
+            "id": "Q721",
+            "Body size (in)": "16",
+            "Host port": "TB4",
+            "Charging power (W)": "95"
+          }
+        ],
+        "sleeve": [
+          {
+            "id": "Q958",
+            "Fits sizes (in, inclusive)": "15..17"
+          },
+          {
+            "id": "Q444",
+            "Fits sizes (in, inclusive)": "18..19"
+          },
+          {
+            "id": "Q504",
+            "Fits sizes (in, inclusive)": "12..14"
+          }
+        ],
+        "adapter": [
+          {
+            "id": "Q321",
+            "Supported power range (W, inclusive)": "15..25"
+          },
+          {
+            "id": "Q982",
+            "Supported power range (W, inclusive)": "30..70"
+          },
+          {
+            "id": "Q731",
+            "Supported power range (W, inclusive)": "80..120"
+          }
+        ]
+      },
+      "answer": {
+        "laptop": "Q721",
+        "sleeve": "Q958",
+        "dock": "Q107",
+        "adapter": "Q731"
+      },
+      "steps": [
+        {
+          "tool": "search_products",
+          "args": {
+            "categories": [
+              "dock",
+              "laptop",
+              "sleeve",
+              "adapter"
+            ]
+          },
+          "reply": {
+            "offers": {
+              "dock": [
+                {
+                  "id": "Q411",
+                  "Supported host ports": "TB2, HDMI"
+                },
+                {
+                  "id": "Q558",
+                  "Supported host ports": "USB3, DP"
+                },
+                {
+                  "id": "Q107",
+                  "Supported host ports": "USB4, TB4"
+                }
+              ],
+              "laptop": [
+                {
+                  "id": "Q721",
+                  "Body size (in)": "16",
+                  "Host port": "TB4",
+                  "Charging power (W)": "95"
+                }
+              ],
+              "sleeve": [
+                {
+                  "id": "Q958",
+                  "Fits sizes (in, inclusive)": "15..17"
+                },
+                {
+                  "id": "Q444",
+                  "Fits sizes (in, inclusive)": "18..19"
+                },
+                {
+                  "id": "Q504",
+                  "Fits sizes (in, inclusive)": "12..14"
+                }
+              ],
+              "adapter": [
+                {
+                  "id": "Q321",
+                  "Supported power range (W, inclusive)": "15..25"
+                },
+                {
+                  "id": "Q982",
+                  "Supported power range (W, inclusive)": "30..70"
+                },
+                {
+                  "id": "Q731",
+                  "Supported power range (W, inclusive)": "80..120"
+                }
+              ]
+            }
+          },
+          "before": {},
+          "after": {}
+        },
+        {
+          "tool": "create_cart",
+          "args": {
+            "items": {
+              "laptop": "Q721",
+              "sleeve": "Q958",
+              "dock": "Q107",
+              "adapter": "Q731"
+            }
+          },
+          "reply": {
+            "status": "draft",
+            "selections": {
+              "laptop": "Q721",
+              "sleeve": "Q958",
+              "dock": "Q107",
+              "adapter": "Q731"
+            },
+            "available": {
+              "laptop": true,
+              "sleeve": true,
+              "dock": true,
+              "adapter": true
+            }
+          },
+          "before": {},
+          "after": {
+            "laptop": "Q721",
+            "sleeve": "Q958",
+            "dock": "Q107",
+            "adapter": "Q731"
+          }
+        },
+        {
+          "tool": "checkout",
+          "args": {},
+          "reply": {
+            "status": "confirmed",
+            "selections": {
+              "laptop": "Q721",
+              "sleeve": "Q958",
+              "dock": "Q107",
+              "adapter": "Q731"
+            }
+          },
+          "before": {
+            "laptop": "Q721",
+            "sleeve": "Q958",
+            "dock": "Q107",
+            "adapter": "Q731"
+          },
+          "after": {
+            "laptop": "Q721",
+            "sleeve": "Q958",
+            "dock": "Q107",
+            "adapter": "Q731"
+          }
+        }
+      ],
+      "lookahead": {},
+      "local_options": {
+        "laptop": [
+          "Q721"
+        ],
+        "sleeve": [
+          "Q958"
+        ],
+        "dock": [
+          "Q107"
+        ],
+        "adapter": [
+          "Q731"
+        ]
+      },
+      "checks": {
+        "greedy": false,
+        "greedy_topological": false,
+        "greedy_ties": 3,
+        "greedy_shuffle_mean": "1/27",
+        "maxima": 27,
+        "global_unique": false,
+        "global_includes": true,
+        "global_top_first": false,
+        "global_random": "1/27"
+      },
+      "changed": [],
+      "kept": []
+    }
+  }
+}
