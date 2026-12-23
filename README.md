@@ -6,7 +6,7 @@ Given a correct draft, does Nemotron still submit a compatible plan when replaci
 |---|---|
 | [Code](code/) | Evaluation harness and training examples |
 | [Tasks](tasks/) | 20 probe tasks with catalogs, tool definitions and reference plans |
-| [Results](results/) | [Failure analysis](results/analysis.md), [trace analysis](results/trace-analysis.md), score tables, raw traces and replay logs |
+| [Results](results/) | [Analysis and transcripts](results/analysis.md) · [20 tasks and 60 trajectories](results/analysis.md#task-and-trajectory-index) · [Score tables](results/README.md) |
 | [Writeup · Can Nemotron revise a working plan?](writeup/take-home-writeup.md) | Short report covering the hypothesis, method, findings and improvement plan |
 
 | Correct prefix | Local | Revision |
@@ -28,7 +28,7 @@ python3 verify_findings.py
 python3 trace_analysis.py
 ```
 
-The first command scores 60 runs. Expect 10/20 Static, 20/20 Local and 11/20 Revision successes. The second verifies the paired tests and [choice counts](results/analysis.md#counting-individual-choices). The third recomputes automated text statistics. The [trace review](results/trace-analysis.md) explains the manual labels.
+The first command scores 60 runs. Expect 10/20 Static, 20/20 Local and 11/20 Revision successes. The second verifies the paired tests and [choice counts](results/analysis.md#counting-individual-choices). The third recomputes automated text statistics. The [reasoning review](results/analysis.md#reasoning-review) explains the manual labels.
 
 ### Run and evaluate a new sample
 
@@ -63,5 +63,3 @@ python3 eval.py results --setting revision --tasks C1 T4
 ```
 
 Each command returns JSON with counts and per-rollout scores. Local and Revision replay use the accompanying `Prefix.json` beside the rollout. With a single input file, use `--prefix PATH` if the prefix lives elsewhere. Recursive directory evaluation excludes synthetic Oracle Static fixtures from the counts.
-
-[Trace analysis](results/trace-analysis.md) distinguishes automated counts from manual coding of the saved reasoning. Run `python3 trace_analysis.py` from the repository root to recompute the automated counts.

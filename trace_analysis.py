@@ -2,7 +2,7 @@
 
 Usage: python3 trace_analysis.py [path/to/repository]
 
-Recomputes the automated counts quoted in trace-analysis.md from the saved
+Recomputes the automated counts quoted in results/analysis.md from the saved
 Static, Local and Revision records, including reasoning text.
 """
 

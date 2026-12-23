@@ -2,13 +2,13 @@
 
 ## 1. Explore & form a hypothesis
 
-I explored tool use, state tracking and planning in several pilots. In a [travel task](../results/pilot/README.md), Nemotron switched trains and hotels, then chose a luggage courier serving the new station. The hotel received bags in a different area. Nemotron made the same mistake when planning from scratch. I decided to start each comparison with a valid plan and vary what needed fixing.
+I explored tool use, state tracking and planning in several pilots. In a [travel task](../results/pilot/T1-revision-pilot.json), Nemotron switched trains and hotels, then chose a luggage courier serving the new station. The hotel received bags in a different area. Nemotron made the same mistake when [planning from scratch](../results/pilot/T1-static-pilot.json). I decided to start each comparison with a valid plan and vary what needed fixing.
 
 **I believe Nemotron is more likely to fail when a replacement requires updating dependent decisions than when it requires only a local change.**
 
 ## 2. Measure it
 
-I built [20 tasks](../tasks/) across four domains (travel, shopping, software deployment and logistics) and five dependency graphs (chain, fork, tree, diamond and mixed DAG). Each node represents a choice. An edge captures how one choice limits another, such as a laptop’s power requirement limiting which chargers fit.
+I built [20 tasks](../results/analysis.md#task-and-trajectory-index) across four domains (travel, shopping, software deployment and logistics) and five dependency graphs (chain, fork, tree, diamond and mixed DAG). Each node represents a choice. An edge captures how one choice limits another, such as a laptop’s power requirement limiting which chargers fit.
 
 Some changes affect only one branch. Others propagate through several choices. In five Revision tasks, two options met the immediate requirement but only one worked with later choices. I shuffled the offers and categories, exposed their attributes through tools and kept the graph hidden. I verified by enumeration that each condition had one valid solution.
 
@@ -25,19 +25,19 @@ I ran `nvidia/nemotron-3.5-lightning:free` once per condition at temperature 0, 
 
 ## 3. Diagnose
 
-Nemotron replaced the unavailable item correctly in all 40 dynamic runs. The [nine Revision failures](../results/analysis.md#revision-failure-audit) fell into three groups.
+Nemotron replaced the unavailable item correctly in all 40 dynamic runs. The [nine Revision failures](../results/analysis.md#revision-failure-audit) fell into three groups. The middle column links to excerpts and the examples link to full trajectories.
 
-| Failure mode | Tasks | Example |
-|---|---:|---|
-| Changed only the unavailable item | 4 | [C1](../results/model_prefix/C1/Revision.json) kept the old hotel, shuttle and pass after the flight changed. |
-| Missed some updates | 3 | [T4](../results/model_prefix/T4/Revision.json) changed the carrier and label but kept a morning pickup despite noon gate hours. |
-| Missed updates and made new errors | 2 | [M2](../results/clean_oracle/M2/Revision.json) kept an incompatible GPU and selected the wrong cooler. |
+| Failure mode | Tasks | Example and full trajectory |
+|---|---|---|
+| Changed only the unavailable item | 4 · [C1](../results/analysis.md#c1), [T3](../results/analysis.md#t3), [D2](../results/analysis.md#d2), [M3](../results/analysis.md#m3) | [C1](../results/model_prefix/C1/Revision.json) kept the old hotel, shuttle and pass after the flight changed. |
+| Missed some updates | 3 · [T4](../results/analysis.md#t4), [D4](../results/analysis.md#d4), [C3](../results/analysis.md#c3) | [T4](../results/model_prefix/T4/Revision.json) changed the carrier and label but kept a morning pickup despite noon gate hours. |
+| Missed updates and made new errors | 2 · [D3](../results/analysis.md#d3), [M2](../results/analysis.md#m2) | [M2](../results/clean_oracle/M2/Revision.json) kept an incompatible GPU and selected the wrong cooler. |
 
 **Most errors were omissions.** Across the 20 Revision tasks, [50 other choices needed to change](../results/analysis.md#counting-individual-choices). Nemotron changed 30 correctly, kept 18 outdated choices and made two incorrect replacements. It preserved all 23 choices that still worked.
 
-I [reviewed the first response](../results/trace-analysis.md) after each disruption. In four Revision runs, Nemotron mentioned no conflict and changed only the unavailable item. In five more, it spotted a conflict but still missed other required changes.
+I [reviewed the recorded reasoning](../results/analysis.md#reasoning-review) across all 64 post-disruption turns in the 20 Revision runs. In four of the nine failures, Nemotron never explicitly identified a compatibility conflict and changed only the unavailable item. In the other five, it identified at least one conflict but still missed a required change.
 
-**Tool wording may matter.** The system required compatible selections. The tool said “Compatibility is not checked.” Seven of ten Static failures mentioned this, compared with one of ten successes. In [T3](../results/model_prefix/T3/Static.json), Nemotron noticed a version mismatch and proceeded because the tool would accept it.
+**[Tool wording may matter.](../results/analysis.md#interpreting-the-tool-description)** The system required compatible selections. The tool said “Compatibility is not checked.” Seven of ten Static failures mentioned this, compared with one of ten successes. In [T3](../results/model_prefix/T3/Static.json), Nemotron noticed a version mismatch and proceeded because the tool would accept it.
 
 ## 4. Propose improvements
 

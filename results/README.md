@@ -1,14 +1,14 @@
 # Results
 
+[Analysis](analysis.md) · [Task and trajectory index](analysis.md#task-and-trajectory-index) · [Failure transcripts](analysis.md#revision-failure-audit) · [Writeup](../writeup/take-home-writeup.md)
+
 | Cohort | Recorded episodes and scores |
 |---|---|
 | [Model prefixes](model_prefix/) | All 20 autonomous Static runs and both arms for the 10 qualifying tasks. See [paired scores](model_prefix/paired_scores.csv) and the [summary](model_prefix/summary.json). |
 | [Clean Oracle prefixes](clean_oracle/) | Both arms for the other 10 tasks. See [paired scores](clean_oracle/paired_scores.csv) and the [summary](clean_oracle/paired_summary.json). |
 
-Task subdirectories contain the raw histories. Oracle `Static.json` files are synthetic replay fixtures. The [failure analysis](analysis.md) covers downstream-update counts, representative traces and the supplementary Static observations.
+The [index](analysis.md#task-and-trajectory-index) links to each task definition, the model’s Static run, the shared prefix and both branches. Oracle `Static.json` files are synthetic replay fixtures. The [travel pilot](pilot/README.md) is separate from the 60 scored runs.
 
-The [exploratory pilot](pilot/README.md) contains the earlier Garden/Brook example and is separate from the reported results.
+The published summary records 232 HTTP reservations. The trajectories contain 231 saved model responses. Per-request timestamps are runtime bookkeeping and are omitted from this snapshot. New runs maintain their own request counters.
 
-Run `python3 verify_findings.py` from the repository root to replay these records offline.
-
-[Trace analysis](trace-analysis.md) distinguishes automated counts from manual coding of the saved reasoning. Run `python3 trace_analysis.py` from the repository root to recompute the automated counts.
+See [reproduction instructions](../README.md#reproduce) to replay or resample the benchmark.

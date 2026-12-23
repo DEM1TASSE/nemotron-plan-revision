@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 .venv/
 new-rollouts/
+
+/results/model_prefix/requests/
+/results/model_prefix/status.csv
