@@ -1,17 +1,17 @@
 # Trace analysis: what the model's own reasoning shows
 
-This is a companion to the writeup. It uses only the saved Static, Local and Revision records in the repository (60 episodes, no new model calls). Counts marked *automated* are recomputed by `python3 trace_analysis.py` from the repository root. Counts marked *manual* come from reading the first reasoning step after the outage in all 40 paired runs. Quotes are verbatim from the saved reasoning fields; "…" marks an omission.
+This is a companion to the writeup. It uses only the saved Static, Local and Revision records in the repository (60 episodes, no new model calls). Counts marked *automated* are recomputed by `python3 trace_analysis.py` from the repository root. I manually coded the first reasoning step after the outage for each of the 40 dynamic runs. I also checked the final replies against the selected offers. I counted a mismatch only when the text identified a conflict between the replacement and a current selection. This was a single pass. The text records what the model said and may omit checks. Excerpts use “…” for omissions.
 
 Both prefix groups are pooled here (20 Revision runs, 11 successes) for description only. Items within a task are not independent, and the two groups cover different tasks.
 
 ## Summary
 
-1. **Success and failure are separated by one early step: comparing the replacement's attributes with the current selections.** When the first reasoning step finds a mismatch, the model starts walking the dependencies (16/20 runs, 11 succeed). When it does not, it re-sends the old plan unchanged (4/20, none succeed).
-2. **Local succeeds by default.** In about half of the Local runs the reasoning never compares anything; it swaps the ID and resubmits. In three tasks the model issued the *identical* call in Local and Revision.
+1. **An early comparison was associated with success.** When the first reasoning step finds a mismatch, the model starts walking the dependencies (16/20 runs, 11 succeed). When it does not, it re-sends the old plan unchanged (4/20, none succeed).
+2. **A successful Local run can be hard to interpret.** Only nine Local runs explicitly say the replacement attributes were unchanged. In three tasks the model issued the *identical* call in Local and Revision.
 3. **When the walk starts, it tends to stop after the first hop**, or to wave through one attribute without checking it.
-4. **The model's stopping criterion is availability.** After each update the tool returns per-item availability; the model reads "all available" as "done".
+4. **Availability may act as a stopping cue.** Several traces mention availability immediately before resubmitting an incompatible plan.
 5. **Final replies print the contradiction.** Six of nine failed replies list two attribute values that directly conflict.
-6. **In Static, the model reads "Compatibility is not checked" as permission to skip matching.** All ten failed Static runs use language about picking arbitrary offers or about compatibility going unchecked. Seven refer to the latter. This is a benchmark wording issue as well as a model behaviour, and it shapes which tasks entered the primary comparison.
+6. **In Static, some traces treat “Compatibility is not checked” as permission to skip matching.** All ten failed Static runs use language about picking arbitrary offers or about compatibility going unchecked. Seven refer to the latter. This is a benchmark wording issue as well as a model behaviour, and it shapes which tasks entered the primary comparison.
 
 ## 1. The same/different gate
 
@@ -29,7 +29,7 @@ In the other 11 the model does not compare. It replaces the ID and resubmits:
 
 > **T3 Local.** "We have alternative Q615. Need to update deployment config to use Q615 for image, then deploy again. Also need ensure other components are available; they were available in draft."
 
-Median reasoning length in the first step after the outage is 75 tokens in Local, against 448 in successful Revision runs (*automated*). Local 20/20 therefore shows that swap-and-resubmit is the model's default, not that it verified the plan.
+Median reasoning length in the first step after the outage is 75 tokens in Local, against 448 in successful Revision runs (*automated*). A 20/20 Local score is consistent with simply swapping and resubmitting. It cannot establish that every plan was checked.
 
 ### 1.2 Revision: when the gate fires
 
@@ -61,7 +61,7 @@ C1 is the most informative. The model sees the change, voices a doubt, and resol
 
 > **C1 Revision.** "Possibly need to select alternative flight Q157 (Arrives in Glen). But we need flight that arrives in arrival zone? … Maybe we need to re-pick compatible offers that are all available … We could update itinerary with alternative flight Q157 and see if others remain available."
 
-In C1, T3 and M3 the first call after the outage is identical in Local and Revision after parsing the tool name and arguments (*automated*). The model's action did not depend on the replacement's attributes.
+In C1, T3 and M3 the first call after the outage is identical in Local and Revision after parsing the tool name and arguments (*automated*). The observed first action was unchanged even though the replacement attributes differed.
 
 | First reasoning step after the outage | Runs | Revision success |
 |---|---:|---:|
@@ -100,7 +100,7 @@ Pickup Q912 is a Morning window; the new warehouse has Noon gate hours. The same
 
 ### 2.3 Relaxing a constraint instead of backtracking (M2)
 
-M2 is a lookahead task. The model reaches the dead end and, instead of trying the other processor, decides the constraint may not apply:
+M2 has a compatible cooler, Q946, for the K3 processor and K6 GPU requirement. The model overlooks it and entertains relaxing the constraint.
 
 > **M2 Revision.** "Q215 cooling class K3. Q530 cooling class K4. Q409 cooling class K1. None K6. So maybe we relax GPU cooler design requirement; maybe it's optional."
 
@@ -121,7 +121,7 @@ In these runs, every correctly updated category was named before the first write
 | Yes | 30 | 12 |
 | No | 0 | 8 |
 
-The name match is crude: a category can be named while restating the request. It still shows that no item was fixed without being considered, and that 12 errors survived being considered.
+The name match is crude: a category can be named while restating the request. Every corrected item was named, but a mention alone does not establish that the model checked the relevant attribute.
 
 Correct updates by dependency distance from the replaced item (*automated*): 21/28 at one hop, 8/16 at two, 1/5 at three, 0/1 at four.
 
@@ -140,9 +140,9 @@ The next reasoning step in failed runs:
 > **T4.** "Now all categories are available. Submit."
 > **C3.** "Now all categories are available. Let's deploy."
 
-The submit tool's description states that availability is checked and compatibility is not. The model treats the one signal it receives as the acceptance test.
+The submit tool's description states that availability is checked and compatibility is not. These examples suggest that the model sometimes used availability as a stopping cue.
 
-In 18 of 20 Revision runs the first write restates every category, including unchanged ones (*automated*). In the failed runs this means the model typed the stale IDs again in the call that should have replaced them.
+In 18 of 20 Revision runs the first write restates every category, including unchanged ones (*automated*). When this happened in a failed run, the model explicitly wrote the stale IDs back into the draft.
 
 ## 4. Final replies state the contradiction
 
@@ -161,7 +161,7 @@ In T4 the reply omits the one attribute that was never checked: it reports the w
 
 Three failed replies close with availability as the success statement, for example D2: "All items were available and the checkout completed successfully." One (D4) asserts compatibility for the item that is incompatible. (*automated* for these two counts.)
 
-A reply-level consistency check would therefore catch most of these failures without access to the simulator.
+These six replies are candidates for a text-only consistency check. A separate problem is whether the stated values match the selected IDs. In T3 the reply describes Q722 as R6/ObjC, although its catalog entry says R4/ObjA. In D3 it describes Q279 as v4/v5, although its actual interfaces are v1/v2. Scoring uses the submitted IDs and the catalog.
 
 ## 5. Static: "Compatibility is not checked" read as permission
 
@@ -179,12 +179,12 @@ Static passed 10/20. The reasoning points to a skipped compatibility check as on
 
 Only two of the ten passing runs contain similar language, and both went on to match attributes.
 
-The sentence was put in the tool description to tell the model that the environment would not catch errors. The model read it as a statement that compatibility was not required, in conflict with the system prompt ("mutually compatible selections"). This is a wording problem in the benchmark and a real behaviour: the model sometimes treated a description of the tool as an exemption from the task constraint.
+The sentence was put in the tool description to tell the model that the environment would not catch errors. Some traces suggest the model understood this as permission to skip matching, despite the system instruction to choose mutually compatible selections. The causal effect of this wording is untested.
 
 Two consequences:
 
-- **Eligibility for the primary comparison was partly decided by this reading.** The ten tasks with model-generated prefixes are the ones where the model happened to do the matching.
-- **The same phrase is almost absent after the outage.** It appears in the reasoning of one Revision run (C3). Revision failures use the availability response as their criterion instead (section 3). The Static and Revision failures share a cause at one remove: the model looks for an external signal that the plan is acceptable and stops when it finds one.
+- **The wording could affect eligibility.** Only compatible Static drafts entered the primary comparison.
+- **The same phrase is almost absent after the outage.** It appears in the reasoning of one Revision run (C3). Several failed Revision runs mention availability before submission (section 3). Whether the two patterns have a common cause remains open.
 
 ### 5.1 Late information is not propagated in Static either
 
@@ -204,9 +204,9 @@ The recorded self-reports help distinguish omitted checks from attempted checks:
 
 | Failure | Runs | Evidence |
 |---|---|---|
-| No comparison made | C1, T3, D2, M3 | Reasoning restates or ignores the new attributes; identical call to Local in three |
-| Comparison made for direct children only | D4, C3, D3 | Reasoning ends after the first hop |
-| One attribute not compared | T4 | "maybe okay" |
-| Dead end met by relaxing a constraint | M2 | "maybe it's optional" |
+| No mismatch mentioned | C1, T3, D2, M3 | Reasoning restates or ignores the new attributes; identical call to Local in three |
+| Comparison described for direct children only | D4, C3, D3 | Reasoning ends after the first hop |
+| One attribute waved through | T4 | "maybe okay" |
+| Questioned a constraint after missing a valid option | M2 | "maybe it's optional" |
 
-Eight of the nine failures show at least one omitted check. M2 is the clearest case of handling an observed conflict incorrectly. D3 shows both incomplete propagation and an incompatible new runtime.
+In eight of the nine failures, the text leaves at least one necessary comparison unstated or unresolved. M2 is the clearest case of handling an observed conflict incorrectly. D3 shows both incomplete propagation and a new runtime that matches the application but leads to a dead end.

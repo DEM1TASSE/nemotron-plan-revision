@@ -7,7 +7,7 @@ Given a correct draft, does Nemotron still submit a compatible plan when replaci
 | [Code](code/) | Evaluation harness and training examples |
 | [Tasks](tasks/) | 20 probe tasks with catalogs, tool definitions and reference plans |
 | [Results](results/) | [Failure analysis](results/analysis.md), score tables, raw traces and replay logs |
-| [Writeup](writeup/take-home-writeup.pdf) | Two-page report covering the hypothesis, method, findings and improvement plan |
+| [Writeup](writeup/take-home-writeup.md) | Short report covering the hypothesis, method, findings and improvement plan |
 
 | Correct prefix | Local | Revision |
 |---|---:|---:|

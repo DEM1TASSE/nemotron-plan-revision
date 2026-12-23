@@ -72,7 +72,7 @@ The reply names the conflicting locations side by side. Together with the earlie
 
 **T4, partial propagation.** `submit_shipment_order({})` returned warehouse `Q412` with collection area Port. The model updated the warehouse, carrier and label, then submitted while retaining pickup `Q912`. Two of three required downstream updates were correct.
 
-**D3, stale and incorrect new selections.** `deploy({})` returned application `Q719` targeting platform Beryl with database backend Sky. The model updated the application and selected the required database. It retained the old connector `Q279` and selected a runtime incompatible with the replacement application. The final submission was confirmed by the availability checker and failed compatibility replay.
+**D3, stale and incorrect new selections.** `deploy({})` returned application `Q719` targeting platform Beryl with database backend Sky. The model updated the application and selected the required database. Runtime `Q179` supported Beryl, but its v6 interface and the new database’s v5 protocol required a connector whose TOML settings were unavailable. The model kept its original connector `Q279`. A valid plan needed runtime `Q839` and connector `Q276`. The final submission was confirmed by the availability checker and failed compatibility replay.
 
 ## Additional result: autonomous Static planning
 
@@ -96,11 +96,13 @@ Run `python3 verify_findings.py` from the repository root to replay both groups 
 
 Across all 40 Local and Revision episodes, the final draft contained the correct replacement. In Revision, the model preserved all 23 unaffected choices and made 30 of 50 required downstream edits. Eighteen of the 20 errors were retained initial selections and two were newly selected mismatches. These are slot counts, with dependencies between slots within each task. Together, 40/40 correct direct replacements, 23/23 preserved unaffected choices, and 18/20 downstream errors retaining an old choice suggest a **conservative revision bias**: the model tends to reuse existing selections even when downstream constraints have changed. This is a candidate mechanism. The trajectories also fit missed constraint checks or incorrect matching, and the current experiment does not establish that prior choices caused the errors.
 
-All three Revision failures in the model-prefix group were on tasks without a lookahead requirement. More concretely:
+All three Revision failures in the model-prefix group were on tasks without a lookahead requirement.
 
 - C1 issued the identical batch update in Local and Revision. The update was appropriate when the replacement arrived in Port and inappropriate when it arrived in Glen.
 - T4 propagated the change along the carrier and label branch, while the old Morning pickup remained incompatible with the replacement warehouse's Noon gate hours.
-- D3 selected a runtime with API v6 and a database with driver v5. The connector satisfying both requires TOML, which was unavailable in the settings catalog. Changing the connector alone cannot recover a valid plan.
+- D4 changed the package to one with coupling D but kept the rig that fits coupling A.
+
+The supplemental D3 case illustrates a different challenge. A locally compatible runtime led to a dead end. Changing the connector alone could not recover a valid plan.
 
 First test an explicit pre-submit compatibility check in the prompt on the same histories and tool budgets. Keep the original prompt for checkpoint comparisons. A separate harness variant can surface failed comparisons with a read-only validation tool. Report both whether validation detects a mismatch and whether the model repairs it. An exact validator offline detects all nine invalid final Revision drafts, while the repair rate remains unmeasured.
 
