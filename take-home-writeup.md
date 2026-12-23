@@ -40,7 +40,7 @@ Nemotron replaced the unavailable item correctly in all 40 dynamic runs. The [ni
 
 I reviewed the recorded reasoning across all 64 post-disruption turns in the 20 Revision runs. In four of the nine failures, Nemotron never explicitly identified a compatibility conflict and changed only the unavailable item. In the other five, it identified at least one conflict but still missed a required change.
 
-**Tool wording may matter.** The system required compatible selections. The tool said “Compatibility is not checked.” Seven of ten Static failures mentioned this, compared with one of ten successes. In T3, Nemotron noticed a version mismatch and proceeded because the tool would accept it.
+**Tool wording may matter.** The system required compatible selections. The tool said “Compatibility is not checked.” Seven of ten Static failures mentioned this, compared with one of ten successes. In T3's Static run, Nemotron noticed a version mismatch and proceeded because the tool would accept it.
 
 ## 4. Propose improvements
 
