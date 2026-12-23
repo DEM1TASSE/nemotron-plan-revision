@@ -66,7 +66,7 @@ In C2 Static, the model created a cart for a lens, filter and cap, attempted che
 
 ## Reproduction
 
-The v6.1.1 run folders keep the sources distinct. Run `python3 score.py` from the benchmark root to replay the primary group, and `python3 oracle_prefixes/run_pairs.py` to replay the supplemental group. The latter command reuses saved responses and does not call the API unless `--run` is passed. The synthetic Static confirmations in the Oracle directory are replay checks and are excluded from the autonomous Static counts.
+Run `python3 verify_findings.py` from the repository root to replay both groups offline. Saved runs and case data are under `benchmark/`. The Oracle directory includes synthetic Static confirmations used as replay checks. The autonomous Static counts come from model responses in `benchmark/runs/`.
 
 ## Error budget and proposed checks
 

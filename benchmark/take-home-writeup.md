@@ -35,7 +35,7 @@ The model selected the correct replacement in all 40 Local and Revision runs. In
 - **Missed branch (3).** In T4, warehouse `Q412` required a Noon pickup and service in Port. The model changed the carrier and label but kept Morning pickup `Q912`. The affected branch was directly adjacent to the replacement.
 - **Stale and newly incompatible choices (2).** In D3, the model updated the database and selected a new runtime, then retained an incompatible connector. The connector matching the new runtime and database required TOML, which the available settings lacked. Fixing this plan also required choosing another runtime.
 
-The simulator confirmed these drafts because submission checked availability and completeness. The unresolved edges explain why a successful tool response could end the workflow with an incompatible plan. The three failures with model-generated prefixes required no lookahead once parents were fixed. Reuse of stale choices suggests persistence, but the traces cannot distinguish skipped checks from incorrect checks. [Per-task audit and Static query analysis](plan-revision-results.md)
+The simulator confirmed these drafts because submission checked availability and completeness. The unresolved edges explain why a successful tool response could end the workflow with an incompatible plan. The three failures with model-generated prefixes required no lookahead once parents were fixed. Reuse of stale choices suggests persistence, but the traces cannot distinguish skipped checks from incorrect checks. [Per-task audit and Static query analysis](../plan-revision-results.md)
 
 ## 5. Prioritized improvements
 
