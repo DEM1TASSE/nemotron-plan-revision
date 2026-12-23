@@ -1,8 +1,12 @@
-# Can Nemotron revise a working plan?
+# Evaluating Dependency-Aware Replanning in Nemotron
 
-## 1. Explore & form a hypothesis
+## 1. Explore & Form a Hypothesis
 
-I explored tool use, state tracking and planning in several pilots. In a travel task, Nemotron switched trains and hotels, then chose a luggage courier serving the new station. The hotel received bags in a different area. Nemotron made the same mistake when planning from scratch. I decided to start each comparison with a valid plan and vary what needed fixing.
+I started with several small-scale experiments exploring Nemotron’s tool use, state tracking and multi-step planning.
+
+In one pilot, I asked Nemotron to book a train, a hotel near the arrival station and luggage delivery to the hotel. When the original train became unavailable, Nemotron switched to a train arriving at Garden and selected a nearby hotel. However, the hotel’s reception was located in Brook. Nemotron chose a courier serving Garden instead of Brook, making the delivery impossible.
+
+I therefore focused on a narrower question: given a correct initial plan, how reliably can Nemotron update other decisions affected by a change?
 
 **I believe Nemotron is more likely to fail when a replacement requires updating dependent decisions than when it requires only a local change.**
 
