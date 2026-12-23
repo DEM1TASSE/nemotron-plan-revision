@@ -2,81 +2,59 @@
 
 ## 1. Explore & form a hypothesis
 
-In a [travel pilot](../results/pilot/README.md), Nemotron replaced an unavailable train and booked a hotel near Garden station. It chose a luggage courier serving Garden, but the hotel received bags in Brook. It made the same mistake when planning from scratch. I decided to start each test with a valid plan and vary what needed fixing.
+I explored tool use, state tracking and planning in several pilots. In a [travel task](../results/pilot/README.md), Nemotron switched trains and hotels, then chose a luggage courier serving the new station. The hotel received bags in a different area. Nemotron made the same mistake when planning from scratch. I decided to start each comparison with a valid plan and vary what needed fixing.
 
-**I believe Nemotron is more likely to fail when a change requires updating dependent decisions than when it requires only a local replacement.**
+**I believe Nemotron is more likely to fail when a replacement requires updating dependent decisions than when it requires only a local change.**
 
 ## 2. Measure it
 
-I built [20 tasks](../tasks/) by crossing four domains (travel, shopping, software deployment and logistics) with five dependency graphs. Nodes are choices. Edges show which choices constrain others.
+I built [20 tasks](../tasks/) across four domains (travel, shopping, software deployment and logistics) and five dependency graphs (chain, fork, tree, diamond and mixed DAG). Each node represents a choice. An edge captures how one choice limits another, such as a laptop’s power requirement limiting which chargers fit.
 
-| Graph | What the agent has to track |
-|---|---|
-| Chain | A change can pass through several choices in sequence. |
-| Fork | One choice affects several others. Some can stay as they are. |
-| Tree | A change can travel farther down one branch than another. |
-| Diamond | Two branches meet at a choice that must satisfy both. |
-| Mixed DAG | Several branches split and merge, sometimes starting from different choices. |
+Some changes affect only one branch. Others propagate through several choices. In five Revision tasks, two options met the immediate requirement but only one worked with later choices. I shuffled the offers and categories, exposed their attributes through tools and kept the graph hidden. I verified by enumeration that each condition had one valid solution.
 
-I hid the graphs and shuffled categories and offers. The tools returned attributes with exact values, ranges or lists of supported values. I verified by enumeration that each condition had one solution.
+**Static.** Nemotron planned from scratch. All 20 plans were complete and 10 were compatible. I used those 10 runs as prefixes for the primary comparison. A solver generated valid prefixes for the remaining tasks.
 
-**Static.** Nemotron planned from scratch and produced 10 valid plans in 20 tasks. I used those 10 runs to generate prefixes, each containing the tool history and conversation through the first complete submission. For the other 10 tasks, a solver generated correct prefixes.
+I branched each prefix at submission. Both branches shared the same history and unavailable item. Only the replacement’s attributes differed. **Local** required a single swap. **Revision** required changing one to four other choices. Both could finish in two tool calls.
 
-**Paired test.** I branched each prefix twice. The same item became unavailable. Only the replacement’s attributes differed.
+I ran `nvidia/nemotron-3.5-lightning:free` once per condition at temperature 0, allowing eight turns after the disruption. I [replayed the calls](../README.md#reproduce) and counted a submission as successful only if it satisfied every constraint.
 
-- **Local** required changing that item alone.
-- **Revision** required changing one to four other choices. In five tasks, two options met the immediate requirement but only one worked with later choices.
-
-One batch update and one submission were sufficient in either branch. The tool checked availability and completeness. I replayed the calls to check that each submitted plan satisfied every constraint.
-
-| Starting plan | Local failures | Revision failures | Exact McNemar p |
+| Prefix source | Local failures | Revision failures | Exact McNemar p |
 |---|---:|---:|---:|
-| Model’s own plan (primary) | 0/10 | 3/10 | 0.250 |
-| Solver plan (supplemental) | 0/10 | 6/10 | 0.031 |
-
-Each row compares the same tasks under both conditions. All five software tasks fell in the solver group. I ran `nvidia/nemotron-3.5-lightning:free` once per condition at temperature 0, allowing up to eight turns after each disruption.
+| [Model (primary)](../results/model_prefix/paired_scores.csv) | 0/10 | 3/10 | 0.250 |
+| [Solver (supplemental)](../results/clean_oracle/paired_scores.csv) | 0/10 | 6/10 | 0.031 |
 
 ## 3. Diagnose
 
-**Nemotron replaced the unavailable item in all 40 runs.** All 20 Local plans passed, compared with 11 of 20 Revision plans. I grouped the [nine failures](../results/analysis.md#revision-failure-audit) by the choices Nemotron submitted.
+Nemotron replaced the unavailable item correctly in all 40 dynamic runs. The [nine Revision failures](../results/analysis.md#revision-failure-audit) fell into three groups.
 
-| What Nemotron submitted | Tasks | Example |
+| Failure mode | Tasks | Example |
 |---|---:|---|
-| Changed only the unavailable item | 4 | C1 kept the old hotel, shuttle and pass after the flight changed. |
-| Left some outdated choices in place | 3 | T4 changed the carrier and label but kept a morning pickup despite noon gate hours. |
-| Kept an outdated choice and made a new error | 2 | M2 kept the old graphics card and chose a cooler that failed the new requirements. |
+| Changed only the unavailable item | 4 | [C1](../results/model_prefix/C1/Revision.json) kept the old hotel, shuttle and pass after the flight changed. |
+| Missed some updates | 3 | [T4](../results/model_prefix/T4/Revision.json) changed the carrier and label but kept a morning pickup despite noon gate hours. |
+| Missed updates and made new errors | 2 | [M2](../results/clean_oracle/M2/Revision.json) kept an incompatible GPU and selected the wrong cooler. |
 
-In [C1](../results/model_prefix/C1/Revision.json), the user wanted a hotel in the arrival area. The model’s confirmation showed the mismatch.
+**Most errors were omissions.** Across the 20 Revision tasks, [50 other choices needed to change](../results/analysis.md#counting-individual-choices). Nemotron changed 30 correctly, kept 18 outdated choices and made two incorrect replacements. It preserved all 23 choices that still worked.
 
-> Flight: Q157 (arrives Glen)
->
-> Hotel: Q533 (Located in Port, shuttle stop Willow)
+I [reviewed the first response](../results/trace-analysis.md) after each disruption. In four Revision runs, Nemotron mentioned no conflict and changed only the unavailable item. In five more, it spotted a conflict but still missed other required changes.
 
-I [read the model’s explanation](../results/trace-analysis.md) in its first response to each replacement offer. When Nemotron named a conflict with an existing choice, 11 of 16 Revision plans passed. In the other four runs it mentioned no conflict, changed only the unavailable item and failed.
-
-**Static revealed a possible source of confusion.** The tool said “Compatibility is not checked.” This meant the agent had to check compatibility itself. In F4 it wrote, “But need compatibility? Not checked. We'll just pick first of each.” Seven of ten failed Static runs mentioned the tool’s limitation, compared with one of ten successes.
+**Tool wording may matter.** The system required compatible selections. The tool said “Compatibility is not checked.” Seven of ten Static failures mentioned this, compared with one of ten successes. In [T3](../results/model_prefix/T3/Static.json), Nemotron noticed a version mismatch and proceeded because the tool would accept it.
 
 ## 4. Propose improvements
 
-1. **Test two prompts separately.** Rerun Static with “The tool checks availability. You must check compatibility.” On the saved prefixes, prompt the model to follow each change through every affected branch before submitting. Measure how many Revision failures it fixes and how many Local plans it breaks.
-2. **Train on paired repairs.** Generate valid plans and vary one replacement attribute. Each [training example](../code/training_examples.jsonl) contains `messages`, `tools`, `expected_tool_calls` and `expected_final_state`. In one example, the new hotel stays in pickup zone N1, so keep the shuttle. In the other, it moves to W2, so change the shuttle too.
-3. **Evaluate on held-out tasks.** Reserve entire graph templates and domains, keep paired variants together and exclude near duplicates. If errors persist, try reinforcement learning. Award one point only if the first accepted submission passes all constraints. Incompatible plans, timeouts and refusals score zero.
+**First, test two changes independently.** Clarify the tool description with “The tool checks availability. You must check compatibility.” In a separate run, remind Nemotron to check which choices each edit affects and follow those changes through the rest of the plan. Compare each intervention with the original harness using the same prefixes.
 
-I’d next repeat the ten primary pairs and check whether the same errors occur when planning from scratch with the revised catalogs.
+**Then fine-tune on paired repairs.** Since 18 of 20 errors involved keeping outdated choices, I’d train Nemotron to recognize when a change should propagate and where it should stop. Adapting [ToolMaze’s approach](https://arxiv.org/pdf/2606.05806#page=4), I’d generate graphs and catalogs, vary one replacement attribute, and solve both versions before writing the user requests. I’d then verify that the facts available through the tools support each solution.
 
-**[Reproduce](../README.md#reproduce)** from the repository root with Python 3.10+. Score and verify the saved runs offline.
+Each [training record](../code/training_examples.jsonl) pairs `messages` and `tools` with `expected_tool_calls` and `expected_final_state`. In both examples, a replacement train requires a new hotel. If the hotel stays in pickup zone N1, keep the shuttle. If it moves to W2, replace the shuttle too.
 
-```sh
-python3 eval.py results
-python3 verify_findings.py
-python3 trace_analysis.py
-```
+**If errors persist, try reinforcement learning.** An independent verifier would replay the agent’s actions and award 1 only for a complete submission with available items that satisfy every dependency. All other outcomes score 0.
 
-For a new sample, set `OPENROUTER_API_KEY` and run both commands.
+**Preventing reward hacking.** To prevent repeated guessing, I’d end each episode at the first accepted submission or after eight turns, whichever comes first. Extra edits and tool calls earn no points. I’d randomize IDs and candidate order and use a greedy string-matching baseline to detect shortcuts in the task generator.
 
-```sh
-python3 rerun_benchmark.py --out new-rollouts
-python3 eval.py new-rollouts
-```
+**Preventing contamination.** Before generating tasks, I’d split graph templates and domains into training, development and test sets, keeping all counterfactual variants of each base task together. I’d exclude benchmark trajectories from training and screen for structural near-duplicates across splits by comparing dependency graphs and compatibility constraints after removing surface identifiers. I’d tune only on the development set and reserve the test set for final evaluation.
 
-**AI use.** I used Codex to draft tasks, test for shortcuts in the catalogs, implement the simulator and scoring scripts, and compare saved tool calls with the final plans. It also helped review the model’s explanations and edit this report. I chose the paired comparison and kept the solver results separate.
+**Verification.** I’d compare each intervention with the baseline on the same held-out prefixes over repeated runs and rerun Static from scratch. I’d look for higher Revision success and fewer missed updates without more unnecessary edits or lower Local and Static success.
+
+**Limitations and next steps.** The primary comparison had ten pairs and one run per condition. I’d repeat it and test the revised catalogs from scratch to separate planning difficulty from the effect of an existing plan.
+
+**AI use.** I used ChatGPT and Codex to explore hypotheses, draft tasks, implement the [harness](../code/harness/), check for shortcuts, analyze traces and edit the report. I chose the comparisons and reviewed the failure cases.
