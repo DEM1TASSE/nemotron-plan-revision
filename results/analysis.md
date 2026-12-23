@@ -14,8 +14,9 @@ Only the attributes of the replacement differed within each pair. The simulator 
 |---|---:|---:|---:|---:|---:|
 | [Model-generated](model_prefix/paired_scores.csv) | 10 | 10/10 | 7/10 | −30 pp | 0.250 |
 | [Solver-generated](clean_oracle/paired_scores.csv) | 10 | 10/10 | 4/10 | −60 pp | 0.031 |
+| **Overall** | **20** | **20/20** | **11/20** | **−45 pp** | **0.004** |
 
-Each test compares Local and Revision on the same ten tasks. The two rows cover different tasks, so the difference between rows also reflects task selection.
+The overall comparison pools the 20 task pairs in an exploratory analysis. Eleven tasks passed in both branches. All nine pairs with different outcomes passed in Local and failed in Revision. The two-sided exact McNemar test uses those nine pairs, giving p = 2 × (1/2)⁹ = 0.00390625. Each task contributes one pair. The two prefix groups cover different tasks, so differences between groups also reflect task selection.
 
 ## Task and trajectory index
 

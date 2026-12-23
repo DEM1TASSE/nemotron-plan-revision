@@ -16,7 +16,7 @@ from score import evaluate
 ORACLE = DEFAULT.parent / "clean_oracle"
 
 
-def paired_results(tasks, directory, revision_counts):
+def paired_outcomes(tasks, directory, revision_counts):
     outcomes = Counter()
     for task in tasks:
         local = evaluate(task, "Local", directory)
@@ -42,11 +42,15 @@ def paired_results(tasks, directory, revision_counts):
             else:
                 revision_counts["mixed_errors"] += 1
 
+    return outcomes
+
+
+def paired_results(outcomes):
     local_only, revision_only = outcomes[True, False], outcomes[False, True]
     discordant = local_only + revision_only
     p = min(1.0, 2 * sum(comb(discordant, k) for k in range(min(local_only, revision_only) + 1)) / 2**discordant)
     return {
-        "pairs": len(tasks),
+        "pairs": sum(outcomes.values()),
         "local_successes": outcomes[True, True] + local_only,
         "revision_successes": outcomes[True, True] + revision_only,
         "local_only": local_only,
@@ -64,8 +68,11 @@ def main():
     assert set(model_tasks).isdisjoint(oracle_tasks)
     assert set(model_tasks) | set(oracle_tasks) == set(S)
     counts = Counter()
-    model = paired_results(model_tasks, DEFAULT, counts)
-    oracle = paired_results(oracle_tasks, ORACLE, counts)
+    model_outcomes = paired_outcomes(model_tasks, DEFAULT, counts)
+    oracle_outcomes = paired_outcomes(oracle_tasks, ORACLE, counts)
+    model = paired_results(model_outcomes)
+    oracle = paired_results(oracle_outcomes)
+    overall = paired_results(model_outcomes + oracle_outcomes)
     compatible = sum(row["success"] for row in static)
     assert (len(static), compatible) == (20, 10)
     assert model == {
@@ -76,6 +83,10 @@ def main():
         "pairs": 10, "local_successes": 10, "revision_successes": 4,
         "local_only": 6, "revision_only": 0, "exact_mcnemar_p": 0.03125,
     }
+    assert overall == {
+        "pairs": 20, "local_successes": 20, "revision_successes": 11,
+        "local_only": 9, "revision_only": 0, "exact_mcnemar_p": 0.00390625,
+    }
     assert dict(counts) == {
         "replacement_correct": 40, "downstream_required": 50, "downstream_correct": 30,
         "stable_required": 23, "stable_preserved": 23, "stale_errors": 18, "new_errors": 2,
@@ -83,7 +94,8 @@ def main():
     }
     print(json.dumps({
         "static": {"tasks": len(static), "compatible": compatible},
-        "model_prefix": model, "clean_oracle_prefix": oracle, "choice_diagnostics": counts,
+        "model_prefix": model, "clean_oracle_prefix": oracle,
+        "overall": overall, "choice_diagnostics": counts,
     }, indent=2))
 
 

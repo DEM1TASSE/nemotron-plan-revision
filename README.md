@@ -9,10 +9,11 @@ Given a correct draft, does Nemotron still submit a compatible plan when replaci
 | [Results](results/) | [Analysis and transcripts](results/analysis.md) · [20 tasks and 60 trajectories](results/analysis.md#task-and-trajectory-index) · [Score tables](results/README.md) |
 | [Writeup · Can Nemotron revise a working plan?](writeup/take-home-writeup.md) | Short report covering the hypothesis, method, findings and improvement plan |
 
-| Correct prefix | Local | Revision |
+| Prefix source | Local success | Revision success |
 |---|---:|---:|
 | Model-generated | 10/10 | 7/10 |
-| Clean Oracle | 10/10 | 4/10 |
+| Solver-generated | 10/10 | 4/10 |
+| **Overall** | **20/20** | **11/20** |
 
 ## Reproduce
 

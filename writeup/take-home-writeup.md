@@ -22,6 +22,9 @@ I ran `nvidia/nemotron-3.5-lightning:free` once per condition at temperature 0, 
 |---|---:|---:|---:|
 | Model-generated | 0/10 | 3/10 | 0.250 |
 | Solver-generated | 0/10 | 6/10 | 0.031 |
+| **Overall** | **0/20** | **9/20** | **0.004** |
+
+Across all 20 paired tasks, the failure rate increased from 0% in Local to 45% in Revision (two-sided exact McNemar test, p = 0.004). Both prefix groups showed the same direction of effect, although the evidence was weaker for model-generated prefixes.
 
 ## 3. Diagnose
 
