@@ -11,13 +11,19 @@ from rollout import (
 
 
 def evaluate(k, arm, out=DEFAULT):
+    path = out / k / f"{arm}.json"
+    r = read(path)
+    assert r["task"] == k and r["arm"] == arm
+    return replay(r, path.with_name("Prefix.json"))
+
+
+def replay(r, prefix_path):
+    k, arm = r["task"], r["arm"]
     s = S[k]
-    d = out / k
-    r = read(d / (arm + ".json"))
     dynamic = arm in ("Local", "Revision")
-    prefix = read(d / "Prefix.json") if dynamic else None
+    prefix = read(prefix_path) if dynamic else None
     n = len(prefix["turns"]) if prefix else 0
-    assert r["model"] == model and r["task"] == k and r["arm"] == arm
+    assert r["model"] == model
     assert (
         r["case_digest"]
         == hashlib.sha256((ROOT / "tasks" / (k + ".json")).read_bytes()).hexdigest()
@@ -53,7 +59,7 @@ def evaluate(k, arm, out=DEFAULT):
                     env.arm = arm
                     forked = True
                 else:
-                    snapshot = read(d / "Prefix.json")
+                    snapshot = read(prefix_path)
                     assert snapshot["pending"] == msg["tool_calls"][j:]
                     assert snapshot["turns"] == r["turns"][: i + 1]
                     assert snapshot["messages"] == r["messages"][:pos]

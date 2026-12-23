@@ -30,3 +30,24 @@ python3 rerun_benchmark.py --out new-rollouts
 Use `--tasks C1` for a one-task end-to-end check. Fresh sampling runs Static, then Local and Revision from qualifying model prefixes or clean Oracle prefixes. It scores the new rollouts into a separate directory and resumes from saved checkpoints if interrupted. Offline replay reproduces the published numbers exactly. Fresh inference can yield different outcomes and a different prefix split.
 
 [Harness and sampling details](code/README.md) · [Model-prefix scores](results/model_prefix/paired_scores.csv) · [Oracle-prefix scores](results/clean_oracle/paired_scores.csv)
+
+### Run one setting at a time
+
+Use the same output directory to share the prefix. The task list can differ per command.
+
+```sh
+python3 rerun_benchmark.py --setting static --tasks C1 T4 --out trial
+python3 rerun_benchmark.py --setting local --tasks C1 --out trial
+python3 rerun_benchmark.py --setting revision --tasks T4 --out trial
+```
+
+Local and Revision reuse the task's valid Static prefix or generate a clean Oracle prefix when Static failed. To start either arm directly with a clean Oracle prefix, pass `--prefix oracle`.
+
+### Score saved files or directories
+
+```sh
+python3 eval.py results/model_prefix/C1/Revision.json
+python3 eval.py results --setting revision --tasks C1 T4
+```
+
+Each command returns JSON with counts and per-rollout scores. Local and Revision replay use the accompanying `Prefix.json` beside the rollout. With a single input file, use `--prefix PATH` if the prefix lives elsewhere. Recursive directory evaluation excludes synthetic Oracle Static fixtures from the counts.
