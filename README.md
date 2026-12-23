@@ -52,3 +52,5 @@ python3 eval.py results --setting revision --tasks C1 T4
 ```
 
 Each command returns JSON with counts and per-rollout scores. Local and Revision replay use the accompanying `Prefix.json` beside the rollout. With a single input file, use `--prefix PATH` if the prefix lives elsewhere. Recursive directory evaluation excludes synthetic Oracle Static fixtures from the counts.
+
+[Trace analysis](results/trace-analysis.md) distinguishes automated counts from manual coding of the saved reasoning. Run `python3 trace_analysis.py` from the repository root to recompute the automated counts.

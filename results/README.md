@@ -10,3 +10,5 @@ Task subdirectories contain the raw histories. Oracle `Static.json` files are sy
 The [exploratory pilot](pilot/README.md) contains the earlier Garden/Brook example and is separate from the reported results.
 
 Run `python3 verify_findings.py` from the repository root to replay these records offline.
+
+[Trace analysis](trace-analysis.md) distinguishes automated counts from manual coding of the saved reasoning. Run `python3 trace_analysis.py` from the repository root to recompute the automated counts.
