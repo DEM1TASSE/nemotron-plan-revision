@@ -66,11 +66,11 @@ In C2 Static, the model created a cart for a lens, filter and cap, attempted che
 
 ## Reproduction
 
-Run `python3 verify_findings.py` from the repository root to replay both groups offline. Saved runs and case data are under `benchmark/`. The Oracle directory includes synthetic Static confirmations used as replay checks. The autonomous Static counts come from model responses in `benchmark/runs/`.
+Run `python3 verify_findings.py` from the repository root to replay both groups offline. Saved runs are under `results/` and case data are under `code/tasks/`. The clean Oracle directory includes synthetic Static confirmations used as replay checks. The autonomous Static counts come from model responses in `results/model_prefix/`.
 
 ## Error budget and proposed checks
 
-Across all 40 Local and Revision episodes, the final draft contained the correct replacement. In Revision, the model preserved all 23 unaffected choices and made 30 of 50 required downstream edits. Eighteen of the 20 errors were retained initial selections and two were newly selected mismatches. These are slot counts, with dependencies between slots within each task.
+Across all 40 Local and Revision episodes, the final draft contained the correct replacement. In Revision, the model preserved all 23 unaffected choices and made 30 of 50 required downstream edits. Eighteen of the 20 errors were retained initial selections and two were newly selected mismatches. These are slot counts, with dependencies between slots within each task. Together, 40/40 correct direct replacements, 23/23 preserved unaffected choices, and 18/20 downstream errors retaining an old choice suggest a **conservative revision bias**: the model tends to reuse existing selections even when downstream constraints have changed. This is a candidate mechanism. The trajectories also fit missed constraint checks or incorrect matching, and the current experiment does not establish that prior choices caused the errors.
 
 All three Revision failures in the model-prefix group were on tasks without a lookahead requirement. More concretely:
 
@@ -80,4 +80,13 @@ All three Revision failures in the model-prefix group were on tasks without a lo
 
 First test an explicit pre-submit compatibility check in the prompt on the same histories and tool budgets. Keep the original prompt for checkpoint comparisons. A separate harness variant can surface failed comparisons with a read-only validation tool. Report both whether validation detects a mismatch and whether the model repairs it. An exact validator offline detects all nine invalid final Revision drafts, while the repair rate remains unmeasured.
 
-After the harness check, train on matched local and cascading repairs. Keep paired examples within the same split and exclude benchmark instances and near duplicates. Use terminal state reward only if supervised training leaves errors. A fresh start on each Revision catalog would establish a planning baseline. An additional history control could hold the draft, catalog and budget fixed while varying whether the model sees the historical calls that selected the draft.
+Use the failure audit to choose what to generate for SFT:
+
+| Observed failure or design challenge | Training design |
+|---|---|
+| No propagation | Full-cascade targets where each replacement changes the next constraint along a chain |
+| Partial propagation | Selective edits across multiple branches, with matched examples where one branch stays compatible |
+| Stale choices | Counterfactual pairs with an identical history and replacement ID, varying only replacement attributes |
+| Locally valid dead ends | Hard negatives that satisfy immediate constraints but leave no valid completion, paired with a globally compatible edit |
+
+Keep paired examples within the same split and exclude benchmark instances and near duplicates. Use terminal state reward only if supervised training leaves errors. A fresh start on each Revision catalog would establish a planning baseline. An additional history control could hold the draft, catalog and budget fixed while varying whether the model sees the historical calls that selected the draft.

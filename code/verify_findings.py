@@ -10,7 +10,7 @@ from sample import DEFAULT, check_freeze, read
 from score import evaluate
 
 ROOT = Path(__file__).resolve().parent
-ORACLE = ROOT / "oracle_prefixes"
+ORACLE = ROOT.parent / "results" / "clean_oracle"
 
 
 def paired_results(tasks, directory, revision_counts):

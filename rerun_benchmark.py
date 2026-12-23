@@ -5,8 +5,9 @@ import os
 import sys
 from pathlib import Path
 
-BENCHMARK = Path(__file__).resolve().parent / "benchmark"
-sys.path[:0] = [str(BENCHMARK), str(BENCHMARK / "oracle_prefixes")]
+ROOT = Path(__file__).resolve().parent
+CODE = ROOT / "code"
+sys.path[:0] = [str(CODE), str(CODE / "oracle_prefixes")]
 
 from client import call, model
 from generate import oracle_prefix
@@ -57,8 +58,8 @@ def main():
     if len(set(args.tasks)) != len(args.tasks):
         parser.error("--tasks must be unique")
     output = args.out.resolve()
-    if output == BENCHMARK or BENCHMARK in output.parents:
-        parser.error("--out must be outside the bundled benchmark directory")
+    if any(output == folder or folder in output.parents for folder in (CODE, ROOT / "results", ROOT / "writeup")):
+        parser.error("--out must be outside the bundled code, results and writeup directories")
     if not os.environ.get("OPENROUTER_API_KEY"):
         parser.error("Set OPENROUTER_API_KEY before sampling")
     check_freeze()

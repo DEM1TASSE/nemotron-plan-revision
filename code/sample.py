@@ -16,7 +16,7 @@ def checkpoint_score(env, status):
 
 
 CAP = 450
-DEFAULT = ROOT / "runs"
+DEFAULT = ROOT.parent / "results" / "model_prefix"
 
 
 class BudgetStop(Exception):

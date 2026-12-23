@@ -4,6 +4,6 @@ from pathlib import Path
 from runpy import run_path
 import sys
 
-benchmark = Path(__file__).resolve().parent / "benchmark"
-sys.path.insert(0, str(benchmark))
-run_path(str(benchmark / "verify_findings.py"), run_name="__main__")
+code = Path(__file__).resolve().parent / "code"
+sys.path.insert(0, str(code))
+run_path(str(code / "verify_findings.py"), run_name="__main__")
