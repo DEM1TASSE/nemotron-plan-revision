@@ -12,10 +12,10 @@ Only the attributes of the replacement differed within each pair. The simulator 
 
 | Prefix source | Pairs | Local success | Revision success | Change | Exact two-sided McNemar p |
 |---|---:|---:|---:|---:|---:|
-| [Model, primary](model_prefix/paired_scores.csv) | 10 | 10/10 | 7/10 | −30 pp | 0.250 |
-| [Solver, supplemental](clean_oracle/paired_scores.csv) | 10 | 10/10 | 4/10 | −60 pp | 0.031 |
+| [Model-generated](model_prefix/paired_scores.csv) | 10 | 10/10 | 7/10 | −30 pp | 0.250 |
+| [Solver-generated](clean_oracle/paired_scores.csv) | 10 | 10/10 | 4/10 | −60 pp | 0.031 |
 
-The primary result rests on three pairs with different outcomes. Each test compares branches within the same tasks. The two rows cover different tasks, so the difference between rows also reflects task selection.
+Each test compares Local and Revision on the same ten tasks. The two rows cover different tasks, so the difference between rows also reflects task selection.
 
 ## Task and trajectory index
 
@@ -255,7 +255,7 @@ Run `python3 verify_findings.py` for the totals under `choice_diagnostics`. The 
 | 3 | 5/9 |
 | 4 | 0/2 |
 
-These counts combine the two prefix sources for description. Update count varies alongside graph, domain and candidate structure. The five lookahead tasks passed 3/5, compared with 8/15 on the others. All three primary failures occurred on tasks that needed no lookahead.
+These counts combine the two prefix sources for description. Update count varies alongside graph, domain and candidate structure. The five lookahead tasks passed 3/5, compared with 8/15 on the others. All three Revision failures with model-generated prefixes occurred on tasks that needed no lookahead.
 
 ### Which choices did the model mention?
 
@@ -280,7 +280,7 @@ The T3 and D3 replies also misstated catalog attributes. The verifier uses the s
 
 ## Static planning
 
-All 20 Static drafts eventually contained every required category and were submitted. Fifteen were complete at their first submission attempt, and 10 finished with a compatible plan. Six of the 10 incompatible final drafts were already complete at their first submission attempt. Initial coverage and final compatibility therefore capture different failure modes. This auxiliary result describes autonomous planning before any inventory change and determines eligibility for the primary paired analysis.
+All 20 Static drafts eventually contained every required category and were submitted. Fifteen were complete at their first submission attempt, and 10 finished with a compatible plan. Six of the 10 incompatible final drafts were already complete at their first submission attempt. Initial coverage and final compatibility therefore capture different failure modes. The Static result determines which prefix each task uses.
 
 | Static behavior | Tasks | Compatible final plans |
 |---|---:|---:|
