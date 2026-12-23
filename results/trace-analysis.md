@@ -1,17 +1,21 @@
 # Trace analysis: what the model's own reasoning shows
 
-This is a companion to the writeup. It uses only the saved Static, Local and Revision records in the repository (60 episodes, no new model calls). Counts marked *automated* are recomputed by `python3 trace_analysis.py` from the repository root. I manually coded the first reasoning step after the outage for each of the 40 dynamic runs. I also checked the final replies against the selected offers. I counted a mismatch only when the text identified a conflict between the replacement and a current selection. This was a single pass. The text records what the model said and may omit checks. Excerpts use “…” for omissions.
+I used the 60 saved runs (20 Static, 20 Local and 20 Revision). Run `python3 trace_analysis.py` to recompute the counts marked *automated*.
 
-Both prefix groups are pooled here (20 Revision runs, 11 successes) for description only. Items within a task are not independent, and the two groups cover different tasks.
+For the *manual* review, I read the first recorded reasoning after the tool offered a replacement in each dynamic run. I marked **yes** if the text named a conflict between the replacement and an existing choice. Simply repeating the new attributes counted as **no**. For example, F3 explicitly compared two different debug protocols. C1 mentioned the new arrival area without comparing it to the hotel’s location.
+
+In Revision the four **no** cases were C1, T3, D2 and M3. All four failed. Of the 16 **yes** cases, 11 succeeded and five failed. These labels describe the text. The simulator scores the submitted choices independently. I also checked final replies against the selected offers. This was a single review with AI assistance. Excerpts use “…” for omissions.
+
+The [failure audit](analysis.md#revision-failure-audit) groups the nine failures by which items the agent submitted. Section 6 here groups the same nine by what the model wrote about the conflicts.
 
 ## Summary
 
-1. **An early comparison was associated with success.** When the first reasoning step finds a mismatch, the model starts walking the dependencies (16/20 runs, 11 succeed). When it does not, it re-sends the old plan unchanged (4/20, none succeed).
+1. **An early comparison was associated with success.** When the first reasoning step finds a mismatch, the model starts walking the dependencies (16/20 runs, 11 succeed). When it does not, it changes only the unavailable item (4/20, none succeed).
 2. **A successful Local run can be hard to interpret.** Only nine Local runs explicitly say the replacement attributes were unchanged. In three tasks the model issued the *identical* call in Local and Revision.
 3. **When the walk starts, it tends to stop after the first hop**, or to wave through one attribute without checking it.
 4. **Availability may act as a stopping cue.** Several traces mention availability immediately before resubmitting an incompatible plan.
 5. **Final replies print the contradiction.** Six of nine failed replies list two attribute values that directly conflict.
-6. **In Static, some traces treat “Compatibility is not checked” as permission to skip matching.** All ten failed Static runs use language about picking arbitrary offers or about compatibility going unchecked. Seven refer to the latter. This is a benchmark wording issue as well as a model behaviour, and it shapes which tasks entered the primary comparison.
+6. **In Static, some traces treat “Compatibility is not checked” as permission to skip matching.** All ten failed Static runs use language about picking arbitrary offers or about compatibility going unchecked. Seven refer to the latter. A wording change is worth testing because Static determines which tasks enter the primary comparison.
 
 ## 1. The same/different gate
 
@@ -29,7 +33,7 @@ In the other 11 the model does not compare. It replaces the ID and resubmits:
 
 > **T3 Local.** "We have alternative Q615. Need to update deployment config to use Q615 for image, then deploy again. Also need ensure other components are available; they were available in draft."
 
-Median reasoning length in the first step after the outage is 75 tokens in Local, against 448 in successful Revision runs (*automated*). A 20/20 Local score is consistent with simply swapping and resubmitting. It cannot establish that every plan was checked.
+Median reasoning length in the first step after the outage is 75 tokens in Local, against 448 in successful Revision runs (*automated*). A 20/20 Local score is consistent with simply swapping and resubmitting. The submitted IDs alone tell us little about which checks the model performed.
 
 ### 1.2 Revision: when the gate fires
 
@@ -37,7 +41,7 @@ In 16 of 20 Revision runs the first reasoning step identifies at least one misma
 
 > **F3 Revision (success).** "We have currently selected debugger Q451 (Speaks r1). But the runtime Q136 expects Debug protocol r2. So we may need to change debugger to one that speaks r2 … Tests: we have Q123 (Supported report formats TAP, JUnit). The runtime Q136 has Test report format TAP, which is supported. So keep Q123. Package: we have Q867 (Build target arm64). The runtime architecture is x64, so we need a package that builds for x64."
 
-This run changes three items and deliberately keeps a fourth, which is the selective update the task was built to test. Across all Revision runs the model preserved 23/23 choices that should not change.
+This run changes three items and deliberately keeps a fourth, which is the selective update the task was built to test. Across all 20 Revision tasks, the model kept all [23 choices that were still valid](analysis.md#counting-individual-choices).
 
 > **F4 Revision (success).** "The alternative lot Q681 requires Crate packaging, temperature 9°C (which is within 2..9? Actually 9 is inclusive upper bound, so storage Q387 supports 2..9 inclusive, so okay)."
 
@@ -177,7 +181,7 @@ Static passed 10/20. The reasoning points to a skipped compatibility check as on
 
 > **D2 Static.** "It will check availability; compatibility not checked. So we can call checkout."
 
-Only two of the ten passing runs contain similar language, and both went on to match attributes.
+Among the ten passing runs, one mentioned that compatibility was unchecked (F2). Two mentioned arbitrary or first-listed picks (F2 and T4). Both went on to match attributes.
 
 The sentence was put in the tool description to tell the model that the environment would not catch errors. Some traces suggest the model understood this as permission to skip matching, despite the system instruction to choose mutually compatible selections. The causal effect of this wording is untested.
 

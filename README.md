@@ -16,16 +16,27 @@ Given a correct draft, does Nemotron still submit a compatible plan when replaci
 
 ## Reproduce
 
-Use Python 3.10+. Replay the saved traces and verify the published counts offline:
+Use Python 3.10+ from the repository root.
+
+### Score the published runs offline
+
+These commands use the saved responses and require no API key.
 
 ```sh
+python3 eval.py results
 python3 verify_findings.py
+python3 trace_analysis.py
 ```
 
-To sample all 20 tasks again, set `OPENROUTER_API_KEY` and run:
+The first command scores 60 runs. Expect 10/20 Static, 20/20 Local and 11/20 Revision successes. The second verifies the paired tests and [choice counts](results/analysis.md#counting-individual-choices). The third recomputes automated text statistics. The [trace review](results/trace-analysis.md) explains the manual labels.
+
+### Run and evaluate a new sample
+
+Set `OPENROUTER_API_KEY` in the environment. The first command sends new requests to OpenRouter and saves the responses. The second scores them offline.
 
 ```sh
 python3 rerun_benchmark.py --out new-rollouts
+python3 eval.py new-rollouts
 ```
 
 Use `--tasks C1` for a one-task end-to-end check. Fresh sampling runs Static, then Local and Revision from qualifying model prefixes or clean Oracle prefixes. It scores the new rollouts into a separate directory and resumes from saved checkpoints if interrupted. Offline replay reproduces the published numbers exactly. Fresh inference can yield different outcomes and a different prefix split.

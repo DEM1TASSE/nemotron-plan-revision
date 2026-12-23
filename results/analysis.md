@@ -17,7 +17,7 @@ The primary analysis used the 10 tasks on which the model produced a correct ini
 
 All nine discordant pairs favored Local. In all nine, the model selected the correct replacement and submitted a complete draft. Four kept every downstream selection that needed to change (C1, T3, D2 and M3). Three fixed some dependencies and left the rest stale (T4, D4 and C3). Two combined stale selections with new incompatible selections (D3 and M2). For example, in C1 the replacement flight arrived in Glen. The model changed the flight and retained the old hotel, shuttle and pass. The simulator confirmed the draft, but replay found that all three downstream selections needed to change.
 
-The two rows cover different task subsets. Their gap cannot estimate the effect of Oracle history itself. The within-task contrasts support the predicted direction in both subsets. They do not isolate the effect of prior commitments from the difficulty of solving the revised constraints.
+Each comparison pairs the same task under Local and Revision. The model group covers the ten tasks with a valid Static plan. The solver group covers the other ten, including all five software tasks.
 
 ## Revision failure audit
 
@@ -33,7 +33,44 @@ The two rows cover different task subsets. Their gap cannot estimate the effect 
 | Oracle | M2 | 1/4 | GPU, bracket | Cooler |
 | Oracle | M3 | 0/2 | Adapter, config | — |
 
-Across all Revision runs, Nemotron correctly updated 17/22 required downstream selections with model-generated prefixes and 13/28 with Oracle prefixes. These slot counts are descriptive because selections within a task are dependent.
+### Counting individual choices
+
+Each task has four to six choices. In [C1](model_prefix/C1/Revision.json), for example, the flight, hotel, shuttle and pass make up **one task with four choices**. The flight was the unavailable item. Nemotron replaced it but kept the three old bookings, so C1 contributes one failed task and three missed updates.
+
+Across the 20 Revision plans there were **93 choices**. Set aside the 20 unavailable items, one per plan, which the model replaced correctly. Comparing the initial and revised solutions leaves 73 other choices.
+
+- **23 could stay.** Nemotron kept all 23.
+- **50 had to change.** Nemotron made 30 correct changes (17 of 22 with model prefixes and 13 of 28 with solver prefixes), kept 18 invalid choices and selected two new incompatible ones.
+
+For each row, total choices = 1 replacement + still valid + required changes. Required changes = correct changes + stale choices + wrong new choices. Each task counts once in the paired test.
+
+| Revision task | Total choices | Still valid | Required changes | Correct changes | Stale choices | Wrong new choices |
+|---|---:|---:|---:|---:|---:|---:|
+| [C1](model_prefix/C1/Revision.json) | 4 | 0 | 3 | 0 | 3 | 0 |
+| [C2](clean_oracle/C2/Revision.json) | 4 | 0 | 3 | 3 | 0 | 0 |
+| [C3](clean_oracle/C3/Revision.json) | 5 | 0 | 4 | 1 | 3 | 0 |
+| [C4](model_prefix/C4/Revision.json) | 4 | 2 | 1 | 1 | 0 | 0 |
+| [D1](model_prefix/D1/Revision.json) | 4 | 1 | 2 | 2 | 0 | 0 |
+| [D2](clean_oracle/D2/Revision.json) | 4 | 1 | 2 | 0 | 2 | 0 |
+| [D3](clean_oracle/D3/Revision.json) | 5 | 1 | 3 | 1 | 1 | 1 |
+| [D4](model_prefix/D4/Revision.json) | 4 | 1 | 2 | 1 | 1 | 0 |
+| [F1](model_prefix/F1/Revision.json) | 4 | 2 | 1 | 1 | 0 | 0 |
+| [F2](model_prefix/F2/Revision.json) | 4 | 1 | 2 | 2 | 0 | 0 |
+| [F3](clean_oracle/F3/Revision.json) | 5 | 1 | 3 | 3 | 0 | 0 |
+| [F4](clean_oracle/F4/Revision.json) | 4 | 2 | 1 | 1 | 0 | 0 |
+| [M1](model_prefix/M1/Revision.json) | 5 | 1 | 3 | 3 | 0 | 0 |
+| [M2](clean_oracle/M2/Revision.json) | 6 | 1 | 4 | 1 | 2 | 1 |
+| [M3](clean_oracle/M3/Revision.json) | 5 | 2 | 2 | 0 | 2 | 0 |
+| [M4](model_prefix/M4/Revision.json) | 6 | 3 | 2 | 2 | 0 | 0 |
+| [T1](model_prefix/T1/Revision.json) | 5 | 1 | 3 | 3 | 0 | 0 |
+| [T2](clean_oracle/T2/Revision.json) | 5 | 1 | 3 | 3 | 0 | 0 |
+| [T3](clean_oracle/T3/Revision.json) | 5 | 1 | 3 | 0 | 3 | 0 |
+| [T4](model_prefix/T4/Revision.json) | 5 | 1 | 3 | 2 | 1 | 0 |
+| **20 tasks** | **93** | **23** | **50** | **30** | **18** | **2** |
+
+Run `python3 verify_findings.py` for the totals under `choice_diagnostics`. The `needed` and `updated` columns in [model scores](model_prefix/paired_scores.csv) and [solver scores](clean_oracle/paired_scores.csv) give each task’s required and correct changes. The [task files](../tasks/) list the original and revised selections, along with the choices marked `changed` and `kept`.
+
+### Tasks grouped by required changes
 
 | Required downstream updates | Revision successes |
 |---:|---:|
