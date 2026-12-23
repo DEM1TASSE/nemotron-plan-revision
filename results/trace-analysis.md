@@ -210,19 +210,3 @@ The recorded self-reports help distinguish omitted checks from attempted checks:
 | Dead end met by relaxing a constraint | M2 | "maybe it's optional" |
 
 Eight of the nine failures show at least one omitted check. M2 is the clearest case of handling an observed conflict incorrectly. D3 shows both incomplete propagation and an incompatible new runtime.
-
-## 7. Implications for the proposed fixes
-
-- **A pre-submit self-check prompt is well targeted.** The model can do the comparison (11 successes show the full procedure) and usually fails by not starting or not finishing it. The check should be phrased as a traversal ("for every item changed, re-check each item that depends on it, and repeat") because one-hop checking is the common partial failure.
-- **A reply-consistency check is cheap and would catch six of nine failures here.**
-- **Reword the submit tool before re-running Static.** For example: "Submission validates availability only. Selections must still be mutually compatible." Re-running Static with that wording as the only change would test its contribution to the 10/20 result. A rerun would take roughly 100 requests at the observed rate.
-- **Training data should include the gate explicitly**: paired Local and Revision records where the correct first step is a comparison of old and new attributes, with Local ending in "unchanged, keep" and Revision ending in a traversal. The identical-call cases (C1, T3, M3) are the behaviour such pairs are meant to break.
-- **Reward compatibility of the final state, not acceptance by the tool.** Sections 3 and 5 are the same shortcut seen twice.
-
-## 8. Caveats
-
-- One sample per arm at temperature 0, one model, 20 tasks.
-- Manual codes are mine, from a single pass over each reasoning step. The coding rules are stated above and the quoted text is in the run files.
-- Reasoning text is the model's stated reasoning. It need not reflect the computation that produced the action. The claims above are about the correspondence between stated reasoning and the calls that followed, which is what the records show.
-- The Oracle-prefix runs carry no model reasoning before the outage, so the first post-outage step is also the model's first step in that conversation.
-- Pattern matches (category named, "not checked", "pick first") are crude and were used to find passages, which were then read.
