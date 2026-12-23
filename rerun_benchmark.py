@@ -8,12 +8,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 CODE = ROOT / "code"
 HARNESS = CODE / "harness"
-sys.path[:0] = [str(HARNESS), str(HARNESS / "oracle_prefixes")]
+sys.path.insert(0, str(HARNESS))
 
-from client import call, model
-from generate import oracle_prefix
-from run_pairs import prepare, export as export_oracle
-from sample import CAP, S, BudgetStop, check_freeze, debit, read, run, save, schedule
+from environment import S
+from oracle import export as export_oracle, oracle_prefix, prepare
+from rollout import CAP, BudgetStop, call, check_freeze, debit, model, read, run, save, schedule
 from score import evaluate, export
 
 

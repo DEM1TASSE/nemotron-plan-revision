@@ -1,13 +1,13 @@
 # Code and probe dataset
 
 - [Tasks](tasks/) contains the 20 probes, tool schemas, catalogs and reference traces.
-- [Harness](harness/) contains the simulator, sampler, offline scorer and clean Oracle generator.
+- [Harness](harness/) has four modules: the environment, rollout sampler, scorer and Oracle generator. [catalog.json](harness/catalog.json) contains the task templates, prompt text, attribute display names and inventory inputs.
 - [Training examples](training_examples.jsonl) contains two illustrative supervised training records.
 
 Use Python 3.10+ from the repository root:
 
 ```sh
-python3 code/harness/test.py
+python3 code/tests/test.py
 python3 verify_findings.py
 ```
 

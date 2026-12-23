@@ -1,14 +1,14 @@
 """V6.1.1. All non-trigger offers are immutable across the entire task."""
 
 from pathlib import Path
-from itertools import product
 from copy import deepcopy
 import json, random
-from inventory import DATA
 
 MODULE = Path(__file__).resolve().parent
 ROOT = MODULE.parent
-SPECS = json.loads((MODULE / "graphs.json").read_text())
+CATALOG = json.loads((MODULE / "catalog.json").read_text(encoding="utf-8"))
+SPECS = CATALOG["graphs"]
+DATA = CATALOG["inventory_templates"]
 S = {s["code"]: s for s in SPECS}
 ARMS = ("Local", "Revision", "Static", "Fresh")
 
@@ -132,18 +132,8 @@ def tool(name, desc, properties):
     }
 
 
-goals = {
-    row.split("|")[0]: row.split("|")[1:]
-    for row in (MODULE / "goals.txt").read_text().splitlines()
-}
-
-
-LABELS = {
-    k: vals
-    for k, *vals in (
-        line.split("|") for line in (MODULE / "labels.txt").read_text().splitlines()
-    )
-}
+goals = CATALOG["goals"]
+LABELS = CATALOG["attribute_labels"]
 
 
 def offer(s, x, row, chinese=False):

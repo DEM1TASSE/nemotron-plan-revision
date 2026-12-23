@@ -1,11 +1,155 @@
-"""Sample Static once. Fork its real submission twice. Fresh is optional."""
+"""Model API calls, trace encoding and resumable rollout sampling."""
 
-import os, sys, json, hashlib, time, argparse
+import argparse
+import email.utils
+import hashlib
+import http.client
+import json
+import os
+import random
+import sys
+import time
+import urllib.error
+import urllib.request as u
 from copy import deepcopy
-from bench import ROOT, Session, ARMS, S, start, dump
-from records import read, save
-from history import history_field, request_messages, unpack, REASON_KEYS
-from client import model, call
+
+from environment import ARMS, ROOT, S, Session, dump, start
+
+
+model = "nvidia/nemotron-3.5-lightning:free"
+_last = None
+
+
+def retry_after(headers):
+    value = (headers or {}).get("Retry-After")
+    if not value:
+        return 0
+    try:
+        return max(0, float(value))
+    except ValueError:
+        try:
+            return max(
+                0, email.utils.parsedate_to_datetime(value).timestamp() - time.time()
+            )
+        except (ValueError, TypeError, OverflowError):
+            return 0
+
+
+def call(payload, before_send):
+    global _last
+    key = os.environ["OPENROUTER_API_KEY"]
+    req = u.Request(
+        "https://openrouter.ai/api/v1/chat/completions",
+        json.dumps(
+            dict(model=model, temperature=0, max_tokens=2048, **payload)
+        ).encode(),
+        {"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+    )
+    attempts = []
+    for i in range(4):
+        if _last is not None:
+            time.sleep(max(0, _last + 3.2 - time.monotonic()))
+        before_send()
+        _last = time.monotonic()
+        delay = 0
+        try:
+            with u.urlopen(req, timeout=70) as r:
+                result = json.load(r)
+            if not isinstance(result, dict):
+                raise ValueError("Invalid API response")
+            status = 200
+            if not result.get("choices") and isinstance(result.get("error"), dict):
+                status = result["error"].get("code", 200)
+        except urllib.error.HTTPError as e:
+            status = e.code
+            delay = retry_after(e.headers)
+            try:
+                detail = e.read().decode(errors="replace")
+            except (OSError, http.client.HTTPException):
+                detail = str(e.reason)
+            result = dict(error=detail.replace(key, "***")[:400], status=status)
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            status = "transport"
+            result = dict(error=str(e).replace(key, "***")[:400])
+        attempts.append(dict(status=status))
+        error = str(result.get("error", "")).lower()
+        if (
+            i == 3
+            or status not in (408, 429, 500, 502, 503, 504, "transport")
+            or delay > 90
+            or (
+                status == 429
+                and any(
+                    word in error
+                    for word in ("per day", "per-day", "daily", "free-models-per-day")
+                )
+            )
+        ):
+            result["attempts"] = attempts
+            return result
+        wait = max(delay, (10 if status == 429 else 3) * 2**i) + random.random()
+        attempts[-1]["backoff_seconds"] = round(wait, 2)
+        time.sleep(wait)
+
+
+REASON_KEYS = ("reasoning_details", "reasoning", "reasoning_content")
+
+
+def history_field(fields):
+    # OpenRouter Chat Completions accepts the entire ordered array. Do not
+    # duplicate it as plain text, or concatenate signatures or encrypted blocks.
+    if fields.get("reasoning_details"):
+        if not isinstance(fields["reasoning_details"], list):
+            raise ValueError("Unexpected reasoning_details format")
+        return "reasoning_details", fields["reasoning_details"]
+    for key in REASON_KEYS[1:]:
+        if fields.get(key):
+            if not isinstance(fields[key], str):
+                raise ValueError("Unexpected text reasoning format")
+            return "reasoning", fields[key]
+    return None, None
+
+
+def request_messages(messages, turns, mode):
+    """Build the wire history from the visible log and original response fields."""
+    if mode not in ("preserve", "omit"):
+        raise ValueError("Unknown reasoning mode")
+    wire = deepcopy(messages)
+    indices = [i for i, m in enumerate(wire) if m["role"] == "assistant"]
+    if indices != [t["history_length"] for t in turns]:
+        raise ValueError("Turn and assistant history mismatch")
+    for i, turn in zip(indices, turns):
+        if any(k in wire[i] for k in REASON_KEYS) or "reasoning_fields" not in turn:
+            raise ValueError("Use original, unmodified checkpoints")
+        key, value = history_field(turn["reasoning_fields"])
+        if key != turn["history_field"]:
+            raise ValueError("Incomplete reasoning checkpoint")
+        if mode == "preserve" and key:
+            wire[i][key] = deepcopy(value)
+    return wire
+
+
+def unpack(tc):
+    f = tc.get("function") if isinstance(tc, dict) else None
+    if not isinstance(f, dict):
+        return "", None
+    try:
+        a = json.loads(f.get("arguments"))
+    except (TypeError, ValueError):
+        a = None
+    return f.get("name"), a
+
+
+def save(p, d):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    tmp.replace(p)
+
+
+def read(p):
+    return json.loads(p.read_text())
+
 
 INCOMPLETE = {"api_error", "running"}
 

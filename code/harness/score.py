@@ -1,8 +1,13 @@
 """Re-score original logs by replaying all visible actions. Never sample."""
 
-from sample import *
-from history import request_messages
 import csv
+import hashlib
+
+from environment import ARMS, ROOT, S, Session, dump, start
+from rollout import (
+    DEFAULT, INCOMPLETE, check_freeze, checkpoint_score, model, read,
+    request_messages, save, unpack,
+)
 
 
 def evaluate(k, arm, out=DEFAULT):

@@ -1,14 +1,91 @@
-"""Run Local and Revision from synthetic prefixes in a separate output tree."""
+"""Generate, evaluate and optionally sample the clean Oracle cohort."""
 
 import argparse
 import csv
+import hashlib
 import os
 from copy import deepcopy
 
-from generate import OUT
-from sample import DEFAULT, S, Session, call, check_freeze, debit, dump, read, run, save
-from history import unpack
+from environment import ROOT, S, Session, dump, start
+from rollout import (
+    DEFAULT, call, check_freeze, debit, model, read, request_messages,
+    run, save, unpack,
+)
 from score import evaluate
+
+OUT = DEFAULT.parent / "clean_oracle"
+
+
+def oracle_prefix(task):
+    spec = S[task]
+    task_file = ROOT / "tasks" / f"{task}.json"
+    reference = read(task_file)
+    setup = start(spec)
+    env = Session(spec)
+    messages = setup["messages"]
+    turns = []
+
+    def append_call(name, args):
+        call = {
+            "id": f"oracle-{task}-{len(turns) + 1}",
+            "type": "function",
+            "function": {"name": name, "arguments": dump(args)},
+        }
+        turns.append({
+            "source": "oracle",
+            "history_length": len(messages),
+            "reasoning_sent_indices": [],
+            "finish": "tool_calls",
+            "history_field": None,
+            "reasoning_fields": {},
+            "attempts": [],
+        })
+        messages.append({"role": "assistant", "content": None, "tool_calls": [call]})
+        return call
+
+    for expected in reference["prefix_oracle"]:
+        name, args = expected["tool"], expected["args"]
+        call = append_call(name, args)
+        reply = env.step(name, args)
+        assert env.history[-1] == expected
+        messages.append({"role": "tool", "tool_call_id": call["id"], "content": dump(reply)})
+
+    submit = env.names[-1]
+    assert env.ready(submit, {})
+    assert env.state == env.c["gold"] == reference["old"]
+    assert all(row["id"] in env.seen for rows in env.c["menu"].values() for row in rows)
+    pending = [append_call(submit, {})]
+    for arm in ("Local", "Revision"):
+        branch = deepcopy(env)
+        branch.arm = arm
+        reply = branch.step(submit, {})
+        assert reply == reference["arms"][arm]["steps"][len(env.history)]["reply"]
+        assert reply["status"] == "unavailable"
+        branch_messages = messages + [
+            {"role": "tool", "tool_call_id": pending[0]["id"], "content": dump(reply)}
+        ]
+        assert request_messages(branch_messages, turns, "preserve") == branch_messages
+
+    return dict(
+        task=task,
+        arm="Prefix",
+        source="oracle",
+        model=model,
+        case_digest=hashlib.sha256(task_file.read_bytes()).hexdigest(),
+        tools=setup["tools"],
+        prefix_turns=0,
+        failed_requests=[],
+        messages=messages,
+        turns=turns,
+        actions=env.history,
+        stop="ready",
+        score=env.score(),
+        submission_turn=len(turns),
+        initial_correct=True,
+        covered=True,
+        eligible=True,
+        pending=pending,
+    )
 
 
 def prepare(task, out=OUT):

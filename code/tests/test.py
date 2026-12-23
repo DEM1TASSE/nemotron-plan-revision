@@ -1,13 +1,16 @@
 """Offline contract tests with synthetic assistant replies only."""
 
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
 from score import evaluate, export
 import csv
 
-from sample import *
+from rollout import *
 import tempfile, io
 from unittest.mock import patch
-import client
+import rollout as client
 
 
 def agent(k, arm, requests, invalid=False):
