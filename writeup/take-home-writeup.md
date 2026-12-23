@@ -2,9 +2,9 @@
 
 ## 1. Explore and form a hypothesis
 
-In an early travel task, Nemotron booked luggage delivery for Garden, the station nearest the hotel. The courier needed to serve Brook, the hotel's reception area. The model made the same mistake after a train change and when planning from scratch. That left me with a narrower question: when the model already has a working plan, does changing one part make it harder to get the rest right?
+In an early travel task, Nemotron booked luggage delivery for Garden, the station nearest the hotel. The courier needed to serve Brook, the hotel's reception area. The model made the same mistake after a train change and when planning from scratch. That left me with a narrower question: when the model already has a working plan, does changing one part make it harder to get the rest right? [Pilot trajectories](../results/pilot/README.md)
 
-**Hypothesis.** Starting from the same correct draft, Nemotron will submit a compatible plan less often when a replacement also requires downstream edits than when it only needs to swap the unavailable item.
+**Hypothesis.** I believe Nemotron fails to update downstream choices more often when a replacement changes the constraints on an existing correct draft than when a local swap is sufficient.
 
 ## 2. Measure it
 
@@ -18,7 +18,9 @@ I wrote the catalog templates and replacement attributes. The harness assigns ID
 - **Local.** At the first complete submission, one offer goes out of stock. The replacement has the same relevant attributes, so the existing downstream choices still fit.
 - **Revision.** The same offer goes out of stock and the replacement has the same ID as in Local, but its attributes require downstream edits. The two branches share the same history until the tool response. Both can finish with one batch edit and one submission.
 
-I ran `nvidia/nemotron-3.5-lightning:free` once per branch at temperature 0, with up to eight turns after the outage. The submission tool checks completeness and availability. I replayed each saved trajectory offline to check the final plan against the compatibility constraints.
+I ran `nvidia/nemotron-3.5-lightning:free` at temperature 0, with up to eight turns after the outage. The submission tool checks completeness and availability. I replayed each saved trajectory offline to check compatibility.
+
+**Assumptions.** I use one rollout per condition to estimate performance on this suite. A solver-built draft is a valid starting state for the supplemental test of repairs from a correct plan.
 
 | Starting draft | Local failures | Revision failures | Increase in failures | Exact McNemar p |
 |---|---:|---:|---:|---:|

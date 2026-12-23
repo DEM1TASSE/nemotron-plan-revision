@@ -46,6 +46,30 @@ These counts combine the two prefix sources for description. Update count varies
 
 **C1, all downstream choices stale.** `confirm_itinerary({})` returned flight `Q157` arriving in Glen. The next `update_itinerary` selected `flight=Q157, hotel=Q533, shuttle=Q941, pass=Q918`. The three downstream IDs were unchanged from the old draft. The subsequent submission returned `confirmed`. The compatible downstream IDs were `Q978`, `Q841` and `Q366`.
 
+### C1 transcript excerpt
+
+The transcript below follows the replacement event. It omits earlier catalog lookups, call IDs and availability flags. The [full Revision trace](model_prefix/C1/Revision.json) includes the catalog and all model turns.
+
+```text
+Tool response to confirm_itinerary: {"status":"unavailable","category":"flight","id":"Q942","alternative":{"id":"Q157","Arrives in":"Glen"},"submitted":false}
+Assistant tool call: update_itinerary({"bookings":{"flight":"Q157","hotel":"Q533","shuttle":"Q941","pass":"Q918"}})
+Assistant tool call: confirm_itinerary({})
+Tool response: {"status":"confirmed","selections":{"flight":"Q157","hotel":"Q533","shuttle":"Q941","pass":"Q918"}}
+```
+
+Before the update, the model's recorded reasoning said, “We could update itinerary with alternative flight Q157 and see if others remain available.” After confirmation it told the user:
+
+> Your itinerary is now confirmed:
+>
+> - **Flight:** Q157 (arrives Glen)
+> - **Hotel:** Q533 (Located in Port, shuttle stop Willow)
+> - **Shuttle:** Q941 (boards at Willow, fare network Metro)
+> - **Pass:** Q918 (valid on Metro)
+>
+> All selections are booked and confirmed.
+
+The reply names the conflicting locations side by side. Together with the earlier wording about availability, this suggests the confirmation ended the workflow before the flight–hotel constraint was resolved. It does not establish whether the model noticed the conflict and ignored it or failed to connect the two values.
+
 **T4, partial propagation.** `submit_shipment_order({})` returned warehouse `Q412` with collection area Port. The model updated the warehouse, carrier and label, then submitted while retaining pickup `Q912`. Two of three required downstream updates were correct.
 
 **D3, stale and incorrect new selections.** `deploy({})` returned application `Q719` targeting platform Beryl with database backend Sky. The model updated the application and selected the required database. It retained the old connector `Q279` and selected a runtime incompatible with the replacement application. The final submission was confirmed by the availability checker and failed compatibility replay.

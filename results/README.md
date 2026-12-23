@@ -7,4 +7,6 @@
 
 Task subdirectories contain the raw histories. Oracle `Static.json` files are synthetic replay fixtures. The [failure analysis](analysis.md) covers downstream-update counts, representative traces and the supplementary Static observations.
 
+The [exploratory pilot](pilot/README.md) contains the earlier Garden/Brook example and is separate from the reported results.
+
 Run `python3 verify_findings.py` from the repository root to replay these records offline.

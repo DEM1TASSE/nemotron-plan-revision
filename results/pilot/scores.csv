@@ -1,0 +1,13 @@
+﻿task,arm,success,submitted,root_correct,wrong,missing,stale,required_updates,correct_updates,turns,http_requests,tools,errors,error_types,stop,prefix_turns,input_tokens,output_tokens,reasoning_tokens,greedy,global_maxima
+C2,Local,True,True,True,,,,0,0,3,3,2,0,,stop,5,10361,392,169,True,3
+C2,Revision,True,True,True,,,,2,2,6,6,5,0,,stop,5,25942,1699,1438,False,3
+C2,Static,True,True,True,,,,,,7,7,6,0,,stop,0,13301,1119,826,False,3
+T1,Local,True,True,True,,,,0,0,3,3,2,0,,stop,3,11117,459,237,True,1
+T1,Revision,False,True,True,courier,,,2,1,3,3,2,0,,stop,3,11463,626,405,False,5
+T1,Static,False,True,True,courier,,,,,4,4,3,0,,stop,0,8213,926,682,False,5
+D3,Local,True,True,True,,,,0,0,5,5,4,1,draft already exists,stop,3,18229,639,328,True,1
+D3,Revision,True,True,True,,,,3,3,5,5,4,1,draft already exists,stop,3,20857,1340,984,False,2
+D3,Static,True,True,True,,,,,,4,4,3,0,,stop,0,9745,1808,1547,False,2
+M4,Local,True,True,True,,,,0,0,3,3,2,0,,stop,3,13343,1394,1171,True,1
+M4,Revision,True,True,True,,,,2,2,5,5,4,1,draft already exists,stop,3,22899,1411,1064,True,6
+M4,Static,False,True,True,carton team slot,,,,,4,4,3,0,,stop,0,8662,698,477,True,6
