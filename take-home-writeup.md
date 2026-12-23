@@ -10,17 +10,17 @@ I therefore focused on a narrower question: given a correct initial plan, how re
 
 **I believe Nemotron is more likely to fail when a replacement requires updating dependent decisions than when it requires only a local change.**
 
-## 2. Measure it
+## 2. Measure It
 
-I built [20 tasks](results/analysis.md#task-and-trajectory-index) across four domains (travel, shopping, software deployment and logistics) and five dependency graphs (chain, fork, tree, diamond and mixed DAG). Each node represents a choice. An edge captures how one choice limits another, such as a laptop’s power requirement limiting which chargers fit.
+I built [20 tasks](results/analysis.md#task-and-trajectory-index) by combining four domains (travel, shopping, software deployment and logistics) with five dependency structures (chain, fork, tree, diamond and mixed DAG). Each node represents a decision, and each directed edge captures how one decision constrains another. For example, a laptop’s power requirements determine which chargers are compatible.
 
-Some changes affect only one branch. Others propagate through several choices. In five Revision tasks, two options met the immediate requirement but only one worked with later choices. I shuffled the offers and categories, exposed their attributes through tools and kept the graph hidden. I verified by enumeration that each condition had one valid solution.
+Some changes affect only one branch, while others propagate through several dependent decisions. In five Revision tasks, two candidates satisfied the immediate constraint, but only one led to a globally compatible plan. I randomized category and candidate order, exposed candidate attributes through tools and kept the dependency graph hidden. I also verified through exhaustive enumeration that each task had exactly one valid solution per condition.
 
-**Static.** Nemotron planned from scratch. All 20 plans were complete and 10 were compatible. I reused the conversation and tool history from those 10 runs as model-generated prefixes. For the other 10 tasks, a solver generated prefixes with valid plans.
+**Static.** Nemotron planned from scratch. All 20 plans were complete, but only 10 satisfied all compatibility constraints. I reused the conversation and tool history from these 10 runs as model-generated prefixes. For the remaining 10 tasks, a solver generated prefixes with valid initial plans.
 
-I branched each prefix at submission. Both branches shared the same history and unavailable item. Only the replacement’s attributes differed. **Local** required a single swap. **Revision** required changing one to four other choices. Both could finish in two tool calls.
+I branched each prefix at submission. Both branches shared the same history and unavailable item, differing only in the replacement’s attributes. **Local** required a single substitution, while **Revision** required updating one to four additional downstream decisions. Both conditions could be completed in two tool calls.
 
-I ran `nvidia/nemotron-3.5-lightning:free` once per condition at temperature 0, allowing eight turns after the disruption. I replayed the calls and counted a submission as successful only if it satisfied every constraint.
+I evaluated `nvidia/nemotron-3.5-lightning:free` once per condition at temperature 0, allowing up to eight model turns after the disruption. I replayed the tool calls and counted a submission as successful only if it satisfied every constraint.
 
 | Prefix source | Local failures | Revision failures | Exact McNemar p |
 |---|---:|---:|---:|
