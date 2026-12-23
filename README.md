@@ -7,7 +7,7 @@ Given a correct draft, does Nemotron still submit a compatible plan when replaci
 | [Code](code/) | Evaluation harness and training examples |
 | [Tasks](tasks/) | 20 probe tasks with catalogs, tool definitions and reference plans |
 | [Results](results/) | [Analysis and transcripts](results/analysis.md) · [20 tasks and 60 trajectories](results/analysis.md#task-and-trajectory-index) · [Score tables](results/README.md) |
-| [Writeup · Can Nemotron revise a working plan?](writeup/take-home-writeup.md) | Short report covering the hypothesis, method, findings and improvement plan |
+| [Writeup · Can Nemotron revise a working plan?](take-home-writeup.md) | Short report covering the hypothesis, method, findings and improvement plan |
 
 | Prefix source | Local success | Revision success |
 |---|---:|---:|

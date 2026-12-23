@@ -8,7 +8,7 @@ I explored tool use, state tracking and planning in several pilots. In a travel 
 
 ## 2. Measure it
 
-I built [20 tasks](../results/analysis.md#task-and-trajectory-index) across four domains (travel, shopping, software deployment and logistics) and five dependency graphs (chain, fork, tree, diamond and mixed DAG). Each node represents a choice. An edge captures how one choice limits another, such as a laptop’s power requirement limiting which chargers fit.
+I built [20 tasks](results/analysis.md#task-and-trajectory-index) across four domains (travel, shopping, software deployment and logistics) and five dependency graphs (chain, fork, tree, diamond and mixed DAG). Each node represents a choice. An edge captures how one choice limits another, such as a laptop’s power requirement limiting which chargers fit.
 
 Some changes affect only one branch. Others propagate through several choices. In five Revision tasks, two options met the immediate requirement but only one worked with later choices. I shuffled the offers and categories, exposed their attributes through tools and kept the graph hidden. I verified by enumeration that each condition had one valid solution.
 
@@ -28,7 +28,7 @@ Across all 20 paired tasks, the failure rate increased from 0% in Local to 45% i
 
 ## 3. Diagnose
 
-Nemotron replaced the unavailable item correctly in all 40 dynamic runs. The [nine Revision failures](../results/analysis.md#revision-failure-audit) fell into three groups.
+Nemotron replaced the unavailable item correctly in all 40 dynamic runs. The [nine Revision failures](results/analysis.md#revision-failure-audit) fell into three groups.
 
 | Failure mode | Tasks | Example |
 |---|---:|---|
@@ -48,7 +48,7 @@ I reviewed the recorded reasoning across all 64 post-disruption turns in the 20 
 
 **Then fine-tune on paired repairs.** Since 18 of 20 errors involved keeping outdated choices, I’d train Nemotron to recognize when a change should propagate and where it should stop. Adapting [ToolMaze’s approach](https://arxiv.org/pdf/2606.05806#page=4), I’d generate graphs and catalogs, vary one replacement attribute, and solve both versions before writing the user requests. I’d then verify that the facts available through the tools support each solution.
 
-Each [training record](../code/training_examples.jsonl) pairs `messages` and `tools` with `expected_tool_calls` and `expected_final_state`. In both examples, a replacement train requires a new hotel. If the hotel stays in pickup zone N1, keep the shuttle. If it moves to W2, replace the shuttle too.
+Each [training record](code/training_examples.jsonl) pairs `messages` and `tools` with `expected_tool_calls` and `expected_final_state`. In both examples, a replacement train requires a new hotel. If the hotel stays in pickup zone N1, keep the shuttle. If it moves to W2, replace the shuttle too.
 
 **If errors persist, try reinforcement learning.** An independent verifier would replay the agent’s actions and award 1 only for a complete submission with available items that satisfy every dependency. All other outcomes score 0.
 

@@ -1,6 +1,6 @@
 # Results and trajectory analysis
 
-[Writeup](../writeup/take-home-writeup.md) · [All 20 tasks and 60 trajectories](#task-and-trajectory-index) · [Nine failed plans](#revision-failure-audit) · [Reasoning review](#reasoning-review) · [Static planning](#static-planning) · [Reproduce](../README.md#reproduce)
+[Writeup](../take-home-writeup.md) · [All 20 tasks and 60 trajectories](#task-and-trajectory-index) · [Nine failed plans](#revision-failure-audit) · [Reasoning review](#reasoning-review) · [Static planning](#static-planning) · [Reproduce](../README.md#reproduce)
 
 **Nemotron replaced the unavailable item in all 40 dynamic runs.** All 20 Local plans passed. Eleven of the 20 Revision plans passed. In the other nine, at least one outdated choice remained in the submitted plan.
 
@@ -16,7 +16,9 @@ Only the attributes of the replacement differed within each pair. The simulator 
 | [Solver-generated](clean_oracle/paired_scores.csv) | 10 | 10/10 | 4/10 | −60 pp | 0.031 |
 | **Overall** | **20** | **20/20** | **11/20** | **−45 pp** | **0.004** |
 
-The overall comparison pools the 20 task pairs in an exploratory analysis. Eleven tasks passed in both branches. All nine pairs with different outcomes passed in Local and failed in Revision. The two-sided exact McNemar test uses those nine pairs, giving p = 2 × (1/2)⁹ = 0.00390625. Each task contributes one pair. The two prefix groups cover different tasks, so differences between groups also reflect task selection.
+We evaluate all 20 paired tasks together and additionally report results by prefix source. Each task contributes one matched pair to the overall comparison. All nine discordant pairs favored Local, yielding a two-sided exact McNemar p-value of 0.004.
+
+The two prefix groups cover different tasks, so differences between groups also reflect task selection.
 
 ## Task and trajectory index
 
@@ -306,4 +308,4 @@ Static eligibility determines which tasks receive model prefixes. In Revision, [
 
 ## Reproduction
 
-From the repository root, run `python3 eval.py results` for per-run scores, `python3 verify_findings.py` for the paired comparisons and choice totals, and `python3 trace_analysis.py` for text statistics. The [README](../README.md#reproduce) gives the sampling commands. The [writeup](../writeup/take-home-writeup.md#4-propose-improvements) describes how the failure cases inform training and evaluation.
+From the repository root, run `python3 eval.py results` for per-run scores, `python3 verify_findings.py` for the paired comparisons and choice totals, and `python3 trace_analysis.py` for text statistics. The [README](../README.md#reproduce) gives the sampling commands. The [writeup](../take-home-writeup.md#4-propose-improvements) describes how the failure cases inform training and evaluation.

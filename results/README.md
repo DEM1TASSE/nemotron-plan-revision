@@ -1,6 +1,6 @@
 # Results
 
-[Analysis](analysis.md) · [Task and trajectory index](analysis.md#task-and-trajectory-index) · [Failure transcripts](analysis.md#revision-failure-audit) · [Writeup](../writeup/take-home-writeup.md)
+[Analysis](analysis.md) · [Task and trajectory index](analysis.md#task-and-trajectory-index) · [Failure transcripts](analysis.md#revision-failure-audit) · [Writeup](../take-home-writeup.md)
 
 | Cohort | Recorded episodes and scores |
 |---|---|
