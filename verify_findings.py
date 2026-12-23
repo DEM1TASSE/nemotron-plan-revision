@@ -16,6 +16,31 @@ from score import evaluate
 ORACLE = DEFAULT.parent / "clean_oracle"
 
 
+def count_stale_writes(record, counts):
+    """Count retained choices once per field, excluding all pre-disruption calls."""
+    stale = record["score"]["stale"]
+    if not stale:
+        return
+    event = next(i for i, action in enumerate(record["actions"])
+                 if action["reply"].get("status") == "unavailable")
+    actions = record["actions"][event + 1:]
+    original = record["actions"][event]["before"]
+    written = {}
+    for action in actions:
+        if action["tool"].startswith("update_") and action["reply"].get("status") == "draft":
+            for selections in action["args"].values():
+                written.update(selections)
+
+    for field in stale:
+        if field in written:
+            assert written[field] == original[field]
+            counts["stale_ids_in_updates"] += 1
+        else:
+            # Verify the field stayed unchanged throughout the recovery.
+            assert all(a["after"].get(field) == original[field] for a in actions)
+            counts["stale_fields_omitted"] += 1
+
+
 def paired_outcomes(tasks, directory, revision_counts):
     outcomes = Counter()
     for task in tasks:
@@ -25,7 +50,9 @@ def paired_outcomes(tasks, directory, revision_counts):
         outcomes[local["success"], revision["success"]] += 1
         revision_counts["replacement_correct"] += local["direct"] + revision["direct"]
 
-        score = read(directory / task / "Revision.json")["score"]
+        record = read(directory / task / "Revision.json")
+        score = record["score"]
+        count_stale_writes(record, revision_counts)
         revision_counts["downstream_required"] += revision["needed"]
         revision_counts["downstream_correct"] += revision["updated"]
         stable = len(S[task]["slots"]) - 1 - revision["needed"]
@@ -90,6 +117,7 @@ def main():
     assert dict(counts) == {
         "replacement_correct": 40, "downstream_required": 50, "downstream_correct": 30,
         "stable_required": 23, "stable_preserved": 23, "stale_errors": 18, "new_errors": 2,
+        "stale_ids_in_updates": 17, "stale_fields_omitted": 1,
         "no_propagation": 4, "partial_propagation": 3, "mixed_errors": 2,
     }
     print(json.dumps({

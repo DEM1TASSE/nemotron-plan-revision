@@ -36,7 +36,7 @@ Nemotron replaced the unavailable item correctly in all 40 dynamic runs. The [ni
 | Missed some updates | 3 | T4 changed the carrier and label but kept a morning pickup despite noon gate hours. |
 | Missed updates and made new errors | 2 | M2 kept an incompatible GPU and selected the wrong cooler. |
 
-**Most errors were omissions.** Across the 20 Revision tasks, 50 other choices needed to change. Nemotron changed 30 correctly, kept 18 outdated choices and made two incorrect replacements. It preserved all 23 choices that still worked.
+**Most errors involved reusing outdated choices.** Across the 20 Revision tasks, 50 downstream choices needed to change. Nemotron changed 30 correctly, made two incorrect replacements and kept 18 outdated choices. In 17 of these 18 cases, Nemotron explicitly included the outdated ID in its update call. Only one outdated selection persisted because the corresponding field was omitted. The model also preserved all 23 choices that still worked.
 
 I reviewed the recorded reasoning across all 64 post-disruption turns in the 20 Revision runs. In four of the nine failures, Nemotron never explicitly identified a compatibility conflict and changed only the unavailable item. In the other five, it identified at least one conflict but still missed a required change.
 

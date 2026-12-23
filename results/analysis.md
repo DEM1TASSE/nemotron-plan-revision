@@ -221,6 +221,10 @@ Across the 20 Revision plans there were **93 choices**. Set aside the 20 unavail
 - **23 could stay.** Nemotron kept all 23.
 - **50 had to change.** Nemotron made 30 correct changes (17 of 22 with model prefixes and 13 of 28 with solver prefixes), kept 18 invalid choices and selected two new incompatible ones.
 
+**How did outdated choices persist?** For each of the 18 outdated selections, I compared the original ID with the arguments of the update calls after the disruption. The model explicitly supplied the old ID in **17 of 18** cases. In [C1](#c1), for example, it supplied the old hotel, shuttle and pass IDs. Only [D4](#d4) relied on the default behavior. Its update specified the package alone, leaving rig `Q421` in place. Repeating an ID tells us what the model sent, but leaves open whether it evaluated that choice.
+
+Run `python3 verify_findings.py` to reproduce `stale_ids_in_updates` and `stale_fields_omitted`. Each outdated selection counts once, even if the agent wrote it more than once.
+
 For each row, total choices = 1 replacement + still valid + required changes. Required changes = correct changes + stale choices + wrong new choices. Each task counts once in the paired test.
 
 | Revision task | Total choices | Still valid | Required changes | Correct changes | Stale choices | Wrong new choices |
@@ -268,7 +272,7 @@ Correct updates by distance from the replaced item were 21/28 at one edge, 8/16 
 
 ### What did the model tell the user?
 
-In 18 of 20 Revision runs the first write included every category. In several failures, the model explicitly wrote outdated IDs back into the draft. All nine failed plans received `confirmed`. Six final replies listed conflicting values side by side (manual review, ellipses mark omissions).
+In 18 of 20 Revision runs the first write included every category. All nine failed plans received `confirmed`. Six final replies listed conflicting values side by side (manual review, ellipses mark omissions).
 
 | Task | From the final reply |
 |---|---|
